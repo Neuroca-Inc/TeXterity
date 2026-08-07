@@ -1,0 +1,116 @@
+name: quality
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  native-build-and-test:
+    name: native build and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.96.1
+      - uses: Swatinem/rust-cache@v2
+      - name: Build every workspace target
+        run: cargo build --workspace --all-targets --all-features --locked
+      - name: Test every workspace crate
+        run: cargo test --workspace --all-features --locked
+
+  release-gates:
+    name: release gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.96.1
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Generated content is reproducible
+        run: python3 tools/generate_builtin_content.py --check
+      - name: Runtime dependency boundary
+        run: python3 scripts/audit-runtime-boundaries.py
+      - name: Format
+        run: |
+          cargo fmt --all --check
+          cargo fmt --manifest-path fuzz/Cargo.toml --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - name: Documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --workspace --all-features --no-deps --locked
+      - name: Release content, corpus, architecture, and bounded fuzz gates
+        run: cargo xtask verify --release
+      - name: Compile all libFuzzer targets
+        run: cargo check --manifest-path fuzz/Cargo.toml --bins --locked
+      - name: Compile benchmark targets
+        run: cargo bench --workspace --all-features --no-run --locked
+
+  supply-chain:
+    name: licenses and advisories (${{ matrix.manifest }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        manifest: [Cargo.toml, fuzz/Cargo.toml]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+          manifest-path: ${{ matrix.manifest }}
+
+  packaged-self-check:
+    name: packaged self-check (${{ matrix.os }})
+    needs: [native-build-and-test, release-gates, supply-chain]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            script: ./scripts/package-release.sh
+          - os: macos-latest
+            script: ./scripts/package-release.sh
+          - os: windows-latest
+            script: ./scripts/package-release.ps1
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.96.1
+      - uses: Swatinem/rust-cache@v2
+      - name: Install pinned WiX toolset
+        if: runner.os == 'Windows'
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Build package and run its headless self-check
+        run: ${{ matrix.script }}
+      - name: Upload checksummed package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: texterity-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            target/package/*.tar.gz
+            target/package/*.deb
+            target/package/*.zip
+            target/package/*.msi
+            target/package/SHA256SUMS

@@ -1,0 +1,15 @@
+/target/
+/.idea/
+/.vscode/
+*.db
+*.db-shm
+*.db-wal
+*.bak
+/dist/
+/artifacts/
+/coverage/
+/fuzz/artifacts/
+/fuzz/corpus/
+__pycache__/
+*.py[cod]
+tests/golden/renderer/*

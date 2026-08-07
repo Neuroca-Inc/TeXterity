@@ -1,0 +1,25 @@
+[package]
+name = "tutor_content"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+tutor_core = { path = "../tutor_core" }
+tutor_latex = { path = "../tutor_latex" }
+tutor_renderer_ratex = { path = "../tutor_renderer_ratex" }
+walkdir.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "curriculum_load"
+harness = false

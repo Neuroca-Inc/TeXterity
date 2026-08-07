@@ -1,0 +1,68 @@
+[[commands]]
+canonical = "\\frac"
+aliases = []
+display_name = "Fraction"
+category = "structure"
+explanation = "Creates a numerator over a denominator."
+skills = ["math.fraction"]
+capability_status = "native"
+
+[[commands.arguments]]
+name = "numerator"
+kind = "required_group"
+
+[[commands.arguments]]
+name = "denominator"
+kind = "required_group"
+
+[[commands.examples]]
+source = "\\frac{a}{b}"
+description = "a divided by b"
+
+[[commands]]
+canonical = "\\sum"
+aliases = []
+display_name = "Summation operator"
+category = "large_operator"
+explanation = "Displays a summation symbol. Subscripts and superscripts commonly provide its limits."
+skills = ["math.sum"]
+capability_status = "native"
+arguments = []
+
+[[commands.examples]]
+source = "\\sum_{n=1}^{10} n"
+description = "sum n from 1 through 10"
+
+[[commands]]
+canonical = "\\infty"
+aliases = []
+display_name = "Infinity"
+category = "symbol"
+explanation = "Displays the infinity symbol."
+skills = ["math.infinity"]
+capability_status = "native"
+arguments = []
+
+[[commands.examples]]
+source = "x \\to \\infty"
+description = "x approaches infinity"
+
+
+[[commands]]
+canonical = "\\bra"
+aliases = []
+display_name = "Bra"
+category = "quantum"
+explanation = "Typesets a bra vector through a bounded curriculum macro profile."
+skills = ["physics.quantum.braket"]
+capability_status = "macro-expanded"
+macro_profile = "physics.quantum"
+expansion = "\\left\\langle #1 \\right|"
+
+[[commands.arguments]]
+name = "state"
+kind = "required_group"
+
+[[commands.examples]]
+source = "\\bra{\\psi}"
+description = "bra state psi"

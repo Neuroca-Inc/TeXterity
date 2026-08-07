@@ -1,0 +1,18 @@
+[[skills]]
+id = "syntax.braces"
+title = "Grouping with braces"
+description = "Use braces to group a command argument or a multi-token script."
+prerequisites = []
+
+[[skills]]
+id = "math.symbols"
+title = "Math symbols"
+description = "Type literal variables, numerals, operators, and relations."
+prerequisites = []
+
+[[skills]]
+id = "math.superscript"
+title = "Superscripts"
+description = "Attach an exponent or upper index with a caret."
+prerequisites = ["syntax.braces", "math.symbols"]
+

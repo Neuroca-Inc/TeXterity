@@ -1,0 +1,65 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/tutor_app",
+    "crates/tutor_content",
+    "crates/tutor_core",
+    "crates/tutor_latex",
+    "crates/tutor_renderer_ratex",
+    "crates/tutor_storage",
+    "xtask",
+]
+default-members = ["crates/tutor_app"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.95"
+authors = ["TeXterity contributors"]
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1.0"
+directories = "6.0"
+eframe = { version = "=0.36.0", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
+egui = "=0.36.0"
+proptest = "1.7"
+ratex-font = "=0.1.14"
+ratex-font-loader = { version = "=0.1.14", features = ["embed-fonts"] }
+ratex-katex-fonts = "=0.1.14"
+ratex-layout = "=0.1.14"
+ratex-parser = "=0.1.14"
+ratex-render = { version = "=0.1.14", features = ["embed-fonts"] }
+ratex-svg = { version = "=0.1.14", features = ["embed-fonts"] }
+ratex-types = "=0.1.14"
+rusqlite = { version = "=0.40.1", default-features = false, features = ["backup", "bundled", "modern_sqlite"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+tempfile = "3.20"
+thiserror = "2.0"
+toml = "0.9"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+walkdir = "2.5"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false

@@ -1,0 +1,17 @@
+[[commands]]
+canonical = "^"
+aliases = []
+display_name = "Superscript"
+category = "scripts"
+explanation = "Attaches an exponent or upper index to the preceding construct."
+skills = ["math.superscript"]
+capability_status = "native"
+
+[[commands.arguments]]
+name = "upper"
+kind = "script_atom_or_group"
+
+[[commands.examples]]
+source = "x^{2}"
+description = "x squared"
+

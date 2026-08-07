@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TeXterity
+GenericName=LaTeX Learning Game
+Comment=Learn mathematical LaTeX through native, source-linked practice
+Exec=texterity
+Icon=com.texterity.TeXterity
+Terminal=false
+Categories=Education;Math;
+Keywords=LaTeX;TeX;math;typing;education;
+StartupNotify=true

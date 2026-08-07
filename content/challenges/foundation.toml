@@ -1,0 +1,8 @@
+[[challenges]]
+id = "challenge.foundation.scripts"
+version = 1
+title = "Script Sprint"
+description = "Build clean recall of superscripts."
+exercise_ids = ["foundation.superscript.001"]
+clean_best_time = true
+

@@ -1,0 +1,311 @@
+use egui::{Context, Pos2, RawInput};
+use tutor_latex::{CapabilityReport, MathNodeKind, NodeId, SourceSpan, TooltipMetadata};
+use tutor_renderer_ratex::{
+    MathStyle, PedagogicalRegion, RasterExportOptions, RatexEguiRenderer, RatexSvgTestRenderer,
+    RegionRect, SvgExportOptions,
+};
+
+#[test]
+fn x_squared_parses_layouts_and_preserves_exact_exponent_fragment() {
+    let source = r"x^{2}";
+    let tree = tutor_latex::parse(source).expect("tutor parse");
+    let exponent = tree
+        .nodes
+        .iter()
+        .find(|node| node.original_fragment(&tree) == Some("^{2}"))
+        .expect("script-fragment tutor node");
+    assert!(matches!(exponent.kind, MathNodeKind::Group(_)));
+
+    let mut renderer = RatexEguiRenderer::new();
+    let layout = renderer
+        .layout(&tree, MathStyle::Display)
+        .expect("RaTeX layout");
+    assert!(layout.metrics.width_em > 0.0);
+    assert!(layout.metrics.total_height_em() > 0.0);
+    assert_eq!(layout.item_mappings.len(), layout.display_item_count());
+    assert!(
+        layout
+            .item_mappings
+            .iter()
+            .all(|mapping| mapping.node_id.is_some() ^ mapping.decorative)
+    );
+
+    let region = layout.region(exponent.id).expect("exponent hit region");
+    assert_eq!(region.source_span, SourceSpan::new(1, source.len()));
+    assert_eq!(region.metadata.tooltip.original_fragment, "^{2}");
+    assert!(!region.display_item_indices.is_empty());
+}
+
+#[test]
+fn smallest_preferred_hit_and_shift_choose_exponent_then_enclosing_scripts() {
+    let source = r"x^{2}";
+    let tree = tutor_latex::parse(source).unwrap();
+    let exponent = tree
+        .nodes
+        .iter()
+        .find(|node| node.original_fragment(&tree) == Some("^{2}"))
+        .unwrap();
+    let scripts = exponent.parent.expect("script wrapper parent");
+    let mut renderer = RatexEguiRenderer::new();
+    let layout = renderer.layout(&tree, MathStyle::Display).unwrap();
+    let bounds = layout.region(exponent.id).unwrap().bounds;
+    let point = Pos2::new(
+        (bounds.min_x + bounds.max_x) / 2.0,
+        (bounds.min_y + bounds.max_y) / 2.0,
+    );
+    assert_eq!(
+        layout.hit_test_em(point, false).unwrap().node_id,
+        exponent.id
+    );
+    assert_eq!(layout.hit_test_em(point, true).unwrap().node_id, scripts);
+}
+
+#[test]
+fn point_scaling_keeps_hit_geometry_aligned() {
+    let source = r"x^{2}";
+    let tree = tutor_latex::parse(source).unwrap();
+    let exponent = tree
+        .nodes
+        .iter()
+        .find(|node| node.original_fragment(&tree) == Some("^{2}"))
+        .unwrap();
+    let mut renderer = RatexEguiRenderer::new();
+    let layout = renderer.layout(&tree, MathStyle::Display).unwrap();
+    let bounds = layout.region(exponent.id).unwrap().bounds;
+    let origin = Pos2::new(17.0, 23.0);
+
+    for scale in [20.0, 40.0, 80.0] {
+        let points = bounds.to_points(origin, scale);
+        assert_eq!(
+            layout
+                .hit_test_points(points.center(), origin, scale, false)
+                .unwrap()
+                .node_id,
+            exponent.id
+        );
+        assert!((points.width() - bounds.width() * scale).abs() < 1.0e-4);
+        assert!((points.height() - bounds.height() * scale).abs() < 1.0e-4);
+    }
+}
+
+#[test]
+fn direct_egui_painter_consumes_every_display_item_as_vectors() {
+    let tree = tutor_latex::parse(r"\frac{x^{2}}{1+y}").unwrap();
+    let mut renderer = RatexEguiRenderer::new();
+    let layout = renderer.layout(&tree, MathStyle::Display).unwrap();
+    let context = Context::default();
+    let mut report = None;
+    let output = context.run_ui(RawInput::default(), |ui| {
+        report = Some(
+            renderer
+                .paint(ui.painter(), Pos2::new(10.0, 10.0), &layout)
+                .unwrap(),
+        );
+    });
+    let report = report.unwrap();
+    assert_eq!(report.display_items_painted, layout.display_item_count());
+    assert!(report.meshes_painted > 0);
+    let has_shapes = !output.shapes.is_empty();
+    output.drop_without_applying_deltas();
+    assert!(has_shapes);
+    assert!(renderer.glyph_cache_len() > 0);
+}
+
+#[test]
+fn deterministic_svg_and_png_exports_use_the_verified_layout() {
+    let mut renderer = RatexEguiRenderer::new();
+    let layout = renderer
+        .layout_source(
+            r"\sqrt{\frac{a}{b}}",
+            &[],
+            MathStyle::Display,
+            CapabilityReport::default(),
+        )
+        .unwrap();
+    let svg_backend = RatexSvgTestRenderer;
+    let first = svg_backend
+        .render(&layout, SvgExportOptions::default())
+        .unwrap();
+    let second = svg_backend
+        .render(&layout, SvgExportOptions::default())
+        .unwrap();
+    assert_eq!(first, second);
+    assert!(first.starts_with("<svg"));
+    assert!(first.contains("<path"));
+
+    let png = layout.to_png(RasterExportOptions::default()).unwrap();
+    assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n");
+}
+
+#[test]
+fn advanced_renderer_fixtures_parse_layout_and_classify_every_item() {
+    let fixtures = [
+        r"\begin{aligned} x &= 1 \tag{1} \\ y &= 2 \notag \end{aligned}",
+        r"T^{\mu}{}_{\nu},\qquad \nabla_{\mu}T^{\mu\nu}=0",
+        r"\bra{\psi}\hat{H}\ket{\psi}",
+        r"\ce{Fe^{2+} + 2e- -> Fe}",
+        r"\pu{1.5e-3 mol//L}",
+        r"\begin{prooftree}\AxiomC{P}\AxiomC{Q}\dashedLine\BinaryInfC{R}\end{prooftree}",
+    ];
+    let mut renderer = RatexEguiRenderer::new();
+    let profiles = tutor_latex::MacroProfiles::builtin();
+    for source in fixtures {
+        let tree = if source.contains("\\bra") {
+            tutor_latex::parse_with_profile(
+                source,
+                profiles.get("physics.quantum").expect("quantum profile"),
+            )
+        } else {
+            tutor_latex::parse(source)
+        }
+        .unwrap_or_else(|diagnostics| panic!("fixture `{source}` tutor parse: {diagnostics:?}"));
+        let layout = renderer
+            .layout(&tree, MathStyle::Display)
+            .unwrap_or_else(|error| panic!("fixture `{source}` failed: {error}"));
+        assert!(layout.metrics.width_em > 0.0, "{source}");
+        assert!(layout.metrics.total_height_em() > 0.0, "{source}");
+        assert_eq!(layout.item_mappings.len(), layout.display_item_count());
+        assert!(
+            layout
+                .item_mappings
+                .iter()
+                .all(|mapping| mapping.node_id.is_some() || mapping.decorative),
+            "unclassified display item in `{source}`"
+        );
+    }
+}
+
+#[test]
+fn chemistry_and_units_have_exact_domain_hit_regions() {
+    let mut renderer = RatexEguiRenderer::new();
+    for (source, fragments) in [
+        (
+            r"\ce{Fe^{2+} + 2e- -> Fe}",
+            &["Fe", "^{2+}", "+", "2", "e-", "->"][..],
+        ),
+        (r"\pu{1.5e-3 mol//L}", &["1.5e-3", "mol", "//", "L"][..]),
+    ] {
+        let tree = tutor_latex::parse(source).expect("domain formula");
+        let layout = renderer
+            .layout(&tree, MathStyle::Display)
+            .expect("domain layout");
+        for fragment in fragments {
+            assert!(
+                layout.hit_regions.iter().any(|region| {
+                    region.metadata.tooltip.original_fragment == *fragment
+                        && !region.display_item_indices.is_empty()
+                }),
+                "{source} lacks an exact mapped region for {fragment}; got {:?}",
+                layout
+                    .hit_regions
+                    .iter()
+                    .map(|region| region.metadata.tooltip.original_fragment.as_str())
+                    .collect::<Vec<_>>()
+            );
+        }
+    }
+}
+
+#[test]
+fn scripted_base_keeps_its_own_region_next_to_spacing_commands() {
+    let source = r"q_{7}\qquad 3";
+    let tree = tutor_latex::parse(source).unwrap();
+    let mut renderer = RatexEguiRenderer::new();
+    let layout = renderer.layout(&tree, MathStyle::Display).unwrap();
+    let base = tree
+        .nodes
+        .iter()
+        .find(|node| node.original_fragment(&tree) == Some("q"))
+        .unwrap();
+    assert!(
+        layout.region(base.id).is_some(),
+        "regions: {:?}; mappings: {:?}; nodes: {:?}",
+        layout
+            .hit_regions
+            .iter()
+            .map(|region| (&region.metadata.tooltip.original_fragment, region.node_id))
+            .collect::<Vec<_>>(),
+        layout.item_mappings,
+        tree.nodes
+            .iter()
+            .map(|node| {
+                (
+                    node.id,
+                    node.parent,
+                    node.kind.tag(),
+                    node.original_fragment(&tree),
+                )
+            })
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn cases_formula_classifies_every_visible_glyph() {
+    let source = r"f(x)=\begin{cases}x^{2},&x\geq0\\-x,&x<0\end{cases}\qquad 12";
+    let tree = tutor_latex::parse(source).unwrap();
+    let mut renderer = RatexEguiRenderer::new();
+    let layout = renderer.layout(&tree, MathStyle::Display).unwrap();
+    assert!(
+        layout
+            .item_mappings
+            .iter()
+            .all(|mapping| mapping.node_id.is_some() || mapping.decorative),
+        "mappings: {:?}; regions: {:?}; nodes: {:?}",
+        layout.item_mappings,
+        layout
+            .hit_regions
+            .iter()
+            .map(|region| (&region.metadata.tooltip.original_fragment, region.node_id))
+            .collect::<Vec<_>>(),
+        tree.nodes
+            .iter()
+            .map(|node| (
+                node.id,
+                node.parent,
+                node.kind.tag(),
+                node.original_fragment(&tree)
+            ))
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn explicit_exponent_region_can_keep_marker_span_and_tag_only_ink() {
+    let source = r"x^{2}";
+    let region = PedagogicalRegion {
+        node_id: NodeId(7),
+        source_span: SourceSpan::new(1, 5),
+        render_span: SourceSpan::new(3, 4),
+        expanded_span: Some(SourceSpan::new(1, 5)),
+        parent: None,
+        depth: 1,
+        pedagogical_priority: 20,
+        keyboard_focusable: true,
+        tooltip: TooltipMetadata {
+            original_fragment: "^{2}".to_owned(),
+            ..TooltipMetadata::default()
+        },
+    };
+    let mut renderer = RatexEguiRenderer::new();
+    let layout = renderer
+        .layout_source(
+            source,
+            &[region],
+            MathStyle::Display,
+            CapabilityReport::default(),
+        )
+        .unwrap();
+    assert_eq!(
+        layout.region(NodeId(7)).unwrap().source_span,
+        SourceSpan::new(1, 5)
+    );
+}
+
+#[test]
+fn region_rect_rejects_nonfinite_geometry() {
+    assert!(RegionRect::new(0.0, 0.0, f32::NAN, 1.0).is_none());
+    let mut renderer = RatexEguiRenderer::new();
+    assert!(renderer.set_font_size_points(f32::INFINITY).is_err());
+    assert!(renderer.set_font_size_points(0.0).is_err());
+}

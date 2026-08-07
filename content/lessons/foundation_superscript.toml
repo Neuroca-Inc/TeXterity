@@ -1,0 +1,47 @@
+id = "foundation.superscript"
+version = 1
+track = "foundation"
+title = "Raise the Power"
+description = "Learn to attach exponents and upper indices with a caret."
+prerequisites = ["syntax.braces", "math.symbols"]
+introduces = ["math.superscript"]
+mastery_threshold = 0.80
+challenge_id = "challenge.foundation.scripts"
+
+[[tutorial_steps]]
+kind = "explain"
+command = "^"
+text = "A caret attaches an exponent or upper index to the construct before it."
+
+[[tutorial_steps]]
+kind = "demonstrate"
+latex = "x^{2}"
+text = "Braces group the complete superscript. For one atom, x^2 is equivalent."
+
+[[tutorial_steps]]
+kind = "complete_fragment"
+latex = "x^{2}"
+missing_selector = "root.scripts.sup"
+expected_fragment = "^{2}"
+
+[[exercises]]
+id = "foundation.superscript.001"
+version = 1
+canonical_latex = "x^{2}"
+accepted_alternatives = ["x^2"]
+skills = ["math.superscript"]
+difficulty = 1
+target_time_ms = 8000
+notation_profile = "math.default"
+required_capabilities = ["symbol.literal", "syntax.group", "scripts.superscript"]
+render_surface = "math_display"
+allowed_modes = ["tutorial", "learning", "challenge", "endless", "focus"]
+tags = ["foundation", "scripts"]
+explanation = "The caret introduces a superscript; braces group its content."
+
+[[exercises.node_hint_overrides]]
+selector = "root.scripts.sup"
+display_name = "Superscript"
+explanation = "A caret attaches this upper expression to x."
+pedagogical_priority = 10
+

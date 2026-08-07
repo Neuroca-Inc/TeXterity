@@ -1,0 +1,33 @@
+[package]
+name = "tutor_renderer_ratex"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+ab_glyph = "0.2.32"
+egui.workspace = true
+lyon_path = "1.0.16"
+lyon_tessellation = "1.0.16"
+ratex-font.workspace = true
+ratex-font-loader.workspace = true
+ratex-katex-fonts.workspace = true
+ratex-layout.workspace = true
+ratex-parser.workspace = true
+ratex-render.workspace = true
+ratex-svg = { workspace = true, features = ["standalone"] }
+ratex-types.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tutor_latex = { path = "../tutor_latex" }
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "native_pipeline"
+harness = false

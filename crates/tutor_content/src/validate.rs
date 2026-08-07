@@ -1,0 +1,445 @@
+use std::collections::{BTreeMap, BTreeSet};
+
+use tutor_core::{ExerciseId, SkillId};
+
+use crate::{
+    ContentCatalog, ValidationIssue, ValidationReport,
+    model::{Exercise, SupportStatus, TutorialStep},
+};
+
+/// Formula validation boundary implemented by the native renderer adapter.
+pub trait FormulaValidator {
+    /// Return a stable author-facing error when the complete tutor path is unavailable.
+    fn validate_formula(&self, source: &str) -> Result<(), String>;
+}
+
+/// Lightweight scanner validation useful before renderer initialization.
+#[derive(Debug, Clone, Copy)]
+pub struct ScanFormulaValidator;
+
+impl FormulaValidator for ScanFormulaValidator {
+    fn validate_formula(&self, source: &str) -> Result<(), String> {
+        tutor_latex::scan(source)
+            .map(|_| ())
+            .map_err(|diagnostics| format!("{diagnostics:?}"))
+    }
+}
+
+pub(crate) fn validate_catalog(
+    catalog: &ContentCatalog,
+    formula_validator: &impl FormulaValidator,
+) -> Result<(), ValidationReport> {
+    let mut report = ValidationReport::default();
+    duplicate_ids(catalog, &mut report);
+    skill_graph(catalog, &mut report);
+    let capabilities: BTreeMap<_, _> = catalog
+        .capabilities
+        .iter()
+        .map(|capability| (capability.id.as_str(), capability.status))
+        .collect();
+
+    for lesson in &catalog.lessons {
+        if !(0.0..=1.0).contains(&lesson.mastery_threshold) {
+            issue(
+                &mut report,
+                "lesson.mastery",
+                Some(lesson.id.to_string()),
+                "mastery_threshold must be between 0 and 1",
+            );
+        }
+        for skill in lesson.prerequisites.iter().chain(&lesson.introduces) {
+            if catalog.skill(skill).is_none() {
+                issue(
+                    &mut report,
+                    "lesson.unknown_skill",
+                    Some(lesson.id.to_string()),
+                    format!("unknown skill `{skill}`"),
+                );
+            }
+        }
+        for exercise in &lesson.exercises {
+            validate_exercise(
+                catalog,
+                exercise,
+                &capabilities,
+                formula_validator,
+                &mut report,
+            );
+        }
+        validate_tutorial(catalog, lesson, formula_validator, &mut report);
+    }
+
+    for challenge in &catalog.challenges {
+        if challenge.exercise_ids.is_empty() {
+            issue(
+                &mut report,
+                "challenge.empty",
+                Some(challenge.id.to_string()),
+                "challenge needs at least one exercise",
+            );
+        }
+        for exercise in &challenge.exercise_ids {
+            if catalog.exercise(exercise).is_none() {
+                issue(
+                    &mut report,
+                    "challenge.unknown_exercise",
+                    Some(challenge.id.to_string()),
+                    format!("unknown exercise `{exercise}`"),
+                );
+            }
+        }
+    }
+
+    for pool in &catalog.pools {
+        if pool.exercise_ids.is_empty() {
+            issue(
+                &mut report,
+                "pool.empty",
+                Some(pool.id.clone()),
+                "endless pool needs at least one exercise",
+            );
+        }
+        for exercise_id in &pool.exercise_ids {
+            if catalog.exercise(exercise_id).is_none() {
+                issue(
+                    &mut report,
+                    "pool.unknown_exercise",
+                    Some(pool.id.clone()),
+                    format!("unknown exercise `{exercise_id}`"),
+                );
+            }
+        }
+    }
+
+    if report.is_ok() { Ok(()) } else { Err(report) }
+}
+
+fn validate_exercise(
+    catalog: &ContentCatalog,
+    exercise: &Exercise,
+    capabilities: &BTreeMap<&str, SupportStatus>,
+    formula_validator: &impl FormulaValidator,
+    report: &mut ValidationReport,
+) {
+    let id = Some(exercise.id.to_string());
+    if exercise.version == 0 {
+        issue(
+            report,
+            "exercise.version",
+            id.clone(),
+            "version must be at least one",
+        );
+    }
+    if exercise.canonical_latex.is_empty() || exercise.canonical_latex.len() > 4_096 {
+        issue(
+            report,
+            "exercise.source_length",
+            id.clone(),
+            "canonical_latex must contain 1 to 4096 bytes",
+        );
+    }
+    if !(1..=10).contains(&exercise.difficulty) {
+        issue(
+            report,
+            "exercise.difficulty",
+            id.clone(),
+            "difficulty must be 1 through 10",
+        );
+    }
+    if !(500..=600_000).contains(&exercise.target_time_ms) {
+        issue(
+            report,
+            "exercise.target_time",
+            id.clone(),
+            "target_time_ms must be 500 through 600000",
+        );
+    }
+    if exercise.skills.is_empty() || exercise.allowed_modes.is_empty() {
+        issue(
+            report,
+            "exercise.empty_required_list",
+            id.clone(),
+            "skills and allowed_modes must be non-empty",
+        );
+    }
+    for skill in &exercise.skills {
+        if catalog.skill(skill).is_none() {
+            issue(
+                report,
+                "exercise.unknown_skill",
+                id.clone(),
+                format!("unknown skill `{skill}`"),
+            );
+        }
+    }
+    for capability in &exercise.required_capabilities {
+        match capabilities.get(capability.as_str()) {
+            Some(status) if status.live_supported() => {}
+            Some(status) => issue(
+                report,
+                "exercise.capability_gap",
+                id.clone(),
+                format!("capability `{capability}` is {status:?}"),
+            ),
+            None => issue(
+                report,
+                "exercise.capability_unknown",
+                id.clone(),
+                format!("capability `{capability}` is not declared"),
+            ),
+        }
+    }
+    if let Err(message) = formula_validator.validate_formula(&exercise.canonical_latex) {
+        issue(report, "exercise.formula", id, message);
+    }
+    for hint in &exercise.node_hint_overrides {
+        if let Err(error) = tutor_latex::NodeSelector::new(hint.selector.as_str()) {
+            issue(
+                report,
+                "exercise.node_selector",
+                Some(exercise.id.to_string()),
+                error.to_string(),
+            );
+        }
+    }
+}
+
+fn validate_tutorial(
+    catalog: &ContentCatalog,
+    lesson: &crate::Lesson,
+    formula_validator: &impl FormulaValidator,
+    report: &mut ValidationReport,
+) {
+    if lesson.tutorial_steps.is_empty() {
+        issue(
+            report,
+            "lesson.empty_tutorial",
+            Some(lesson.id.to_string()),
+            "lesson needs at least one tutorial step",
+        );
+    }
+    for step in &lesson.tutorial_steps {
+        match step {
+            TutorialStep::Explain { command, text } => {
+                if command.trim().is_empty() || text.trim().is_empty() {
+                    issue(
+                        report,
+                        "tutorial.empty_explanation",
+                        Some(lesson.id.to_string()),
+                        "explain steps need a command/family and text",
+                    );
+                }
+            }
+            TutorialStep::Demonstrate { latex, .. } => {
+                validate_tutorial_formula(lesson, latex, formula_validator, report)
+            }
+            TutorialStep::CompleteFragment {
+                latex,
+                missing_selector,
+                expected_fragment,
+            } => {
+                validate_tutorial_formula(lesson, latex, formula_validator, report);
+                if expected_fragment.is_empty() {
+                    issue(
+                        report,
+                        "tutorial.empty_fragment",
+                        Some(lesson.id.to_string()),
+                        "complete-fragment steps need an expected fragment",
+                    );
+                }
+                if let Err(error) = tutor_latex::NodeSelector::new(missing_selector.as_str()) {
+                    issue(
+                        report,
+                        "tutorial.node_selector",
+                        Some(lesson.id.to_string()),
+                        error.to_string(),
+                    );
+                }
+            }
+            TutorialStep::ProduceWithHover { exercise_id }
+            | TutorialStep::ProduceWithoutHover { exercise_id } => {
+                validate_tutorial_exercise(catalog, lesson, exercise_id, report);
+            }
+            TutorialStep::Mix { exercise_ids } => {
+                if exercise_ids.is_empty() {
+                    issue(
+                        report,
+                        "tutorial.empty_mix",
+                        Some(lesson.id.to_string()),
+                        "mix steps need at least one exercise",
+                    );
+                }
+                for exercise_id in exercise_ids {
+                    validate_tutorial_exercise(catalog, lesson, exercise_id, report);
+                }
+            }
+            TutorialStep::ReviewLater { skill_ids } => {
+                for skill_id in skill_ids {
+                    if catalog.skill(skill_id).is_none() {
+                        issue(
+                            report,
+                            "tutorial.unknown_skill",
+                            Some(lesson.id.to_string()),
+                            format!("unknown skill `{skill_id}`"),
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn validate_tutorial_formula(
+    lesson: &crate::Lesson,
+    source: &str,
+    formula_validator: &impl FormulaValidator,
+    report: &mut ValidationReport,
+) {
+    if let Err(message) = formula_validator.validate_formula(source) {
+        issue(
+            report,
+            "tutorial.formula",
+            Some(lesson.id.to_string()),
+            message,
+        );
+    }
+}
+
+fn validate_tutorial_exercise(
+    catalog: &ContentCatalog,
+    lesson: &crate::Lesson,
+    exercise_id: &ExerciseId,
+    report: &mut ValidationReport,
+) {
+    if catalog.exercise(exercise_id).is_none() {
+        issue(
+            report,
+            "tutorial.unknown_exercise",
+            Some(lesson.id.to_string()),
+            format!("unknown exercise `{exercise_id}`"),
+        );
+    }
+}
+
+fn duplicate_ids(catalog: &ContentCatalog, report: &mut ValidationReport) {
+    duplicate(
+        catalog.skills.iter().map(|item| item.id.to_string()),
+        "skill.duplicate",
+        report,
+    );
+    duplicate(
+        catalog.lessons.iter().map(|item| item.id.to_string()),
+        "lesson.duplicate",
+        report,
+    );
+    duplicate(
+        catalog.exercises().map(|item| item.id.to_string()),
+        "exercise.duplicate",
+        report,
+    );
+    duplicate(
+        catalog.challenges.iter().map(|item| item.id.to_string()),
+        "challenge.duplicate",
+        report,
+    );
+    duplicate(
+        catalog.capabilities.iter().map(|item| item.id.clone()),
+        "capability.duplicate",
+        report,
+    );
+}
+
+fn duplicate(
+    values: impl Iterator<Item = String>,
+    code: &'static str,
+    report: &mut ValidationReport,
+) {
+    let mut seen = BTreeSet::new();
+    for value in values {
+        if !seen.insert(value.clone()) {
+            issue(report, code, Some(value), "duplicate stable ID");
+        }
+    }
+}
+
+fn skill_graph(catalog: &ContentCatalog, report: &mut ValidationReport) {
+    let graph: BTreeMap<_, _> = catalog
+        .skills
+        .iter()
+        .map(|skill| (skill.id.clone(), skill.prerequisites.clone()))
+        .collect();
+    for (skill, prerequisites) in &graph {
+        for prerequisite in prerequisites {
+            if !graph.contains_key(prerequisite) {
+                issue(
+                    report,
+                    "skill.unknown_prerequisite",
+                    Some(skill.to_string()),
+                    format!("unknown prerequisite `{prerequisite}`"),
+                );
+            }
+        }
+    }
+
+    let mut permanent = BTreeSet::new();
+    for skill in graph.keys() {
+        let mut visiting = Vec::new();
+        if let Some(cycle) = visit(skill, &graph, &mut visiting, &mut permanent) {
+            issue(
+                report,
+                "skill.cycle",
+                Some(skill.to_string()),
+                format!(
+                    "prerequisite cycle: {}",
+                    cycle
+                        .iter()
+                        .map(SkillId::as_str)
+                        .collect::<Vec<_>>()
+                        .join(" -> ")
+                ),
+            );
+            break;
+        }
+    }
+}
+
+fn visit(
+    skill: &SkillId,
+    graph: &BTreeMap<SkillId, Vec<SkillId>>,
+    visiting: &mut Vec<SkillId>,
+    permanent: &mut BTreeSet<SkillId>,
+) -> Option<Vec<SkillId>> {
+    if permanent.contains(skill) {
+        return None;
+    }
+    if let Some(index) = visiting.iter().position(|candidate| candidate == skill) {
+        let mut cycle = visiting[index..].to_vec();
+        cycle.push(skill.clone());
+        return Some(cycle);
+    }
+    visiting.push(skill.clone());
+    if let Some(prerequisites) = graph.get(skill) {
+        for prerequisite in prerequisites {
+            if let Some(cycle) = visit(prerequisite, graph, visiting, permanent) {
+                return Some(cycle);
+            }
+        }
+    }
+    visiting.pop();
+    permanent.insert(skill.clone());
+    None
+}
+
+fn issue(
+    report: &mut ValidationReport,
+    code: &'static str,
+    content_id: Option<String>,
+    message: impl Into<String>,
+) {
+    report.issues.push(ValidationIssue {
+        code,
+        content_id,
+        path: None,
+        message: message.into(),
+    });
+}

@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/latex-typing-game/exercise.schema.json",
+  "title": "LaTeX Typing Game Exercise",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "version",
+    "canonical_latex",
+    "skills",
+    "difficulty",
+    "target_time_ms",
+    "allowed_modes"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "canonical_latex": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "accepted_alternatives": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+      },
+      "default": []
+    },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$"
+      }
+    },
+    "difficulty": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "target_time_ms": {
+      "type": "integer",
+      "minimum": 500,
+      "maximum": 600000
+    },
+    "explanation": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "allowed_modes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "tutorial",
+          "learning",
+          "challenge",
+          "endless",
+          "focus"
+        ]
+      }
+    },
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$"
+      },
+      "default": []
+    },
+    "spacing_is_essential": {
+      "type": "boolean",
+      "default": false
+    },
+    "strictness_override": {
+      "enum": [
+        "learning",
+        "canonical",
+        "exact_source"
+      ]
+    },
+    "node_hint_overrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "selector"
+        ],
+        "properties": {
+          "selector": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Stable content-time selector resolved against the canonical parsed tree."
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "explanation": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "source_fragment_override": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "pedagogical_priority": {
+            "type": "integer",
+            "minimum": -100,
+            "maximum": 100
+          }
+        }
+      },
+      "default": []
+    },
+    "notation_profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$",
+      "default": "math.default",
+      "description": "Versioned macro and capability profile used to parse and render this exercise."
+    },
+    "required_capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$"
+      },
+      "default": [],
+      "description": "Capabilities that must be native or approved macro-expanded at content validation time."
+    },
+    "render_surface": {
+      "enum": [
+        "math_inline",
+        "math_display",
+        "math_multiline",
+        "document_preview"
+      ],
+      "default": "math_display"
+    }
+  }
+}

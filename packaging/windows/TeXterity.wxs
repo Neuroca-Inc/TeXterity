@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="TeXterity"
+    Manufacturer="TeXterity contributors"
+    Version="$(ProductVersion)"
+    UpgradeCode="B9DE3596-3B37-4DD1-9E0C-7B865542A659"
+    Language="1033"
+    Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of TeXterity is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="TeXterity">
+        <Component Id="ApplicationFiles" Guid="40898764-D962-434B-823D-26C670631DB1">
+          <File Id="TeXterityExecutable" Source="$(StageDir)\bin\texterity.exe" KeyPath="yes">
+            <Shortcut
+              Id="StartMenuShortcut"
+              Directory="ProgramMenuFolder"
+              Name="TeXterity"
+              Description="Native LaTeX learning game"
+              WorkingDirectory="INSTALLFOLDER"
+              Advertise="no" />
+          </File>
+        </Component>
+        <Directory Id="DOCUMENTATIONFOLDER" Name="documentation">
+          <Component Id="DocumentationFiles" Guid="1A2384EF-564A-49A5-972B-1F4885512700">
+            <File Id="Readme" Source="$(StageDir)\share\README.md" />
+            <File Id="License" Source="$(StageDir)\share\LICENSE" />
+            <File Id="ThirdPartyNotices" Source="$(StageDir)\share\THIRD_PARTY_NOTICES.md" />
+            <File Id="ApplicationIcon" Source="$(StageDir)\share\texterity.svg" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="TeXterity" Level="1">
+      <ComponentRef Id="ApplicationFiles" />
+      <ComponentRef Id="DocumentationFiles" />
+    </Feature>
+  </Package>
+</Wix>

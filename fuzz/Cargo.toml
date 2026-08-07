@@ -1,0 +1,60 @@
+[package]
+name = "texterity-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+tempfile = "3.20"
+tutor_content = { path = "../crates/tutor_content" }
+tutor_latex = { path = "../crates/tutor_latex" }
+tutor_renderer_ratex = { path = "../crates/tutor_renderer_ratex" }
+
+[[bin]]
+name = "lexer"
+path = "fuzz_targets/lexer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parser"
+path = "fuzz_targets/parser.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "normalizer"
+path = "fuzz_targets/normalizer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "structural_comparer"
+path = "fuzz_targets/structural_comparer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "formula_layout"
+path = "fuzz_targets/formula_layout.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "custom_content_loader"
+path = "fuzz_targets/custom_content_loader.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+members = ["."]

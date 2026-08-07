@@ -1,0 +1,18 @@
+renderer_version = "ratex-0.1.14"
+font_version = "ratex-katex-fonts-0.1.14"
+
+[[capabilities]]
+id = "symbol.literal"
+status = "native"
+description = "Literal mathematical letters and numerals."
+
+[[capabilities]]
+id = "syntax.group"
+status = "native"
+description = "Brace grouping."
+
+[[capabilities]]
+id = "scripts.superscript"
+status = "native"
+description = "Superscript attachment with ^."
+

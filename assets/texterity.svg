@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">TeXterity</title>
+  <desc id="desc">A teal T with a raised orange x squared on a dark rounded tile.</desc>
+  <rect width="512" height="512" rx="104" fill="#0a0f1d"/>
+  <path d="M82 116h270v72h-91v224h-88V188H82z" fill="#49d3c3"/>
+  <path d="M315 250l38-54h47l-63 85 67 91h-49l-41-59-41 59h-48l66-90-62-86h49z" fill="#ffb84d"/>
+  <text x="401" y="206" fill="#f1f6ff" font-family="serif" font-size="80" font-weight="700">2</text>
+</svg>

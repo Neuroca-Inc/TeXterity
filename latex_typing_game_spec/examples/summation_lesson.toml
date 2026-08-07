@@ -1,0 +1,72 @@
+id = "math.summations.intro"
+version = 1
+title = "Summations"
+description = "Learn the sum operator, lower limits, upper limits, and mixed fractions."
+prerequisites = [
+  "syntax.braces",
+  "math.subscript",
+  "math.superscript",
+  "math.fraction"
+]
+introduces = ["math.sum", "math.sum_limits"]
+mastery_threshold = 0.80
+
+[[tutorial_steps]]
+kind = "explain"
+command = "\\sum"
+text = "The sum operator is written with the command \\sum."
+
+[[tutorial_steps]]
+kind = "demonstrate"
+latex = "\\sum_{n=1}^{10} n"
+text = "The lower limit is attached with an underscore and the upper limit with a caret."
+
+[[tutorial_steps]]
+kind = "complete_fragment"
+latex = "\\sum_{n=1}^{10} n"
+missing_selector = "root.scripts.sup"
+expected_fragment = "^{10}"
+
+[[exercises]]
+id = "math.summations.001"
+version = 1
+canonical_latex = "\\sum_{n=1}^{10} n"
+accepted_alternatives = []
+skills = ["math.sum", "math.sum_limits"]
+difficulty = 3
+target_time_ms = 12000
+notation_profile = "math.default"
+required_capabilities = ["operator.sum", "scripts.limits"]
+render_surface = "math_display"
+allowed_modes = ["learning", "challenge", "endless", "focus"]
+tags = ["summation", "algebra"]
+explanation = "A finite sum from n equals 1 through 10."
+
+[[exercises]]
+id = "math.summations.002"
+version = 1
+canonical_latex = "\\sum_{n=1}^{\\infty} \\frac{1}{n^{2}}"
+accepted_alternatives = [
+  "\\sum_{n=1}^{\\infty}\\frac{1}{n^2}"
+]
+skills = [
+  "math.sum",
+  "math.sum_limits",
+  "math.infinity",
+  "math.fraction",
+  "math.superscript"
+]
+difficulty = 5
+target_time_ms = 24000
+notation_profile = "math.default"
+required_capabilities = ["operator.sum", "symbol.infinity", "structure.fraction", "scripts.superscript"]
+render_surface = "math_display"
+allowed_modes = ["learning", "challenge", "endless", "focus"]
+tags = ["summation", "series", "calculus"]
+explanation = "An infinite series whose terms are reciprocal squares."
+
+[[exercises.node_hint_overrides]]
+selector = "root.row[0].scripts.sup"
+display_name = "Upper summation limit"
+explanation = "A caret attaches the upper limit to the sum operator."
+pedagogical_priority = 10
