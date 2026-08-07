@@ -16,10 +16,29 @@ confusing mathematical equivalence with LaTeX fluency.
 cargo run -p tutor_app --bin texterity
 ```
 
+`tutor_app` is the Cargo workspace package; `texterity` is the executable and
+installed application name.
+
 The application stores progress in the platform data directory. Set
 `TEXTERITY_DATA_DIR` to use an explicit directory for testing or portable operation.
 No account, network connection, browser, JavaScript runtime, webview, or system TeX
 installation is required.
+
+## Learn
+
+The dark-first desktop interface opens on one clear action: **Choose a lesson**.
+The collapsible left rail provides Learn, Practice, Progress, Reference,
+Achievements, and Settings; its manual state is remembered, while compact windows
+use a temporary navigation drawer. Foundation is the first authored curriculum
+track, and every locked lesson names the prerequisite that unlocks it.
+
+Tutorials keep the authored learning gates but present them as one continuous
+workbench: read the combined lesson brief, restore the required source fragment,
+then type complete LaTeX beneath the large rendered formula. The formula inspector,
+fixed feedback area, and multiline IBM Plex Mono editor remain in stable positions.
+Press `Ctrl+Enter` to check, `Ctrl+Shift+Enter` to check and continue, or plain
+`Enter` to add a line. See the [user guide](docs/USER_GUIDE.md) for the complete
+journey and keyboard behavior.
 
 ## Verify
 
@@ -48,10 +67,12 @@ reducer, SQLite persistence, and UI feedback. Content authors should start with
 
 - `tutor_core`: deterministic game and learning-domain state.
 - `tutor_latex`: source spans, tutor syntax, macros, grading, diagnostics.
-- `tutor_renderer_ratex`: the only crate allowed to import RaTeX.
+- `tutor_renderer_ratex`: the only crate allowed to import RaTeX; its optional
+  themed paint path changes visible default ink without changing layout or mapping.
 - `tutor_content`: immutable built-in/custom content indexes and validation.
 - `tutor_storage`: synchronous SQLite repositories and atomic JSON interchange.
-- `tutor_app`: native `eframe` UI and effect execution.
+- `tutor_app`: native presentation, embedded visual assets, and effect execution;
+  it may streamline navigation but cannot redefine domain transitions.
 - `xtask`: content, corpus, architecture, packaging, and quality gates.
 
 The complete normative product specification is preserved in
@@ -59,5 +80,6 @@ The complete normative product specification is preserved in
 
 ## License
 
-MIT. Bundled KaTeX fonts are supplied by the pinned `ratex-katex-fonts` dependency and
-retain their upstream license metadata.
+MIT. The executable embeds KaTeX math fonts, IBM Plex Sans/Mono interface fonts,
+and Lucide icons for offline operation. Their upstream licenses and pinned payload
+details are recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

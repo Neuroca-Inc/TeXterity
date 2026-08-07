@@ -32,6 +32,12 @@ tagged and visible layouts are identical before ownership is accepted. Visible p
 always uses the untagged display list. No pixel sampling or geometric guess assigns a
 node after layout.
 
+The standard paint API preserves every RaTeX color. A separate presentation-only
+paint entry point lets `tutor_app` replace exact default-black visible ink with the
+active theme's formula foreground. It does not alter metrics, item order, geometry,
+tutor ownership, hit regions, source spans, or authored non-default colors. Corpus
+and SVG callers continue to use the color-preserving path.
+
 `tutor_content` loads lesson assets into immutable indexes. Validation resolves skills,
 prerequisite graphs, commands, capabilities, formulas, pools, and challenges before
 anything reaches a session.
@@ -40,13 +46,35 @@ anything reaches a session.
 database schema cannot leak into the reducer. JSON export/import is separately
 versioned and atomic.
 
-`tutor_app` owns native widgets and executes reducer effects. A submission becomes an
-`AppAction`; the reducer decides the domain transition; storage writes are explicit
-effects; the next frame renders the resulting model.
+`tutor_app` owns native widgets, route-local presentation state, bundled IBM Plex and
+Lucide assets, deterministic logo rasterization, and reducer-effect execution. A
+submission becomes an `AppAction`; the reducer decides the domain transition;
+storage writes are explicit effects; the next frame renders the resulting model.
+
+## Frontend and domain boundary
+
+The v1.1 interface compresses navigation, not domain behavior. Curriculum rows may
+start an existing Tutorial or Learning plan without requiring the intermediate
+overview route. The Tutorial screen may present Explain and Demonstrate together,
+but **Try it** advances the existing ordered stages before exposing the required
+fragment gate. Hint, Fill Answer, pause, submit, advance, leave, and session-start
+controls still call the established `TutorRuntime` actions.
+
+Consequently, the frontend may own rail collapse, narrow-screen overlays, expanded
+lesson details, selected Progress section, Hint/options drawers, settings drafts,
+route scroll identity, and one-shot focus keys. It may not change prerequisites,
+mastery, selection, plan length, timing, scoring, hint accounting, tutorial stage
+order, parser/grader semantics, persistence DTOs, or content indexes.
+
+`AppSettings` remains one JSON value under `app_settings_v1`. Serde defaults add the
+frontend-only rail preference without a SQLite migration. Startup sanitation
+normalizes safe shortcuts, migrates the legacy default pair, and writes a repaired
+value back under the same key. Valid unrelated custom chords are retained.
 
 ## One answer, end to end
 
-1. The session widget edits a plain Rust `String` and dispatches `SubmitAnswer`.
+1. The three-row session editor edits a bounded Rust `String`. Plain `Enter` inserts
+   a newline; a focus-scoped, consumed check shortcut dispatches `SubmitAnswer`.
 2. `tutor_latex` bounds and scans it, reports the earliest reliable syntax issue, or
    compares its normalized tree with the canonical tree and accepted alternatives.
 3. `tutor_core` records correctness, strongest hint, response time, score, mastery, and

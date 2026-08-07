@@ -1,4 +1,4 @@
-use egui::{Context, Pos2, RawInput};
+use egui::{Color32, Context, Pos2, RawInput};
 use tutor_latex::{CapabilityReport, MathNodeKind, NodeId, SourceSpan, TooltipMetadata};
 use tutor_renderer_ratex::{
     MathStyle, PedagogicalRegion, RasterExportOptions, RatexEguiRenderer, RatexSvgTestRenderer,
@@ -190,6 +190,58 @@ fn direct_egui_painter_consumes_every_display_item_as_vectors() {
     output.drop_without_applying_deltas();
     assert!(has_shapes);
     assert!(renderer.glyph_cache_len() > 0);
+}
+
+#[test]
+fn themed_paint_preserves_geometry_mappings_and_hit_regions() {
+    let tree = tutor_latex::parse(r"\frac{x^{2}}{1+y}").unwrap();
+    let mut renderer = RatexEguiRenderer::new();
+    let layout = renderer.layout(&tree, MathStyle::Display).unwrap();
+    let before = layout.clone();
+    let origin = Pos2::new(17.0, 23.0);
+    let font_size = 48.0;
+    let target = layout
+        .hit_regions
+        .iter()
+        .find(|region| region.metadata.tooltip.original_fragment == r"^{2}")
+        .expect("exponent hit region");
+    let target_point = target.rectangles[0].to_points(origin, font_size).center();
+    let expected_hit = layout
+        .hit_test_points(target_point, origin, font_size, false)
+        .expect("hit before paint")
+        .clone();
+
+    let context = Context::default();
+    let mut report = None;
+    let output = context.run_ui(RawInput::default(), |ui| {
+        report = Some(
+            renderer
+                .paint_at_size_with_foreground(
+                    ui.painter(),
+                    origin,
+                    &layout,
+                    font_size,
+                    Color32::from_rgb(241, 246, 255),
+                )
+                .unwrap(),
+        );
+    });
+    output.drop_without_applying_deltas();
+
+    assert_eq!(
+        report.unwrap().display_items_painted,
+        layout.display_item_count()
+    );
+    assert_eq!(layout.metrics, before.metrics);
+    assert_eq!(layout.item_mappings, before.item_mappings);
+    assert_eq!(layout.hit_regions, before.hit_regions);
+    assert_eq!(layout.keyboard_regions, before.keyboard_regions);
+    assert_eq!(
+        layout
+            .hit_test_points(target_point, origin, font_size, false)
+            .expect("hit after paint"),
+        &expected_hit
+    );
 }
 
 #[test]

@@ -1,8 +1,12 @@
 # Third-party notices
 
+## Audio
+
 TeXterity uses Rodio `0.22.2` and its CPAL audio backend for optional native
 feedback tones. Rodio is licensed under MIT or Apache-2.0; CPAL is licensed
 under Apache-2.0.
+
+## Native renderer and math fonts
 
 TeXterity uses RaTeX `0.1.14` parser, layout, font, renderer, and SVG crates
 under the MIT license. The executable embeds `KaTeX_*.ttf` files distributed by
@@ -12,6 +16,29 @@ and are licensed under the SIL Open Font License 1.1:
 > KaTeX font files (KaTeX_*.ttf) are taken from
 > <https://github.com/KaTeX/KaTeX>. KaTeX's MIT license applies to its software;
 > font licensing follows the OFL below.
+
+## Native interface assets
+
+TeXterity embeds IBM Plex Sans Regular, IBM Plex Sans Medium, and IBM Plex
+Mono Regular from IBM Plex `v6.4.2` (commit
+`242c4cccd37e87985a5337815c99b960ef13c65c`). Copyright © 2017 IBM Corp.;
+"Plex" is a Reserved Font Name. The fonts are licensed under the SIL Open Font
+License 1.1. The upstream license is also included at
+`crates/tutor_app/assets/fonts/OFL.txt`.
+
+The exact embedded IBM Plex font payloads have these SHA-256 digests:
+
+- `IBMPlexSans-Regular.ttf`:
+  `975dcda37d80f038dcd143c22e33ca2d97a0cc5a929aace1c749153b0fe1afa5`
+- `IBMPlexSans-Medium.ttf`:
+  `331c8639d7598b2cde62a911a71db195e30cb655cd6bdf2e324a7e984955f907`
+- `IBMPlexMono-Regular.ttf`:
+  `fe11304a5fe956d5744e9b6a246cc83d90425245e75a62230044966ca96a7f50`
+
+TeXterity uses `lucide-icons` `1.28.0`, including its embedded Lucide icon
+font, under MIT AND ISC. It uses `egui_extras` `0.36.0` under MIT OR
+Apache-2.0 and `resvg` `0.45.1` under MIT OR Apache-2.0 to rasterize the
+embedded TeXterity SVG logo without runtime network access.
 
 ## SIL Open Font License 1.1
 

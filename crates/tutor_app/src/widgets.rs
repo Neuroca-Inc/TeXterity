@@ -1,17 +1,27 @@
 use std::time::Duration;
 
-use egui::{Align2, Color32, Id, Order, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, Vec2};
+use egui::{Color32, Pos2, Response, Sense, Stroke, StrokeKind, Ui, Vec2};
 use tutor_latex::NodeId;
 use tutor_renderer_ratex::{FormulaLayout, RatexEguiRenderer};
 
 use crate::FormulaInteraction;
-use crate::settings::shortcut_pressed;
+use crate::settings::consume_shortcut;
 use crate::theme::ThemeTokens;
 
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct FormulaWidgetOutput {
     pub hint_node: Option<NodeId>,
     pub open_reference: bool,
+    pub inspector: Option<FormulaInspector>,
+    pub has_focus: bool,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct FormulaInspector {
+    pub display_name: String,
+    pub original_fragment: String,
+    pub explanation: String,
+    pub expanded_fragment: Option<String>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -35,33 +45,63 @@ pub(crate) fn formula_viewport(
     );
     let desired = Vec2::new(
         ui.available_width().max(formula_size.x + 64.0),
-        (formula_size.y + 80.0).max(220.0),
+        (formula_size.y + 64.0).max(184.0),
     );
+    let maximum_height = (ui.ctx().content_rect().height() * 0.25).clamp(152.0, 284.0);
     let mut output = FormulaWidgetOutput::default();
-    egui::ScrollArea::horizontal()
+    egui::ScrollArea::both()
         .id_salt("formula-scroll")
+        .max_height(maximum_height)
         .auto_shrink([false, false])
         .show(ui, |ui| {
-            let (rect, response) = ui.allocate_exact_size(desired, Sense::hover());
+            let (rect, response) = ui.allocate_exact_size(desired, Sense::click());
+            response.widget_info(|| {
+                egui::WidgetInfo::labeled(
+                    egui::WidgetType::Image,
+                    true,
+                    "Rendered formula. Focus to navigate syntax regions.",
+                )
+            });
+            if response.clicked() {
+                response.request_focus();
+            }
+            output.has_focus = response.has_focus();
             let origin = Pos2::new(
                 rect.center().x - formula_size.x / 2.0,
                 rect.center().y - formula_size.y / 2.0,
             );
             let painter = ui.painter_at(rect);
-            renderer.paint_at_size(&painter, origin, layout, font_size)?;
+            renderer.paint_at_size_with_foreground(
+                &painter,
+                origin,
+                layout,
+                font_size,
+                tokens.formula_foreground,
+            )?;
 
-            let (shift, previous, next, reference) = ui.ctx().input(|input| {
+            if response.has_focus() {
+                painter.rect_stroke(
+                    rect.shrink(2.0),
+                    5.0,
+                    Stroke::new(2.0, tokens.focus),
+                    StrokeKind::Inside,
+                );
+            }
+
+            let shift = ui.ctx().input(|input| input.modifiers.shift);
+            let (previous, next, reference) = if response.has_focus() {
                 (
-                    input.modifiers.shift,
-                    shortcut_pressed(input, previous_shortcut),
-                    shortcut_pressed(input, next_shortcut),
-                    shortcut_pressed(input, reference_shortcut),
+                    consume_shortcut(ui.ctx(), previous_shortcut),
+                    consume_shortcut(ui.ctx(), next_shortcut),
+                    consume_shortcut(ui.ctx(), reference_shortcut),
                 )
-            });
-            if hints_enabled && previous {
+            } else {
+                (false, false, false)
+            };
+            if hints_enabled && response.has_focus() && previous {
                 interaction.navigate(layout, -1);
             }
-            if hints_enabled && next {
+            if hints_enabled && response.has_focus() && next {
                 interaction.navigate(layout, 1);
             }
             if !hints_enabled {
@@ -97,9 +137,14 @@ pub(crate) fn formula_viewport(
                         StrokeKind::Outside,
                     );
                 }
-                show_formula_popover(ui, rect, region, tokens);
                 output.hint_node = Some(region.node_id);
-                output.open_reference = reference;
+                output.open_reference = response.has_focus() && reference;
+                output.inspector = Some(FormulaInspector {
+                    display_name: region.metadata.tooltip.display_name.clone(),
+                    original_fragment: region.metadata.tooltip.original_fragment.clone(),
+                    explanation: region.metadata.tooltip.explanation.clone(),
+                    expanded_fragment: region.metadata.tooltip.expanded_fragment.clone(),
+                });
             }
             Ok::<(), tutor_renderer_ratex::RenderError>(())
         })
@@ -107,52 +152,18 @@ pub(crate) fn formula_viewport(
     Ok(output)
 }
 
-fn show_formula_popover(
-    ui: &Ui,
-    viewport: Rect,
-    region: &tutor_renderer_ratex::HitRegion,
-    tokens: ThemeTokens,
-) {
-    let tooltip = &region.metadata.tooltip;
-    let pointer = ui.ctx().pointer_hover_pos();
-    let position = pointer.map_or_else(
-        || viewport.left_top() + egui::vec2(24.0, 24.0),
-        |point| point + egui::vec2(14.0, 18.0),
-    );
-    egui::Area::new(Id::new("formula-region-popover"))
-        .order(Order::Tooltip)
-        .pivot(Align2::LEFT_TOP)
-        .fixed_pos(position)
-        .show(ui.ctx(), |ui| {
-            egui::Frame::popup(ui.style())
-                .fill(tokens.panel)
-                .stroke(Stroke::new(1.5, tokens.focus))
-                .show(ui, |ui| {
-                    ui.set_max_width(360.0);
-                    ui.strong(&tooltip.display_name);
-                    ui.monospace(&tooltip.original_fragment);
-                    ui.label(&tooltip.explanation);
-                    if let Some(expanded) = &tooltip.expanded_fragment {
-                        ui.separator();
-                        ui.small("Primitive expansion");
-                        ui.monospace(expanded);
-                    }
-                    ui.small("Alt+Left/Right navigates regions · F1 opens reference");
-                });
-        });
-}
-
 pub(crate) fn feedback_panel(ui: &mut Ui, feedback: Option<&crate::Feedback>, tokens: ThemeTokens) {
     egui::Frame::new()
         .fill(tokens.raised)
         .stroke(Stroke::new(1.0, tokens.border))
-        .corner_radius(8.0)
-        .inner_margin(14.0)
+        .corner_radius(5.0)
+        .inner_margin(egui::Margin::symmetric(16, 12))
         .show(ui, |ui| {
-            ui.set_min_height(76.0);
+            ui.set_min_width(ui.available_width());
+            ui.set_min_height(68.0);
             match feedback {
                 Some(crate::Feedback::Correct { detail }) => {
-                    ui.colored_label(tokens.success, "✓ Correct");
+                    ui.colored_label(tokens.success, "Correct");
                     ui.label(detail);
                 }
                 Some(crate::Feedback::Incorrect {
@@ -160,7 +171,7 @@ pub(crate) fn feedback_panel(ui: &mut Ui, feedback: Option<&crate::Feedback>, to
                     repair_hint,
                     learner_span,
                 }) => {
-                    ui.colored_label(tokens.error, "✕ Not yet");
+                    ui.colored_label(tokens.error, "Needs revision");
                     ui.label(message);
                     if let Some(hint) = repair_hint {
                         ui.label(format!("Try this: {hint}"));
@@ -170,7 +181,7 @@ pub(crate) fn feedback_panel(ui: &mut Ui, feedback: Option<&crate::Feedback>, to
                     }
                 }
                 Some(crate::Feedback::Information(message)) => {
-                    ui.colored_label(tokens.accent, "ⓘ Update");
+                    ui.colored_label(tokens.accent, "Update");
                     ui.label(message);
                 }
                 None => {
@@ -184,7 +195,81 @@ pub(crate) fn feedback_panel(ui: &mut Ui, feedback: Option<&crate::Feedback>, to
         });
 }
 
+/// A stable three-row source editor with a real line-number gutter and
+/// presentation-only LaTeX highlighting. The returned response owns keyboard
+/// focus; grading and answer transitions remain runtime actions.
+pub(crate) fn latex_editor(
+    ui: &mut Ui,
+    source: &mut String,
+    id_salt: impl egui::AsIdSalt,
+    enabled: bool,
+    diagnostic_span: Option<(usize, usize)>,
+    tokens: ThemeTokens,
+) -> Response {
+    let line_count = source.lines().count().max(1).max(3);
+    let mut editor_response = None;
+    let editor_rect = ui.allocate_space(egui::vec2(ui.available_width(), 112.0)).1;
+    ui.scope_builder(egui::UiBuilder::new().max_rect(editor_rect), |ui| {
+        egui::Frame::new()
+            .fill(tokens.editor)
+            .stroke(Stroke::new(1.0, tokens.border))
+            .corner_radius(5.0)
+            .inner_margin(egui::Margin::symmetric(10, 10))
+            .show(ui, |ui| {
+                ui.set_min_width(ui.available_width());
+                ui.horizontal_top(|ui| {
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(28.0, 86.0),
+                        egui::Layout::top_down(egui::Align::RIGHT),
+                        |ui| {
+                            for number in 1..=line_count {
+                                ui.label(
+                                    egui::RichText::new(number.to_string())
+                                        .monospace()
+                                        .size(13.0)
+                                        .color(tokens.muted_text),
+                                );
+                            }
+                        },
+                    );
+                    ui.separator();
+                    let mut layouter = |ui: &Ui, text: &dyn egui::TextBuffer, wrap_width: f32| {
+                        let mut job = highlighted_source_with_diagnostic(
+                            text.as_str(),
+                            tokens,
+                            diagnostic_span,
+                        );
+                        job.wrap.max_width = wrap_width;
+                        ui.fonts_mut(|fonts| fonts.layout_job(job))
+                    };
+                    let response = ui.add_enabled(
+                        enabled,
+                        egui::TextEdit::multiline(source)
+                            .id_salt(id_salt)
+                            .font(egui::TextStyle::Monospace)
+                            .desired_rows(3)
+                            .desired_width(f32::INFINITY)
+                            .lock_focus(false)
+                            .hint_text(r"Type LaTeX source, for example x^{2}")
+                            .layouter(&mut layouter)
+                            .frame(egui::Frame::NONE),
+                    );
+                    editor_response = Some(response);
+                });
+            });
+    });
+    editor_response.expect("editor frame always renders its text edit")
+}
+
 pub(crate) fn highlighted_source(source: &str, tokens: ThemeTokens) -> egui::text::LayoutJob {
+    highlighted_source_with_diagnostic(source, tokens, None)
+}
+
+pub(crate) fn highlighted_source_with_diagnostic(
+    source: &str,
+    tokens: ThemeTokens,
+    diagnostic_span: Option<(usize, usize)>,
+) -> egui::text::LayoutJob {
     use egui::text::{LayoutJob, TextFormat};
     let normal = TextFormat {
         font_id: egui::FontId::monospace(17.0),
@@ -227,6 +312,13 @@ pub(crate) fn highlighted_source(source: &str, tokens: ThemeTokens) -> egui::tex
             )
         };
         if let Some(fragment) = source.get(start..end) {
+            let mut format = format;
+            if diagnostic_span.is_some_and(|(problem_start, problem_end)| {
+                start < problem_end && end > problem_start
+            }) {
+                format.background = tokens.error.gamma_multiply(0.32);
+                format.underline = Stroke::new(1.5, tokens.error);
+            }
             job.append(fragment, 0.0, format);
         }
     }
@@ -235,11 +327,28 @@ pub(crate) fn highlighted_source(source: &str, tokens: ThemeTokens) -> egui::tex
 
 pub(crate) fn status_pill(ui: &mut Ui, text: &str, color: Color32) {
     egui::Frame::new()
-        .fill(color.gamma_multiply(0.16))
-        .stroke(Stroke::new(1.0, color))
-        .corner_radius(99.0)
-        .inner_margin(egui::Margin::symmetric(9, 4))
+        .fill(color.gamma_multiply(0.10))
+        .stroke(Stroke::new(1.0, color.gamma_multiply(0.52)))
+        .corner_radius(4.0)
+        .inner_margin(egui::Margin::symmetric(8, 3))
         .show(ui, |ui| {
-            ui.small(text);
+            ui.label(egui::RichText::new(text).size(13.0).color(color));
         });
+}
+
+pub(crate) fn primary_button(
+    ui: &mut Ui,
+    label: &str,
+    width: f32,
+    enabled: bool,
+    tokens: ThemeTokens,
+) -> Response {
+    ui.add_enabled(
+        enabled,
+        egui::Button::new(egui::RichText::new(label).strong().color(tokens.background))
+            .fill(tokens.accent)
+            .stroke(Stroke::new(1.0, tokens.accent))
+            .corner_radius(5)
+            .min_size(egui::vec2(width, 40.0)),
+    )
 }

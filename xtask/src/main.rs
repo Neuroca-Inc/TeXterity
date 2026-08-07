@@ -7,6 +7,7 @@ mod content;
 mod corpus;
 mod fuzz;
 mod native;
+mod release;
 mod runner;
 
 use std::process::ExitCode;

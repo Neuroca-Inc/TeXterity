@@ -13,3 +13,5 @@
 __pycache__/
 *.py[cod]
 tests/golden/renderer/*
+**/tests/snapshots/**/*.diff.png
+**/tests/snapshots/**/*.new.png

@@ -10,6 +10,13 @@ perform a locked release build, execute the staged binary's display-free
 `--self-check` against a fresh temporary data directory, enforce the 60 MiB
 artifact target, and write `target/package/SHA256SUMS`.
 
+Package names and installer versions are derived from the Cargo workspace
+version. Before building, `cargo xtask release-version` verifies that the
+Linux AppStream release, macOS bundle versions, Windows assembly identity,
+Debian control template, and WiX product-version binding all match that Cargo
+version. `TEXTERITY_VERSION` may be set by release automation only as an
+assertion; a value that differs from Cargo metadata is rejected.
+
 | Host | Command | Outputs |
 |---|---|---|
 | Linux | `./scripts/package-release.sh` | portable `.tar.gz` and installable `.deb` |

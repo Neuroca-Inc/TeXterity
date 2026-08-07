@@ -2,8 +2,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use ab_glyph::FontRef;
-use egui::{Painter, Pos2, Rect, vec2};
+use egui::{Color32, Painter, Pos2, Rect, vec2};
 use ratex_font::FontId;
+use ratex_types::color::Color;
 use ratex_types::display_item::DisplayItem;
 use tutor_latex::{CapabilityRegistry, CapabilityReport, MathTree};
 
@@ -104,6 +105,30 @@ impl RatexEguiRenderer {
         layout: &FormulaLayout,
         font_size_points: f32,
     ) -> Result<PaintReport, RenderError> {
+        self.paint_at_size_impl(painter, origin, layout, font_size_points, None)
+    }
+
+    /// Paint with a theme-provided replacement for RaTeX's exact default
+    /// black. Authored non-default colors are preserved unchanged.
+    pub fn paint_at_size_with_foreground(
+        &mut self,
+        painter: &Painter,
+        origin: Pos2,
+        layout: &FormulaLayout,
+        font_size_points: f32,
+        foreground: Color32,
+    ) -> Result<PaintReport, RenderError> {
+        self.paint_at_size_impl(painter, origin, layout, font_size_points, Some(foreground))
+    }
+
+    fn paint_at_size_impl(
+        &mut self,
+        painter: &Painter,
+        origin: Pos2,
+        layout: &FormulaLayout,
+        font_size_points: f32,
+        default_foreground: Option<Color32>,
+    ) -> Result<PaintReport, RenderError> {
         validate_paint_geometry(origin, font_size_points)?;
         let fonts = ratex_font_loader::load_fonts_for_items("", &layout.backing.display_list.items)
             .map_err(RenderError::Font)?;
@@ -136,7 +161,7 @@ impl RatexEguiRenderer {
                         &normalized,
                         position,
                         *scale as f32 * font_size_points,
-                        egui_color(*color),
+                        paint_color(*color, default_foreground),
                     );
                     if !mesh.is_empty() {
                         painter.add(mesh);
@@ -158,7 +183,7 @@ impl RatexEguiRenderer {
                     *y as f32,
                     *width as f32,
                     *thickness as f32,
-                    egui_color(*color),
+                    paint_color(*color, default_foreground),
                     *dashed,
                 ),
                 DisplayItem::Rect {
@@ -170,7 +195,11 @@ impl RatexEguiRenderer {
                 } => {
                     let min = origin + vec2(*x as f32, *y as f32) * font_size_points;
                     let size = vec2(*width as f32, *height as f32) * font_size_points;
-                    painter.rect_filled(Rect::from_min_size(min, size), 0.0, egui_color(*color));
+                    painter.rect_filled(
+                        Rect::from_min_size(min, size),
+                        0.0,
+                        paint_color(*color, default_foreground),
+                    );
                 }
                 DisplayItem::Path {
                     x,
@@ -184,7 +213,7 @@ impl RatexEguiRenderer {
                         *fill,
                         font_size_points,
                         origin + vec2(*x as f32, *y as f32) * font_size_points,
-                        egui_color(*color),
+                        paint_color(*color, default_foreground),
                     )?;
                     for mesh in meshes {
                         if !mesh.is_empty() {
@@ -222,6 +251,14 @@ impl RatexEguiRenderer {
     }
 }
 
+fn paint_color(color: Color, default_foreground: Option<Color32>) -> Color32 {
+    if color == Color::BLACK {
+        default_foreground.unwrap_or_else(|| egui_color(color))
+    } else {
+        egui_color(color)
+    }
+}
+
 impl MathRenderer for RatexEguiRenderer {
     fn capabilities(&self) -> &CapabilityRegistry {
         &self.capabilities
@@ -252,5 +289,190 @@ fn validate_paint_geometry(origin: Pos2, font_size_points: f32) -> Result<(), Re
         Err(RenderError::NonFiniteGeometry(
             "paint origin and font size must be finite; font size must be positive".to_owned(),
         ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use egui::{Context, RawInput, Shape};
+    use ratex_types::display_item::DisplayList;
+    use ratex_types::path_command::PathCommand;
+
+    use super::*;
+    use crate::model::{FormulaBacking, FormulaMetrics, RenderVersionManifest};
+
+    const AUTHORED_RED: Color = Color::rgb(1.0, 0.0, 0.0);
+
+    #[test]
+    fn themed_foreground_recolors_exact_black_for_every_display_item_kind() {
+        let layout = all_display_item_kinds();
+        let foreground = Color32::from_rgb(73, 211, 195);
+        let (report, colors) = painted_colors(&layout, Some(foreground));
+
+        assert_eq!(report.display_items_painted, 8);
+        assert_eq!(report.meshes_painted, 4);
+        assert_eq!(
+            colors,
+            vec![
+                foreground,
+                Color32::RED,
+                foreground,
+                Color32::RED,
+                foreground,
+                Color32::RED,
+                foreground,
+                Color32::RED,
+            ]
+        );
+    }
+
+    #[test]
+    fn legacy_paint_path_preserves_ratex_colors() {
+        let layout = all_display_item_kinds();
+        let (report, colors) = painted_colors(&layout, None);
+
+        assert_eq!(report.display_items_painted, 8);
+        assert_eq!(report.meshes_painted, 4);
+        assert_eq!(
+            colors,
+            vec![
+                Color32::BLACK,
+                Color32::RED,
+                Color32::BLACK,
+                Color32::RED,
+                Color32::BLACK,
+                Color32::RED,
+                Color32::BLACK,
+                Color32::RED,
+            ]
+        );
+    }
+
+    #[test]
+    fn foreground_substitution_requires_exact_ratex_black() {
+        let foreground = Color32::from_rgb(73, 211, 195);
+        let near_black = Color::rgb(1.0 / 255.0, 0.0, 0.0);
+
+        assert_eq!(paint_color(Color::BLACK, Some(foreground)), foreground);
+        assert_eq!(
+            paint_color(near_black, Some(foreground)),
+            Color32::from_rgb(1, 0, 0)
+        );
+    }
+
+    fn painted_colors(
+        layout: &FormulaLayout,
+        foreground: Option<Color32>,
+    ) -> (PaintReport, Vec<Color32>) {
+        let context = Context::default();
+        let mut renderer = RatexEguiRenderer::new();
+        let mut report = None;
+        let output = context.run_ui(RawInput::default(), |ui| {
+            report = Some(match foreground {
+                Some(foreground) => renderer.paint_at_size_with_foreground(
+                    ui.painter(),
+                    Pos2::new(10.0, 10.0),
+                    layout,
+                    10.0,
+                    foreground,
+                ),
+                None => renderer.paint_at_size(ui.painter(), Pos2::new(10.0, 10.0), layout, 10.0),
+            });
+        });
+        let report = report.expect("paint was called").expect("paint succeeds");
+        let mut colors = Vec::new();
+        for clipped in &output.shapes {
+            collect_paint_colors(&clipped.shape, &mut colors);
+        }
+        output.drop_without_applying_deltas();
+        (report, colors)
+    }
+
+    fn collect_paint_colors(shape: &Shape, colors: &mut Vec<Color32>) {
+        match shape {
+            Shape::Vec(shapes) => {
+                for shape in shapes {
+                    collect_paint_colors(shape, colors);
+                }
+            }
+            Shape::Mesh(mesh) if !mesh.vertices.is_empty() => {
+                let color = mesh.vertices[0].color;
+                assert!(mesh.vertices.iter().all(|vertex| vertex.color == color));
+                colors.push(color);
+            }
+            Shape::Rect(rect) => colors.push(rect.fill),
+            _ => {}
+        }
+    }
+
+    fn all_display_item_kinds() -> FormulaLayout {
+        let mut items = Vec::new();
+        for (index, color) in [Color::BLACK, AUTHORED_RED].into_iter().enumerate() {
+            items.push(DisplayItem::GlyphPath {
+                x: index as f64,
+                y: 1.0,
+                scale: 1.0,
+                font: "Main-Regular".to_owned(),
+                char_code: u32::from('A'),
+                color,
+            });
+        }
+        for (index, color) in [Color::BLACK, AUTHORED_RED].into_iter().enumerate() {
+            items.push(DisplayItem::Line {
+                x: (index + 2) as f64,
+                y: 1.0,
+                width: 0.75,
+                thickness: 0.1,
+                color,
+                dashed: false,
+            });
+        }
+        for (index, color) in [Color::BLACK, AUTHORED_RED].into_iter().enumerate() {
+            items.push(DisplayItem::Rect {
+                x: (index + 4) as f64,
+                y: 0.0,
+                width: 0.75,
+                height: 0.75,
+                color,
+            });
+        }
+        for (index, color) in [Color::BLACK, AUTHORED_RED].into_iter().enumerate() {
+            items.push(DisplayItem::Path {
+                x: (index + 6) as f64,
+                y: 0.0,
+                commands: vec![
+                    PathCommand::MoveTo { x: 0.0, y: 0.0 },
+                    PathCommand::LineTo { x: 0.75, y: 0.0 },
+                    PathCommand::LineTo { x: 0.0, y: 0.75 },
+                    PathCommand::Close,
+                ],
+                fill: true,
+                color,
+            });
+        }
+
+        FormulaLayout {
+            source: String::new(),
+            expanded_source: String::new(),
+            metrics: FormulaMetrics {
+                width_em: 8.0,
+                height_em: 1.0,
+                depth_em: 0.0,
+                baseline_em: 1.0,
+            },
+            hit_regions: Vec::new(),
+            item_mappings: Vec::new(),
+            keyboard_regions: Vec::new(),
+            capability_report: CapabilityReport::default(),
+            version_manifest: RenderVersionManifest::default(),
+            backing: FormulaBacking {
+                display_list: DisplayList {
+                    items,
+                    width: 8.0,
+                    height: 1.0,
+                    depth: 0.0,
+                },
+            },
+        }
     }
 }

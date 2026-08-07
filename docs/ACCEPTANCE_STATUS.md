@@ -28,8 +28,8 @@ cannot honestly be replaced by a unit test.
 | AT-010 Anti-repeat behavior | Automated | `domain_behaviors::six_item_pool_has_five_item_anti_repeat`. |
 | AT-011 Persistence | Automated | `app_flow::attempt_mastery_and_lesson_completion_survive_restart` and storage restart queries. |
 | AT-012 Export/import | Automated | Lossless round trip, rejected-import rollback, and atomic file replacement tests in `tutor_storage/tests/repository.rs`. |
-| AT-013 Keyboard-only learning | Mixed | Formula traversal and exact-region focus are automated; complete no-pointer traversal is repeated on packaged builds by the release checklist. |
-| AT-014 Scaling | Mixed | `renderer_contract::point_scaling_keeps_hit_geometry_aligned` and the compact-layout regression cover geometry/reflow; sharpness and final minimum-window reachability are packaged visual checks. |
+| AT-013 Keyboard-only learning | Mixed | Formula traversal and exact-region focus are automated; the workbench uses focus-scoped consumed shortcuts, a Tab-releasable multiline editor, named icon controls, and modal focus containment. Complete no-pointer traversal is repeated on packaged builds by the release checklist. |
+| AT-014 Scaling | Mixed | `renderer_contract::point_scaling_keeps_hit_geometry_aligned`, responsive rail behavior, and reviewed route/session snapshots through 200% cover geometry/reflow; sharpness and final minimum-window reachability are packaged visual checks. |
 | AT-015 Offline operation | Mixed | Embedded assets, filtered dependency audit, and staged self-check are automated; a full network-disabled lesson is a clean-host release check. |
 | AT-016 Untrusted input resilience | Automated | Six libFuzzer targets, bounded parser tests, executable-macro rejection, and the 4,107-case release fuzz smoke. |
 | AT-017 Content validation | Automated | `load::cyclic_custom_pack_is_rejected_without_affecting_built_ins`, including the reported cycle path. |

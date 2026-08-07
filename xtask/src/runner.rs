@@ -7,7 +7,7 @@ use anyhow::{Context, Result};
 
 use crate::architecture;
 use crate::cli::{Cli, Command};
-use crate::{content, corpus, fuzz};
+use crate::{content, corpus, fuzz, release};
 
 /// Executes one parsed developer command.
 pub fn run(cli: &Cli) -> Result<()> {
@@ -38,6 +38,7 @@ pub fn run(cli: &Cli) -> Result<()> {
             );
         }
         Command::FuzzSmoke => run_fuzz(cli.release)?,
+        Command::ReleaseVersion => println!("{}", release::validated_version(&root)?),
         Command::Verify => run_verify(&root, cli.release)?,
         Command::Quality => {
             run_verify(&root, cli.release)?;

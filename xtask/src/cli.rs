@@ -13,6 +13,7 @@ pub enum Command {
     CheckArchitecture,
     RenderGoldens,
     FuzzSmoke,
+    ReleaseVersion,
     Verify,
     Quality,
 }
@@ -25,6 +26,7 @@ impl Command {
             "check-architecture" => Some(Self::CheckArchitecture),
             "render-goldens" => Some(Self::RenderGoldens),
             "fuzz-smoke" => Some(Self::FuzzSmoke),
+            "release-version" => Some(Self::ReleaseVersion),
             "verify" => Some(Self::Verify),
             "quality" => Some(Self::Quality),
             _ => None,

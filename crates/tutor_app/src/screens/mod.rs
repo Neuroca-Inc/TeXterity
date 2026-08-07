@@ -1,4 +1,4 @@
-mod home;
+pub(crate) mod home;
 mod library;
 mod results;
 mod session;
@@ -29,10 +29,15 @@ pub(crate) fn show(app: &mut TutorApp, ui: &mut Ui) {
 
 pub(crate) fn page_title(ui: &mut Ui, title: &str, subtitle: &str) {
     ui.heading(title);
-    ui.label(egui::RichText::new(subtitle).weak());
-    ui.add_space(12.0);
+    ui.label(
+        egui::RichText::new(subtitle)
+            .size(15.0)
+            .color(ui.visuals().weak_text_color()),
+    );
+    ui.add_space(20.0);
 }
 
+#[cfg(test)]
 pub(super) fn responsive_columns(
     available_width: f32,
     wide_minimum: f32,

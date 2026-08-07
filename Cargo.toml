@@ -12,7 +12,7 @@ members = [
 default-members = ["crates/tutor_app"]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.1.0"
 edition = "2024"
 rust-version = "1.95"
 authors = ["Justin K. Lietz"]
@@ -23,7 +23,11 @@ anyhow = "1.0"
 directories = "6.0"
 eframe = { version = "=0.36.0", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
 egui = "=0.36.0"
+egui_kittest = { version = "=0.36.0", features = ["eframe", "snapshot", "wgpu"] }
+egui_extras = { version = "=0.36.0", default-features = false, features = ["svg"] }
+lucide-icons = "=1.28.0"
 proptest = "1.7"
+resvg = { version = "=0.45.1", default-features = false, features = ["text"] }
 rodio = { version = "=0.22.2", default-features = false, features = ["playback", "tracing"] }
 ratex-font = "=0.1.14"
 ratex-font-loader = { version = "=0.1.14", features = ["embed-fonts"] }

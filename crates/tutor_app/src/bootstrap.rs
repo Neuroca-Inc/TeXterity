@@ -90,7 +90,12 @@ impl TutorRuntime {
         let mut settings = database
             .load_setting::<AppSettings>(&profile_id, SETTINGS_KEY)?
             .unwrap_or_default();
-        settings.sanitize();
+        if settings.sanitize() {
+            // Repairs include legacy shortcut migration and imported-value
+            // normalization. Persist them immediately so every later launch
+            // observes the same safe settings without a storage migration.
+            database.save_setting(&profile_id, SETTINGS_KEY, &settings)?;
+        }
         let export = database.export_profile(&profile_id)?;
         let skills = export
             .skills
@@ -184,4 +189,55 @@ pub fn headless_self_check() -> AppResult<String> {
         layout.hit_regions.len(),
         paths.database.display()
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn startup_persists_repaired_settings_under_the_existing_key() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let paths = AppPaths::in_directory(directory.path()).expect("application paths");
+        let profile_id = ProfileId::from("local.default");
+
+        let outcome = Database::open(&paths.database).expect("database");
+        outcome
+            .database
+            .ensure_profile(&profile_id, "Learner")
+            .expect("profile");
+        let mut legacy = AppSettings::default();
+        legacy.theme = crate::settings::ThemeChoice::System;
+        legacy.shortcuts.submit = "Enter".to_owned();
+        legacy.shortcuts.submit_and_advance = "Ctrl+Enter".to_owned();
+        legacy.shortcuts.guide = " alt + g ".to_owned();
+        outcome
+            .database
+            .save_setting(&profile_id, SETTINGS_KEY, &legacy)
+            .expect("legacy settings");
+        drop(outcome.database);
+
+        let runtime = TutorRuntime::open(paths.clone()).expect("runtime");
+        assert_eq!(
+            runtime.settings().theme,
+            crate::settings::ThemeChoice::System
+        );
+        assert_eq!(runtime.settings().shortcuts.submit, "Ctrl+Enter");
+        assert_eq!(
+            runtime.settings().shortcuts.submit_and_advance,
+            "Ctrl+Shift+Enter"
+        );
+        assert_eq!(runtime.settings().shortcuts.guide, "Alt+G");
+        drop(runtime);
+
+        let reopened = Database::open(&paths.database).expect("reopened database");
+        let stored = reopened
+            .database
+            .load_setting::<AppSettings>(&profile_id, SETTINGS_KEY)
+            .expect("load repaired settings")
+            .expect("stored settings");
+        assert_eq!(stored.shortcuts.submit, "Ctrl+Enter");
+        assert_eq!(stored.shortcuts.submit_and_advance, "Ctrl+Shift+Enter");
+        assert_eq!(stored.shortcuts.guide, "Alt+G");
+    }
 }

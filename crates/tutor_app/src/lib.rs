@@ -7,6 +7,7 @@
 //! `tutor_storage`.
 
 mod app;
+pub mod assets;
 mod bootstrap;
 mod clock;
 mod diagnostics;

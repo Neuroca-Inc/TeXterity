@@ -1,17 +1,22 @@
-use egui::{Color32, TextEdit, Ui};
-use tutor_core::{EndlessVariant, Mode, SessionPhase};
+use egui::{Align, Layout, Stroke, Ui};
+use tutor_core::{AppRoute, EndlessVariant, Mode, SessionPhase};
 
 use crate::TutorApp;
+use crate::assets::{self, LucideIcon};
 use crate::planner::mode_name;
 use crate::screens::page_title;
-use crate::widgets::{feedback_panel, formula_viewport, highlighted_source, status_pill};
+use crate::settings::consume_shortcut;
+use crate::widgets::{
+    FormulaInspector, feedback_panel, formula_viewport, highlighted_source, latex_editor,
+    primary_button,
+};
 
 pub(crate) fn session(app: &mut TutorApp, ui: &mut Ui) {
     let Some(session) = app.runtime.model().session.clone() else {
         page_title(
             ui,
             "Session unavailable",
-            "Return home and start a new session.",
+            "Return to Learn or Practice to start a new session.",
         );
         return;
     };
@@ -20,55 +25,139 @@ pub(crate) fn session(app: &mut TutorApp, ui: &mut Ui) {
         paused(app, ui);
         return;
     }
-    let title = session_title(app, &session);
+
+    session_header(app, ui, &session);
+    if app.hint_panel_open {
+        hint_drawer(app, ui.ctx(), &session);
+    }
+
+    egui::ScrollArea::vertical()
+        .id_salt(("session-workbench", session.plan.session_id.as_str()))
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            if !app.runtime.tutorial_ready() {
+                super::tutorial_session::prelude(app, ui);
+            } else {
+                production_workbench(app, ui, &session);
+            }
+        });
+}
+
+fn session_header(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionModel) {
+    let title = session_title(app, session);
     let total = session.plan.exercises.len();
-    let current = session.current_index.saturating_add(1);
-    ui.horizontal_wrapped(|ui| {
-        ui.heading(title);
-        status_pill(ui, &format!("{current} / {total}"), app.tokens.accent);
-        if session.plan.mode.is_scored() {
-            status_pill(
-                ui,
-                &format!("{} points", session.score.total),
-                app.tokens.accent_warm,
+    let current = session.current_index.saturating_add(1).min(total);
+    ui.horizontal(|ui| {
+        if assets::icon_button(
+            ui,
+            LucideIcon::ArrowLeft,
+            "Back to lessons",
+            18.0,
+            app.tokens.muted_text,
+        )
+        .clicked()
+        {
+            app.request_leave_to(if session.plan.lesson_id.is_some() {
+                AppRoute::Curriculum
+            } else {
+                AppRoute::ModeSelect
+            });
+        }
+        ui.vertical(|ui| {
+            ui.label(
+                egui::RichText::new(mode_name(session.plan.mode).to_uppercase())
+                    .size(12.0)
+                    .strong()
+                    .color(app.tokens.muted_text),
             );
-            status_pill(
+            ui.label(egui::RichText::new(title).size(20.0).strong());
+            if app.runtime.tutorial_ready()
+                && let Some(phase) = app.runtime.tutorial_phase_label()
+            {
+                ui.label(
+                    egui::RichText::new(phase)
+                        .size(12.0)
+                        .color(app.tokens.accent),
+                );
+            }
+        });
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            if assets::icon_button(
                 ui,
-                &format!("streak {}", session.score.clean_streak),
-                app.tokens.success,
-            );
-            status_pill(
-                ui,
-                &format!(
-                    "elapsed {}",
-                    format_duration(app.runtime.active_session_ms())
+                LucideIcon::Ellipsis,
+                "Session options",
+                18.0,
+                app.tokens.muted_text,
+            )
+            .clicked()
+            {
+                app.session_overflow_open = !app.session_overflow_open;
+            }
+            let hints_available =
+                hints_enabled(app, session) || session.plan.mode == Mode::Challenge;
+            let hint = ui.add_enabled(
+                hints_available,
+                egui::Button::new(
+                    egui::RichText::new("Hint")
+                        .size(15.0)
+                        .color(app.tokens.accent_warm),
                 ),
-                app.tokens.accent,
             );
-            ui.ctx()
-                .request_repaint_after(std::time::Duration::from_millis(250));
-        }
+            hint.widget_info(|| {
+                egui::WidgetInfo::labeled(egui::WidgetType::Button, hints_available, "Hint")
+            });
+            if hint.clicked() {
+                app.hint_panel_open = !app.hint_panel_open;
+            }
+            ui.label(format!("{current} of {total}"));
+            if session.plan.mode.is_scored() {
+                ui.label(format!("{} pts", session.score.total));
+                ui.label(format_duration(app.runtime.active_session_ms()));
+                ui.ctx()
+                    .request_repaint_after(std::time::Duration::from_millis(250));
+            }
+        });
     });
-    ui.add(egui::ProgressBar::new(progress_fraction(current, total)).show_percentage());
-    if session.plan.mode == Mode::FocusPractice && current == 1 {
-        for recommendation in app.runtime.focus_recommendations() {
-            ui.small(format!(
-                "Focus: {} — {}",
-                recommendation.skill_id,
-                recommendation.reason.explanation()
-            ));
-        }
-    }
+    ui.add(
+        egui::ProgressBar::new(progress_fraction(current, total))
+            .desired_height(4.0)
+            .fill(app.tokens.accent),
+    );
 
-    if let Some(label) = app.runtime.tutorial_phase_label() {
-        status_pill(ui, label, app.tokens.accent);
+    if app.session_overflow_open {
+        egui::Frame::new()
+            .fill(app.tokens.surface)
+            .stroke(Stroke::new(1.0, app.tokens.border))
+            .corner_radius(5.0)
+            .inner_margin(egui::Margin::symmetric(12, 8))
+            .show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    if ui.button("Pause session").clicked() {
+                        app.session_overflow_open = false;
+                        let result = app.runtime.toggle_pause();
+                        app.report(result);
+                    }
+                    if session.plan.mode == Mode::Endless && ui.button("Finish Endless").clicked() {
+                        app.session_overflow_open = false;
+                        let result = app.runtime.finish_endless();
+                        app.report(result);
+                    }
+                    if ui.button("Leave session").clicked() {
+                        app.session_overflow_open = false;
+                        app.request_leave_to(if session.plan.lesson_id.is_some() {
+                            AppRoute::Curriculum
+                        } else {
+                            AppRoute::ModeSelect
+                        });
+                    }
+                });
+            });
     }
-    if !app.runtime.tutorial_ready() {
-        super::tutorial_session::prelude(app, ui);
-        return;
-    }
+    ui.add_space(10.0);
+}
 
-    let hints_enabled = hints_enabled(app, &session) && app.runtime.tutorial_hover_allowed();
+fn production_workbench(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionModel) {
+    let hints_enabled = hints_enabled(app, session) && app.runtime.tutorial_hover_allowed();
     let exercise_id = session
         .current_exercise()
         .map(|exercise| exercise.exercise_id.clone());
@@ -76,6 +165,7 @@ pub(crate) fn session(app: &mut TutorApp, ui: &mut Ui) {
         app.formula_interaction.reset();
         app.interaction_exercise = exercise_id;
     }
+
     let output = {
         let runtime = &mut app.runtime;
         match runtime.formula.as_ref() {
@@ -101,40 +191,207 @@ pub(crate) fn session(app: &mut TutorApp, ui: &mut Ui) {
             }
         }
     };
-    match output {
+    let inspector = match output {
         Ok(output) => {
             if let Some(node) = output.hint_node {
                 let result = app.runtime.record_region_hint(node);
                 app.report(result);
             }
             if output.open_reference {
-                let fragment = app.runtime.formula.as_ref().and_then(|formula| {
-                    app.formula_interaction
-                        .selected(&formula.layout)
-                        .map(|region| region.metadata.tooltip.original_fragment.clone())
-                });
+                let fragment = output
+                    .inspector
+                    .as_ref()
+                    .map(|item| item.original_fragment.clone());
                 app.open_reference(fragment);
                 return;
             }
+            output.inspector
         }
         Err(error) => {
             app.runtime.user_error = Some(error.to_string());
             return;
         }
-    }
+    };
 
-    guide_controls(app, ui, &session);
-    if app.runtime.guide_visible {
-        whole_guide(app, ui);
-    }
+    inspector_panel(app, ui, inspector.as_ref(), hints_enabled);
     ui.add_space(8.0);
-    let feedback_rect = ui.allocate_space(egui::vec2(ui.available_width(), 112.0)).1;
+
+    let feedback_rect = ui.allocate_space(egui::vec2(ui.available_width(), 86.0)).1;
     ui.scope_builder(egui::UiBuilder::new().max_rect(feedback_rect), |ui| {
         feedback_panel(ui, app.runtime.feedback(), app.tokens);
     });
-    diagnostic_source(app, ui);
-    answer_input(app, ui, &session);
-    action_row(app, ui, &session);
+    ui.add_space(8.0);
+    answer_editor(app, ui, session);
+}
+
+pub(super) fn inspector_panel(
+    app: &TutorApp,
+    ui: &mut Ui,
+    inspector: Option<&FormulaInspector>,
+    enabled: bool,
+) {
+    let rect = ui.allocate_space(egui::vec2(ui.available_width(), 74.0)).1;
+    ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+        egui::Frame::new()
+            .fill(app.tokens.panel)
+            .stroke(Stroke::new(1.0, app.tokens.border))
+            .corner_radius(5.0)
+            .inner_margin(egui::Margin::symmetric(14, 10))
+            .show(ui, |ui| {
+                ui.set_min_width(ui.available_width());
+                match inspector {
+                    Some(item) => {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.strong(&item.display_name);
+                        ui.monospace(&item.original_fragment);
+                    });
+                    ui.label(
+                        egui::RichText::new(&item.explanation)
+                            .size(14.0)
+                            .color(app.tokens.muted_text),
+                    );
+                    if let Some(expanded) = &item.expanded_fragment {
+                        ui.label(
+                            egui::RichText::new(format!("Primitive form: {expanded}"))
+                                .monospace()
+                                .size(13.0)
+                                .color(app.tokens.muted_text),
+                        );
+                    }
+                    }
+                    None if enabled => {
+                    ui.strong("Inspect the formula");
+                    ui.label(
+                        egui::RichText::new(
+                            "Hover a region, or focus the formula and use Alt+Left or Alt+Right. F1 opens its reference.",
+                        )
+                        .size(14.0)
+                        .color(app.tokens.muted_text),
+                    );
+                    }
+                    None => {
+                    ui.strong("Independent production");
+                    ui.label(
+                        egui::RichText::new(
+                            "Region inspection is unavailable for this prompt. The rendered formula remains keyboard focusable.",
+                        )
+                        .size(14.0)
+                        .color(app.tokens.muted_text),
+                    );
+                    }
+                }
+            });
+    });
+}
+
+fn answer_editor(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionModel) {
+    ui.label(egui::RichText::new("LaTeX source").size(14.0).strong());
+    let mut answer = session.answer.clone();
+    let enabled = matches!(
+        session.phase,
+        SessionPhase::PromptShown | SessionPhase::AnswerEditing | SessionPhase::Incorrect
+    );
+    let diagnostic_span = match app.runtime.feedback() {
+        Some(crate::Feedback::Incorrect { learner_span, .. }) => *learner_span,
+        _ => None,
+    };
+    let response = latex_editor(
+        ui,
+        &mut answer,
+        "latex-answer",
+        enabled,
+        diagnostic_span,
+        app.tokens,
+    );
+    if response.changed() {
+        bound_source(&mut answer, tutor_latex::DEFAULT_MAX_INPUT_BYTES);
+        let result = app.runtime.answer_changed(answer);
+        app.report(result);
+    }
+
+    let focus_key = format!(
+        "production:{}:{}",
+        session.plan.session_id,
+        session
+            .current_exercise()
+            .map_or("none", |exercise| exercise.exercise_id.as_str())
+    );
+    if enabled && app.answer_focus_key.as_deref() != Some(&focus_key) {
+        response.request_focus();
+        app.answer_focus_key = Some(focus_key);
+    }
+
+    let shortcut_action = if session.phase == SessionPhase::FeedbackShown {
+        let advance = consume_shortcut(
+            ui.ctx(),
+            &app.runtime.settings().shortcuts.submit_and_advance,
+        ) || consume_shortcut(ui.ctx(), &app.runtime.settings().shortcuts.submit);
+        advance.then_some(EditorAction::Advance)
+    } else if response.has_focus() && enabled {
+        if consume_shortcut(
+            ui.ctx(),
+            &app.runtime.settings().shortcuts.submit_and_advance,
+        ) {
+            Some(EditorAction::SubmitAndAdvance)
+        } else if consume_shortcut(ui.ctx(), &app.runtime.settings().shortcuts.submit) {
+            Some(EditorAction::Submit)
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+    if let Some(action) = shortcut_action {
+        run_editor_action(app, action);
+        return;
+    }
+
+    ui.add_space(6.0);
+    ui.horizontal(|ui| {
+        ui.label(
+            egui::RichText::new(match session.phase {
+                SessionPhase::FeedbackShown => format!(
+                    "{} or {} to continue",
+                    app.runtime.settings().shortcuts.submit,
+                    app.runtime.settings().shortcuts.submit_and_advance
+                ),
+                _ => format!(
+                    "Enter adds a line. {} checks your answer.",
+                    app.runtime.settings().shortcuts.submit
+                ),
+            })
+            .size(13.0)
+            .color(app.tokens.muted_text),
+        );
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            let (label, enabled, action) = match session.phase {
+                SessionPhase::Submitted => ("Checking structure", false, None),
+                SessionPhase::FeedbackShown => ("Continue", true, Some(EditorAction::Advance)),
+                _ => ("Check answer", enabled, Some(EditorAction::Submit)),
+            };
+            if primary_button(ui, label, 154.0, enabled, app.tokens).clicked()
+                && let Some(action) = action
+            {
+                run_editor_action(app, action);
+            }
+        });
+    });
+}
+
+#[derive(Clone, Copy)]
+enum EditorAction {
+    Submit,
+    SubmitAndAdvance,
+    Advance,
+}
+
+fn run_editor_action(app: &mut TutorApp, action: EditorAction) {
+    let result = match action {
+        EditorAction::Submit => app.runtime.submit(false),
+        EditorAction::SubmitAndAdvance => app.runtime.submit(true),
+        EditorAction::Advance => app.runtime.advance(),
+    };
+    app.report(result);
 }
 
 fn handle_session_shortcuts(
@@ -142,68 +399,113 @@ fn handle_session_shortcuts(
     context: &egui::Context,
     session: &tutor_core::SessionModel,
 ) {
-    let (escape, guide) = context.input(|input| {
-        (
-            crate::settings::shortcut_pressed(input, &app.runtime.settings().shortcuts.pause),
-            crate::settings::shortcut_pressed(input, &app.runtime.settings().shortcuts.guide),
-        )
-    });
-    if escape {
-        let result = app.runtime.toggle_pause();
-        app.report(result);
+    if consume_shortcut(context, &app.runtime.settings().shortcuts.pause) {
+        if app.hint_panel_open || app.session_overflow_open {
+            app.hint_panel_open = false;
+            app.session_overflow_open = false;
+        } else {
+            let result = app.runtime.toggle_pause();
+            app.report(result);
+        }
     }
-    if guide && guide_allowed(app, session) {
+    if consume_shortcut(context, &app.runtime.settings().shortcuts.guide)
+        && guide_allowed(app, session)
+    {
+        app.hint_panel_open = true;
         let result = app.runtime.toggle_guide();
         app.report(result);
     }
 }
 
 fn paused(app: &mut TutorApp, ui: &mut Ui) {
-    page_title(
-        ui,
-        "Session paused",
-        "Prompt timing and guide-free response time are stopped.",
-    );
-    ui.horizontal_wrapped(|ui| {
-        if ui.button("Resume").clicked() {
-            let result = app.runtime.toggle_pause();
-            app.report(result);
-        }
-        if ui.button("Leave session").clicked() {
-            app.leave_confirmation = true;
-        }
-    });
-}
-
-fn guide_controls(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionModel) {
-    ui.horizontal_wrapped(|ui| {
-        if session.plan.mode == Mode::Challenge && !app.runtime.challenge_hints_enabled {
-            if ui.button("Enable assisted hints").clicked() {
-                app.runtime.enable_challenge_hints();
-            }
-            ui.small("Hints are off by default; enabling them marks the run assisted when used.");
-        } else if guide_allowed(app, session) {
-            let label = if app.runtime.guide_visible {
-                "Hide Guide"
-            } else {
-                "Show Guide"
-            };
-            if ui.button(label).clicked() {
-                let result = app.runtime.toggle_guide();
+    ui.vertical_centered(|ui| {
+        ui.add_space(80.0);
+        ui.heading("Session paused");
+        ui.label(
+            egui::RichText::new("Prompt timing and guide-free response time are stopped.")
+                .color(app.tokens.muted_text),
+        );
+        ui.add_space(18.0);
+        ui.horizontal(|ui| {
+            if ui.button("Resume").clicked() {
+                let result = app.runtime.toggle_pause();
                 app.report(result);
             }
-        }
-        if session.plan.mode == Mode::Tutorial && ui.button("Fill Answer").clicked() {
-            let result = app.runtime.fill_answer();
-            app.report(result);
-        }
-        if !hints_enabled(app, session) {
-            status_pill(ui, "Hints disabled", app.tokens.muted_text);
-        }
+            if ui.button("Leave session").clicked() {
+                app.request_leave_to(AppRoute::Home);
+            }
+        });
     });
 }
 
-fn whole_guide(app: &mut TutorApp, ui: &mut Ui) {
+fn hint_drawer(app: &mut TutorApp, context: &egui::Context, session: &tutor_core::SessionModel) {
+    let rect = context.content_rect();
+    let position = egui::pos2(rect.right() - 364.0, rect.top() + 76.0);
+    egui::Area::new("session-hint-drawer".into())
+        .order(egui::Order::Foreground)
+        .fixed_pos(position)
+        .show(context, |ui| {
+            egui::Frame::new()
+                .fill(app.tokens.surface)
+                .stroke(Stroke::new(1.0, app.tokens.border))
+                .corner_radius(6.0)
+                .inner_margin(egui::Margin::same(18))
+                .show(ui, |ui| {
+                    ui.set_width(316.0);
+                    ui.horizontal(|ui| {
+                        ui.heading("Hint");
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            if ui.small_button("Close").clicked() {
+                                app.hint_panel_open = false;
+                            }
+                        });
+                    });
+                    if session.plan.mode == Mode::Challenge
+                        && !app.runtime.challenge_hints_enabled()
+                    {
+                        ui.label("Hints are disabled for a clean challenge run.");
+                        ui.label(
+                            egui::RichText::new(
+                                "Enabling assistance changes this run from clean to assisted when a hint is used.",
+                            )
+                            .size(14.0)
+                            .color(app.tokens.muted_text),
+                        );
+                        if ui.button("Enable assisted hints").clicked() {
+                            app.runtime.enable_challenge_hints();
+                        }
+                        return;
+                    }
+                    if !guide_allowed(app, session) {
+                        ui.label("Source-revealing hints are unavailable for this prompt.");
+                        return;
+                    }
+                    if !app.runtime.guide_visible {
+                        ui.label("Reveal the canonical source for the whole expression.");
+                        if ui.button("Show whole guide").clicked() {
+                            let result = app.runtime.toggle_guide();
+                            app.report(result);
+                        }
+                    } else {
+                        whole_guide(app, ui);
+                        if ui.button("Hide whole guide").clicked() {
+                            let result = app.runtime.toggle_guide();
+                            app.report(result);
+                        }
+                    }
+                    if session.plan.mode == Mode::Tutorial && app.runtime.tutorial_ready() {
+                        ui.separator();
+                        if ui.button("Fill Answer").clicked() {
+                            let result = app.runtime.fill_answer();
+                            app.report(result);
+                            app.hint_panel_open = false;
+                        }
+                    }
+                });
+        });
+}
+
+fn whole_guide(app: &TutorApp, ui: &mut Ui) {
     let Some(source) = app
         .runtime
         .current_exercise()
@@ -211,147 +513,16 @@ fn whole_guide(app: &mut TutorApp, ui: &mut Ui) {
     else {
         return;
     };
-    egui::Frame::group(ui.style()).show(ui, |ui| {
-        ui.horizontal_wrapped(|ui| {
-            ui.strong("Whole-expression guide");
-            if ui.small_button("Copy").clicked() {
-                ui.ctx().copy_text(source.clone());
-            }
-        });
-        ui.label(highlighted_source(&source, app.tokens));
-        ui.small("The guide never inserts source into the answer unless Tutorial's Fill Answer is chosen.");
-    });
-}
-
-fn answer_input(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionModel) {
-    ui.label("Your LaTeX source");
-    let mut answer = session.answer.clone();
-    let enabled = matches!(
-        session.phase,
-        SessionPhase::PromptShown | SessionPhase::AnswerEditing | SessionPhase::Incorrect
-    );
-    let response = ui.add_enabled(
-        enabled,
-        TextEdit::singleline(&mut answer)
-            .id_salt("latex-answer")
-            .font(egui::TextStyle::Monospace)
-            .desired_width(f32::INFINITY)
-            .hint_text(r"Type source, for example x^{2}"),
-    );
-    if response.changed() {
-        bound_source(&mut answer, tutor_latex::DEFAULT_MAX_INPUT_BYTES);
-        let result = app.runtime.answer_changed(answer);
-        app.report(result);
+    ui.label(highlighted_source(&source, app.tokens));
+    if ui.small_button("Copy source").clicked() {
+        ui.ctx().copy_text(source);
     }
-    if matches!(session.phase, SessionPhase::PromptShown) {
-        response.request_focus();
-    }
-    let (submit, submit_and_advance) = ui.ctx().input(|input| {
-        (
-            crate::settings::shortcut_pressed(input, &app.runtime.settings().shortcuts.submit),
-            crate::settings::shortcut_pressed(
-                input,
-                &app.runtime.settings().shortcuts.submit_and_advance,
-            ),
-        )
-    });
-    if (submit || submit_and_advance) && response.has_focus() && enabled {
-        let result = app.runtime.submit(submit_and_advance);
-        app.report(result);
-    } else if submit && session.phase == SessionPhase::FeedbackShown {
-        let result = app.runtime.advance();
-        app.report(result);
-    }
-}
-
-fn action_row(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionModel) {
-    let submit = app.runtime.settings().shortcuts.submit.clone();
-    let submit_and_advance = app.runtime.settings().shortcuts.submit_and_advance.clone();
-    let pause = app.runtime.settings().shortcuts.pause.clone();
-    ui.horizontal_wrapped(|ui| {
-        match session.phase {
-            SessionPhase::Submitted => {
-                ui.add_enabled(false, egui::Button::new("Checking structure…"));
-            }
-            SessionPhase::FeedbackShown => {
-                if ui.button(format!("Next · {submit}")).clicked() {
-                    let result = app.runtime.advance();
-                    app.report(result);
-                }
-            }
-            _ => {
-                if ui.button(format!("Submit · {submit}")).clicked() {
-                    let result = app.runtime.submit(false);
-                    app.report(result);
-                }
-                if ui
-                    .button(format!("Submit & advance · {submit_and_advance}"))
-                    .clicked()
-                {
-                    let result = app.runtime.submit(true);
-                    app.report(result);
-                }
-            }
-        }
-        if session.plan.mode == Mode::Endless && ui.button("Finish Endless").clicked() {
-            let result = app.runtime.finish_endless();
-            app.report(result);
-        }
-        if ui.button(format!("Pause · {pause}")).clicked() {
-            let result = app.runtime.toggle_pause();
-            app.report(result);
-        }
-    });
-}
-
-fn diagnostic_source(app: &TutorApp, ui: &mut Ui) {
-    let Some(crate::Feedback::Incorrect {
-        learner_span: Some((start, end)),
-        ..
-    }) = app.runtime.feedback()
-    else {
-        return;
-    };
-    let Some(answer) = app
-        .runtime
-        .model()
-        .session
-        .as_ref()
-        .map(|session| session.answer.as_str())
-    else {
-        return;
-    };
-    let (Some(before), Some(problem), Some(after)) = (
-        answer.get(..*start),
-        answer.get(*start..*end),
-        answer.get(*end..),
-    ) else {
-        return;
-    };
-    let mut job = egui::text::LayoutJob::default();
-    let normal = egui::TextFormat {
-        font_id: egui::FontId::monospace(14.0),
-        color: app.tokens.muted_text,
-        ..Default::default()
-    };
-    let problem_format = egui::TextFormat {
-        color: Color32::WHITE,
-        background: app.tokens.error,
-        ..normal.clone()
-    };
-    job.append(before, 0.0, normal.clone());
-    job.append(problem, 0.0, problem_format);
-    job.append(after, 0.0, normal);
-    ui.horizontal_wrapped(|ui| {
-        ui.small("Localized mismatch:");
-        ui.label(job);
-    });
 }
 
 fn hints_enabled(app: &TutorApp, session: &tutor_core::SessionModel) -> bool {
     match session.plan.mode {
         Mode::Tutorial | Mode::Learning | Mode::FocusPractice => true,
-        Mode::Challenge => app.runtime.challenge_hints_enabled,
+        Mode::Challenge => app.runtime.challenge_hints_enabled(),
         Mode::Endless => session.plan.endless_variant == EndlessVariant::Practice,
     }
 }
@@ -383,7 +554,7 @@ fn format_duration(milliseconds: u64) -> String {
     format!("{}:{:02}", seconds / 60, seconds % 60)
 }
 
-fn bound_source(source: &mut String, maximum: usize) {
+pub(super) fn bound_source(source: &mut String, maximum: usize) {
     if source.len() <= maximum {
         return;
     }
