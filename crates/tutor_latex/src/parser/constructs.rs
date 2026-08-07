@@ -215,7 +215,11 @@ impl ParserState {
             .ok()?
             .to_owned();
         match token.kind {
-            TokenKind::Character(_) | TokenKind::ControlSymbol(_) | TokenKind::ControlWord(_) => {
+            TokenKind::Character(_)
+            | TokenKind::ControlSymbol(_)
+            | TokenKind::ControlWord(_)
+            | TokenKind::OptionalBegin
+            | TokenKind::OptionalEnd => {
                 self.position += 1;
                 Some((Delimiter(source), token.span.end))
             }
@@ -228,6 +232,9 @@ impl ParserState {
         let declared_alignment = (name == "array")
             .then(|| self.consume_array_alignment())
             .flatten();
+        if name == "alignat" {
+            let _ = self.consume_array_alignment();
+        }
         let mut rows: Vec<Vec<NodeId>> = Vec::new();
         let mut row = Vec::new();
         let mut end = opening.end;

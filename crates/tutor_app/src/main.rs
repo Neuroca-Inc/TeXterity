@@ -11,7 +11,7 @@ fn main() -> anyhow::Result<()> {
     }
     let filter = match tracing_subscriber::EnvFilter::try_from_default_env() {
         Ok(filter) => filter,
-        Err(_) => tracing_subscriber::EnvFilter::new("info"),
+        Err(_) => tracing_subscriber::EnvFilter::new("warn"),
     };
     tracing_subscriber::fmt()
         .with_env_filter(filter)

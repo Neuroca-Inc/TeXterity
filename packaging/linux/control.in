@@ -4,7 +4,7 @@ Section: education
 Priority: optional
 Architecture: @ARCHITECTURE@
 Maintainer: TeXterity contributors
-Depends: libc6, libgcc-s1, libgl1, libwayland-client0, libx11-6, libxcb1, libxkbcommon0
+Depends: libc6, libgcc-s1, libasound2, libgl1, libwayland-client0, libx11-6, libxcb1, libxkbcommon0
 Description: Native, offline-first LaTeX learning game
  TeXterity teaches mathematical LaTeX through source-linked native rendering,
  structural grading, guided lessons, challenge modes, and local progress.

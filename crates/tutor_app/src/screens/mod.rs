@@ -32,3 +32,29 @@ pub(crate) fn page_title(ui: &mut Ui, title: &str, subtitle: &str) {
     ui.label(egui::RichText::new(subtitle).weak());
     ui.add_space(12.0);
 }
+
+pub(super) fn responsive_columns(
+    available_width: f32,
+    wide_minimum: f32,
+    compact: usize,
+    wide: usize,
+) -> usize {
+    if available_width < wide_minimum {
+        compact
+    } else {
+        wide
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::responsive_columns;
+
+    #[test]
+    fn minimum_window_and_double_scale_choose_compact_layouts() {
+        assert_eq!(responsive_columns(980.0, 1_080.0, 1, 2), 1);
+        assert_eq!(responsive_columns(490.0, 700.0, 2, 4), 2);
+        assert_eq!(responsive_columns(490.0, 760.0, 1, 2), 1);
+        assert_eq!(responsive_columns(1_136.0, 1_080.0, 1, 2), 2);
+    }
+}

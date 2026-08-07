@@ -8,7 +8,14 @@ use super::CorpusCase;
 pub(super) fn verify_release(cases: &[CorpusCase]) -> Result<()> {
     let registry = CapabilityRegistry::builtin();
     let mut issues = Vec::new();
+    let mut sources = std::collections::BTreeMap::new();
     for case in cases {
+        if let Some(first_id) = sources.insert(case.source.as_str(), case.id.as_str()) {
+            issues.push(format!(
+                "{}: source duplicates reviewed case `{first_id}`",
+                case.id
+            ));
+        }
         if case
             .family
             .as_deref()
@@ -88,5 +95,15 @@ mod tests {
         ] {
             assert!(message.contains(field), "missing `{field}` in {message}");
         }
+    }
+
+    #[test]
+    fn rejects_duplicate_reviewed_sources() {
+        let duplicate = vec![
+            case("first", "syntax.group"),
+            case("second", "syntax.group"),
+        ];
+        let message = verify_release(&duplicate).unwrap_err().to_string();
+        assert!(message.contains("second: source duplicates reviewed case `first`"));
     }
 }

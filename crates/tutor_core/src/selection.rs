@@ -195,6 +195,16 @@ impl SelectionState {
         self.planned_length
     }
 
+    /// Extends a continuing session's quota horizon without discarding its
+    /// anti-repeat, failure, novelty, or skill history.
+    pub fn extend_planned_length(&mut self, planned_length: usize) -> Result<(), SelectionError> {
+        if planned_length == 0 || planned_length < self.selected_count {
+            return Err(SelectionError::InvalidPlannedLength);
+        }
+        self.planned_length = self.planned_length.max(planned_length);
+        Ok(())
+    }
+
     /// Returns recent exercise identifiers, oldest first.
     pub fn recent(&self) -> impl ExactSizeIterator<Item = &ExerciseId> {
         self.recent.iter()
@@ -295,9 +305,7 @@ impl Selector {
         state: &SelectionState,
         allow_recent: bool,
     ) -> Vec<&'a ExerciseCandidate> {
-        let skill_limit = state.skill_limit(&self.config);
-        let new_limit = state.new_limit(&self.config);
-        candidates
+        let mut eligible = candidates
             .iter()
             .filter(|candidate| {
                 candidate
@@ -315,14 +323,31 @@ impl Selector {
                     })
             })
             .filter(|candidate| allow_recent || !state.recent.contains(&candidate.exercise_id))
+            .collect::<Vec<_>>();
+        let skill_limit = state.skill_limit(&self.config);
+        let skill_limited = eligible
+            .iter()
+            .copied()
             .filter(|candidate| {
                 candidate
                     .skill_ids
                     .iter()
                     .all(|skill| state.skill_count(skill) < skill_limit)
             })
+            .collect::<Vec<_>>();
+        if !skill_limited.is_empty() {
+            eligible = skill_limited;
+        }
+        let new_limit = state.new_limit(&self.config);
+        let new_limited = eligible
+            .iter()
+            .copied()
             .filter(|candidate| !candidate.is_new || state.selected_new_count < new_limit)
-            .collect()
+            .collect::<Vec<_>>();
+        if !new_limited.is_empty() {
+            eligible = new_limited;
+        }
+        eligible
     }
 }
 

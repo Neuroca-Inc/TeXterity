@@ -7,7 +7,7 @@ use tutor_core::{AppRoute, EndlessVariant, LessonId, Mode, TimestampMillis};
 
 use crate::TutorApp;
 use crate::planner::{lesson_unlocked, mode_name};
-use crate::screens::page_title;
+use crate::screens::{page_title, responsive_columns};
 use crate::widgets::status_pill;
 
 pub(crate) fn home(app: &mut TutorApp, ui: &mut Ui) {
@@ -23,20 +23,20 @@ pub(crate) fn home(app: &mut TutorApp, ui: &mut Ui) {
         .values()
         .filter(|progress| progress.is_due(now()))
         .count();
-    ui.columns(4, |columns| {
-        summary_card(&mut columns[0], "Attempts", summary.attempts.to_string());
-        summary_card(
-            &mut columns[1],
-            "Lessons complete",
-            summary.completed_lessons.to_string(),
-        );
-        summary_card(
-            &mut columns[2],
-            "Skills tracked",
-            summary.tracked_skills.to_string(),
-        );
-        summary_card(&mut columns[3], "Reviews due", due.to_string());
-    });
+    let summary_cards = [
+        ("Attempts", summary.attempts.to_string()),
+        ("Lessons complete", summary.completed_lessons.to_string()),
+        ("Skills tracked", summary.tracked_skills.to_string()),
+        ("Reviews due", due.to_string()),
+    ];
+    let cards_per_row = responsive_columns(ui.available_width(), 700.0, 2, 4);
+    for row in summary_cards.chunks(cards_per_row) {
+        ui.columns(cards_per_row, |columns| {
+            for (column, (label, value)) in columns.iter_mut().zip(row) {
+                summary_card(column, label, value.clone());
+            }
+        });
+    }
     ui.add_space(18.0);
 
     if let Some(lesson_id) = latest_lesson(app) {
@@ -51,48 +51,50 @@ pub(crate) fn home(app: &mut TutorApp, ui: &mut Ui) {
     }
 
     ui.heading("Choose a way to practice");
-    egui::Grid::new("home-mode-grid")
-        .num_columns(2)
-        .spacing([14.0, 14.0])
-        .show(ui, |ui| {
-            mode_card(
-                app,
-                ui,
-                Mode::Tutorial,
-                "Guided",
-                "Learn one construct at a time with demonstrations and fill-answer support.",
-            );
-            mode_card(
-                app,
-                ui,
-                Mode::Learning,
-                "Recall",
-                "Produce source from rendered formulas with exact local and whole guides.",
-            );
-            ui.end_row();
-            mode_card(
-                app,
-                ui,
-                Mode::Challenge,
-                "Timed",
-                "Run a fixed sequence and establish clean, unassisted records.",
-            );
-            mode_card(
-                app,
-                ui,
-                Mode::Endless,
-                "Adaptive",
-                "Keep practicing with deterministic weighted selection and anti-repeats.",
-            );
-            ui.end_row();
-            mode_card(
-                app,
-                ui,
-                Mode::FocusPractice,
-                "Repair",
-                "Use a short set selected from weak or overdue skills.",
-            );
-        });
+    let cards = [
+        (
+            Mode::Tutorial,
+            "Guided",
+            "Learn one construct at a time with demonstrations and fill-answer support.",
+        ),
+        (
+            Mode::Learning,
+            "Recall",
+            "Produce source from rendered formulas with exact local and whole guides.",
+        ),
+        (
+            Mode::Challenge,
+            "Timed",
+            "Run a fixed sequence and establish clean, unassisted records.",
+        ),
+        (
+            Mode::Endless,
+            "Adaptive",
+            "Keep practicing with deterministic weighted selection and anti-repeats.",
+        ),
+        (
+            Mode::FocusPractice,
+            "Repair",
+            "Use a short set selected from weak or overdue skills.",
+        ),
+    ];
+    if responsive_columns(ui.available_width(), 1_080.0, 1, 2) == 1 {
+        for (mode, label, description) in cards {
+            mode_card(app, ui, mode, label, description);
+            ui.add_space(10.0);
+        }
+    } else {
+        for row in cards.chunks(2) {
+            ui.columns(2, |columns| {
+                for (column, (mode, label, description)) in
+                    columns.iter_mut().zip(row.iter().copied())
+                {
+                    mode_card(app, column, mode, label, description);
+                }
+            });
+            ui.add_space(10.0);
+        }
+    }
 }
 
 pub(crate) fn mode_select(app: &mut TutorApp, ui: &mut Ui) {
@@ -129,32 +131,28 @@ pub(crate) fn mode_select(app: &mut TutorApp, ui: &mut Ui) {
         ),
     ] {
         egui::Frame::group(ui.style()).show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.vertical(|ui| {
-                    ui.heading(title);
-                    ui.label(description);
-                });
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if mode == Mode::Endless {
-                        if ui.button("Start clean").clicked() {
-                            let result = app
-                                .runtime
-                                .start_endless_default(EndlessVariant::Clean);
-                            app.report(result);
-                        }
-                        if ui.button("Start practice").clicked() {
-                            let result = app
-                                .runtime
-                                .start_endless_default(EndlessVariant::Practice);
-                            app.report(result);
-                        }
-                    } else if mode != Mode::Challenge
-                        && ui.button(format!("Start {title}")).clicked()
-                    {
-                        let result = app.runtime.choose_mode(mode);
+            ui.heading(title);
+            ui.add(egui::Label::new(description).wrap());
+            ui.horizontal_wrapped(|ui| {
+                if mode == Mode::Endless {
+                    if ui.button("Start practice").clicked() {
+                        let result = app
+                            .runtime
+                            .start_endless_default(EndlessVariant::Practice);
                         app.report(result);
                     }
-                });
+                    if ui.button("Start clean").clicked() {
+                        let result = app
+                            .runtime
+                            .start_endless_default(EndlessVariant::Clean);
+                        app.report(result);
+                    }
+                } else if mode != Mode::Challenge
+                    && ui.button(format!("Start {title}")).clicked()
+                {
+                    let result = app.runtime.choose_mode(mode);
+                    app.report(result);
+                }
             });
             if mode == Mode::Endless {
                 ui.small("Practice includes recorded hints. Clean disables all syntax-revealing assistance.");
@@ -291,12 +289,12 @@ fn mode_card(app: &mut TutorApp, ui: &mut Ui, mode: Mode, label: &str, descripti
         .corner_radius(10.0)
         .inner_margin(16.0)
         .show(ui, |ui| {
-            ui.set_min_width(360.0);
-            ui.horizontal(|ui| {
+            ui.set_min_width(ui.available_width());
+            ui.horizontal_wrapped(|ui| {
                 ui.heading(mode_name(mode));
                 status_pill(ui, label, app.tokens.accent);
             });
-            ui.label(description);
+            ui.add(egui::Label::new(description).wrap());
             if ui.button("Open").clicked() {
                 let result = app.runtime.choose_mode(mode);
                 app.report(result);
@@ -308,40 +306,31 @@ fn lesson_row(app: &mut TutorApp, ui: &mut Ui, lesson: &Lesson) {
     let unlocked = lesson_unlocked(app.runtime.catalog(), lesson, app.runtime.skills());
     let progress = app.runtime.lessons().get(&lesson.id).cloned();
     egui::Frame::group(ui.style()).show(ui, |ui| {
-        ui.horizontal(|ui| {
-            ui.vertical(|ui| {
-                ui.strong(&lesson.title);
-                ui.label(&lesson.description);
-                if !unlocked {
-                    ui.label(format!(
-                        "Locked — requires {}",
-                        lesson
-                            .prerequisites
-                            .iter()
-                            .map(ToString::to_string)
-                            .collect::<Vec<_>>()
-                            .join(", ")
-                    ));
-                }
-            });
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui
-                    .add_enabled(unlocked, egui::Button::new("Open lesson"))
-                    .clicked()
-                {
-                    let result = app.runtime.open_lesson(lesson.id.clone());
-                    app.report(result);
-                }
-                let (text, color) = match &progress {
-                    Some(item) if item.completed => ("✓ Complete", app.tokens.success),
-                    Some(item) if item.completed_steps > 0 => {
-                        ("◐ Learning", app.tokens.accent_warm)
-                    }
-                    _ if unlocked => ("○ Ready", app.tokens.accent),
-                    _ => ("🔒 Locked", app.tokens.muted_text),
-                };
-                status_pill(ui, text, color);
-            });
+        ui.strong(&lesson.title);
+        ui.add(egui::Label::new(&lesson.description).wrap());
+        if !unlocked {
+            ui.label(format!(
+                "Locked — requires {}",
+                lesson
+                    .prerequisites
+                    .iter()
+                    .map(ToString::to_string)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
+        }
+        ui.horizontal_wrapped(|ui| {
+            let (text, color) = match &progress {
+                Some(item) if item.completed => ("✓ Complete", app.tokens.success),
+                Some(item) if item.completed_steps > 0 => ("◐ Learning", app.tokens.accent_warm),
+                _ if unlocked => ("○ Ready", app.tokens.accent),
+                _ => ("🔒 Locked", app.tokens.muted_text),
+            };
+            status_pill(ui, text, color);
+            if unlocked && ui.button("Open lesson").clicked() {
+                let result = app.runtime.open_lesson(lesson.id.clone());
+                app.report(result);
+            }
         });
     });
 }

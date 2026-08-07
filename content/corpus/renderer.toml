@@ -5,3999 +5,4027 @@ font_version = "ratex-katex-fonts-0.1.14"
 [[formulas]]
 id = "corpus.001"
 family = "foundation.grouping"
-source = "{u+q}\\qquad 1"
+source = "{u+q}"
 reviewed = true
 expected_capability = "syntax.group"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.002"
-family = "foundation.superscript"
-source = "v^{2}\\qquad 2"
-reviewed = true
-expected_capability = "scripts.superscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.003"
-family = "foundation.subscript"
-source = "q_{7}\\qquad 3"
-reviewed = true
-expected_capability = "scripts.subscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.004"
-family = "foundation.fractions"
-source = "\\frac{r}{y}\\qquad 4"
-reviewed = true
-expected_capability = "structure.fraction"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.005"
-family = "foundation.roots"
-source = "\\sqrt{x}\\qquad 5"
-reviewed = true
-expected_capability = "structure.root"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.006"
-family = "foundation.operators"
-source = "\\sum_{i=1}^{3} i\\qquad 6"
-reviewed = true
-expected_capability = "operator.large"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.007"
-family = "foundation.delimiters"
-source = "\\left(\\frac{z}{v}\\right)\\qquad 7"
-reviewed = true
-expected_capability = "delimiter.scalable"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.008"
-family = "foundation.relations"
-source = "u\\leq q\\qquad 8"
-reviewed = true
-expected_capability = "relation.arrows"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.009"
-family = "foundation.accents"
-source = "\\hat{v}\\qquad 9"
-reviewed = true
-expected_capability = "accent.annotation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.010"
-family = "intermediate.text-spacing"
-source = "q\\quad\\text{for }q>0\\qquad 10"
-reviewed = true
-expected_capability = "text.spacing"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.011"
-family = "intermediate.matrices"
-source = "\\begin{matrix}r&y\\\\1&8\\end{matrix}\\qquad 11"
-reviewed = true
-expected_capability = "environment.matrix"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.012"
-family = "intermediate.cases"
-source = "f(x)=\\begin{cases}x^{2},&x\\geq0\\\\-x,&x<0\\end{cases}\\qquad 12"
-reviewed = true
-expected_capability = "environment.array"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.013"
-family = "intermediate.aligned"
-source = "\\begin{aligned}y+u&=3\\\\y-u&=1\\end{aligned}\\qquad 13"
-reviewed = true
-expected_capability = "environment.multiline"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.014"
-family = "intermediate.derivatives"
-source = "\\frac{dz}{dv}\\qquad 14"
-reviewed = true
-expected_capability = "analysis.derivative"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.015"
-family = "intermediate.integrals"
-source = "\\int_{0}^{1}u^{5}\\,du\\qquad 15"
-reviewed = true
-expected_capability = "analysis.integral"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.016"
-family = "intermediate.series"
-source = "\\sum_{k=0}^{\\infty}v^{k}\\qquad 16"
-reviewed = true
-expected_capability = "analysis.series"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.017"
-family = "intermediate.probability"
-source = "\\mathbb{P}(X\\leq q)\\qquad 17"
-reviewed = true
-expected_capability = "probability.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.018"
-family = "intermediate.optimization"
-source = "r^{*}=\\arg\\min_{r} f(r)\\qquad 18"
-reviewed = true
-expected_capability = "optimization.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.019"
-family = "advanced-math.sets-logic"
-source = "x\\in A\\cap B\\qquad 19"
-reviewed = true
-expected_capability = "logic.set"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.020"
-family = "advanced-math.algebra"
-source = "G/H\\qquad 1"
-reviewed = true
-expected_capability = "algebra.structure"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.021"
-family = "advanced-math.categories"
-source = "F:\\mathcal{C}\\to\\mathcal{D}\\qquad 2"
-reviewed = true
-expected_capability = "category.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.022"
-family = "advanced-math.number-theory"
-source = "a\\equiv b\\pmod{5}\\qquad 3"
-reviewed = true
-expected_capability = "number_theory.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.023"
-family = "advanced-math.manifolds"
-source = "(U,\\varphi)\\subset M\\qquad 4"
-reviewed = true
-expected_capability = "geometry.manifold"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.024"
-family = "advanced-math.forms"
-source = "\\omega\\in\\Omega^{7}(M)\\qquad 5"
-reviewed = true
-expected_capability = "geometry.forms"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.025"
-family = "advanced-math.topology"
-source = "\\pi_1(X,r_0)\\qquad 6"
-reviewed = true
-expected_capability = "topology.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.026"
-family = "advanced-math.functional"
-source = "\\lVert x\\rVert_{p}\\qquad 7"
-reviewed = true
-expected_capability = "analysis.functional"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.027"
-family = "advanced-math.special"
-source = "\\mathcal{F}\\{f\\}(\\xi)\\qquad 8"
-reviewed = true
-expected_capability = "analysis.special"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.028"
-family = "advanced-physics.tensors"
-source = "T^{\\mu}{}_{\\nu}\\qquad 9"
-reviewed = true
-expected_capability = "tensor.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.029"
-family = "advanced-physics.relativity"
-source = "\\nabla_{\\mu}T^{\\mu\\nu}=0\\qquad 10"
-reviewed = true
-expected_capability = "relativity.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.030"
-family = "advanced-physics.quantum-states"
-source = "\\bra{\\psi}\\qquad 11"
-reviewed = true
-expected_capability = "quantum.braket"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.031"
-family = "advanced-physics.quantum-operators"
-source = "[\\hat{x},\\hat{p}]=i\\hbar\\qquad 12"
-reviewed = true
-expected_capability = "quantum.operator"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.032"
-family = "advanced-physics.qft"
-source = "\\mathcal{Z}=\\int\\mathcal{D}\\phi\\,e^{iS[\\phi]/\\hbar}\\qquad 13"
-reviewed = true
-expected_capability = "qft.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.033"
-family = "advanced-physics.classical"
-source = "\\frac{d}{dt}\\frac{\\partial L}{\\partial \\dot{x}}-\\frac{\\partial L}{\\partial x}=0\\qquad 14"
-reviewed = true
-expected_capability = "physics.classical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.034"
-family = "advanced-physics.continuum"
-source = "\\rho\\left(\\frac{\\partial\\mathbf{v}}{\\partial t}+\\mathbf{v}\\cdot\\nabla\\mathbf{v}\\right)=-\\nabla p\\qquad 15"
-reviewed = true
-expected_capability = "physics.continuum"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.035"
-family = "advanced-physics.chemistry"
-source = "\\ce{Fe^{2+} + 2e- -> Fe}\\qquad 16"
-reviewed = true
-expected_capability = "chemistry.mhchem"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.036"
-family = "advanced-physics.units"
-source = "\\pu{1.5e-3 mol//L}\\qquad 17"
-reviewed = true
-expected_capability = "units.physical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.037"
 family = "foundation.grouping"
-source = "v^{{6+1}}\\qquad 18"
+source = "v^{{6+1}}"
 reviewed = true
 expected_capability = "syntax.group"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.038"
+id = "corpus.003"
+family = "foundation.grouping"
+source = "\\mathrm{qx}"
+reviewed = true
+expected_capability = "syntax.group"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.004"
+family = "foundation.grouping"
+source = "\\sqrt{r+y}"
+reviewed = true
+expected_capability = "syntax.group"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.005"
+family = "foundation.grouping"
+source = "\\overline{xz}"
+reviewed = true
+expected_capability = "syntax.group"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.006"
+family = "foundation.grouping"
+source = "{y+{u+1}}"
+reviewed = true
+expected_capability = "syntax.group"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.007"
+family = "foundation.grouping"
+source = "(z+v)_{4}"
+reviewed = true
+expected_capability = "syntax.group"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.008"
+family = "foundation.grouping"
+source = "{u^{2}+q^{2}}"
+reviewed = true
+expected_capability = "syntax.group"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.009"
+family = "foundation.grouping"
+source = "\\frac{{v+r}}{6}"
+reviewed = true
+expected_capability = "syntax.group"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.010"
+family = "foundation.grouping"
+source = "\\sqrt{{qx}}"
+reviewed = true
+expected_capability = "syntax.group"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.011"
+family = "foundation.grouping"
+source = "\\mathrm{{r+y}}"
+reviewed = true
+expected_capability = "syntax.group"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.012"
+family = "foundation.grouping"
+source = "x^{{{2}}}"
+reviewed = true
+expected_capability = "syntax.group"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.013"
+family = "foundation.grouping"
+source = "\\left({y+u}\\right)"
+reviewed = true
+expected_capability = "syntax.group"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.014"
+family = "foundation.grouping"
+source = "{(z+1)(v-1)}"
+reviewed = true
+expected_capability = "syntax.group"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.015"
 family = "foundation.superscript"
-source = "q^{7}\\qquad 19"
+source = "u^{2}"
 reviewed = true
 expected_capability = "scripts.superscript"
 mapping_required = true
 
 [[formulas]]
+id = "corpus.016"
+family = "foundation.superscript"
+source = "v^{6}"
+reviewed = true
+expected_capability = "scripts.superscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.017"
+family = "foundation.superscript"
+source = "e^{q}"
+reviewed = true
+expected_capability = "scripts.superscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.018"
+family = "foundation.superscript"
+source = "r^{y+1}"
+reviewed = true
+expected_capability = "scripts.superscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.019"
+family = "foundation.superscript"
+source = "(x+z)^{2}"
+reviewed = true
+expected_capability = "scripts.superscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.020"
+family = "foundation.superscript"
+source = "y^{-1}"
+reviewed = true
+expected_capability = "scripts.superscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.021"
+family = "foundation.superscript"
+source = "z^{1/4}"
+reviewed = true
+expected_capability = "scripts.superscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.022"
+family = "foundation.superscript"
+source = "u^{{q}^{2}}"
+reviewed = true
+expected_capability = "scripts.superscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.023"
+family = "foundation.superscript"
+source = "e^{-v^{2}}"
+reviewed = true
+expected_capability = "scripts.superscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.024"
+family = "foundation.superscript"
+source = "2^{7+1}"
+reviewed = true
+expected_capability = "scripts.superscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.025"
+family = "foundation.superscript"
+source = "(ry)^{8}"
+reviewed = true
+expected_capability = "scripts.superscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.026"
+family = "foundation.superscript"
+source = "x^{\\infty}"
+reviewed = true
+expected_capability = "scripts.superscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.027"
+family = "foundation.superscript"
+source = "y^{u^{3}}"
+reviewed = true
+expected_capability = "scripts.superscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.028"
+family = "foundation.superscript"
+source = "\\left|z\\right|^{2}"
+reviewed = true
+expected_capability = "scripts.superscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.029"
+family = "foundation.subscript"
+source = "u_{5}"
+reviewed = true
+expected_capability = "scripts.subscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.030"
+family = "foundation.subscript"
+source = "v_{r+1}"
+reviewed = true
+expected_capability = "scripts.subscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.031"
+family = "foundation.subscript"
+source = "a_{qx}"
+reviewed = true
+expected_capability = "scripts.subscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.032"
+family = "foundation.subscript"
+source = "r_{i,j}"
+reviewed = true
+expected_capability = "scripts.subscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.033"
+family = "foundation.subscript"
+source = "x_{\\mathrm{max}}"
+reviewed = true
+expected_capability = "scripts.subscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.034"
+family = "foundation.subscript"
+source = "y_{0}"
+reviewed = true
+expected_capability = "scripts.subscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.035"
+family = "foundation.subscript"
+source = "z_{{4}+1}"
+reviewed = true
+expected_capability = "scripts.subscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.036"
+family = "foundation.subscript"
+source = "T_{\\mu\\nu}"
+reviewed = true
+expected_capability = "scripts.subscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.037"
+family = "foundation.subscript"
+source = "a_{i_1i_2}"
+reviewed = true
+expected_capability = "scripts.subscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.038"
+family = "foundation.subscript"
+source = "q_{\\mathrm{in}}"
+reviewed = true
+expected_capability = "scripts.subscript"
+mapping_required = true
+
+[[formulas]]
 id = "corpus.039"
 family = "foundation.subscript"
-source = "r_{y+1}\\qquad 1"
+source = "r_{y_{8}}"
 reviewed = true
 expected_capability = "scripts.subscript"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.040"
-family = "foundation.fractions"
-source = "\\dfrac{1}{2}\\qquad 2"
-reviewed = true
-expected_capability = "structure.fraction"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.041"
-family = "foundation.roots"
-source = "\\sqrt{y+u}\\qquad 3"
-reviewed = true
-expected_capability = "structure.root"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.042"
-family = "foundation.operators"
-source = "\\prod_{i=1}^{4} a_i\\qquad 4"
-reviewed = true
-expected_capability = "operator.large"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.043"
-family = "foundation.delimiters"
-source = "\\left\\lVert u\\right\\rVert\\qquad 5"
-reviewed = true
-expected_capability = "delimiter.scalable"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.044"
-family = "foundation.relations"
-source = "v\\neq r\\qquad 6"
-reviewed = true
-expected_capability = "relation.arrows"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.045"
-family = "foundation.accents"
-source = "\\vec{q}\\qquad 7"
-reviewed = true
-expected_capability = "accent.annotation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.046"
-family = "intermediate.text-spacing"
-source = "r\\,y\\qquad 8"
-reviewed = true
-expected_capability = "text.spacing"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.047"
-family = "intermediate.matrices"
-source = "\\begin{pmatrix}x&1\\\\0&z\\end{pmatrix}\\qquad 9"
-reviewed = true
-expected_capability = "environment.matrix"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.048"
-family = "intermediate.cases"
-source = "\\begin{array}{cc}y&u\\\\1&3\\end{array}\\qquad 10"
-reviewed = true
-expected_capability = "environment.array"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.049"
-family = "intermediate.aligned"
-source = "\\begin{gathered}z=v+1\\\\v=4\\end{gathered}\\qquad 11"
-reviewed = true
-expected_capability = "environment.multiline"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.050"
-family = "intermediate.derivatives"
-source = "\\frac{\\partial f}{\\partial u}\\qquad 12"
-reviewed = true
-expected_capability = "analysis.derivative"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.051"
-family = "intermediate.integrals"
-source = "\\iint_{D} f(v,r)\\,dA\\qquad 13"
-reviewed = true
-expected_capability = "analysis.integral"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.052"
-family = "intermediate.series"
-source = "\\prod_{k=1}^{7}(1+a_k)\\qquad 14"
-reviewed = true
-expected_capability = "analysis.series"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.053"
-family = "intermediate.probability"
-source = "\\mathbb{E}[X]=\\mu\\qquad 15"
-reviewed = true
-expected_capability = "probability.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.054"
-family = "intermediate.optimization"
-source = "\\max_{x\\in S} g(x)\\qquad 16"
-reviewed = true
-expected_capability = "optimization.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.055"
-family = "advanced-math.sets-logic"
-source = "A\\subseteq B\\qquad 17"
-reviewed = true
-expected_capability = "logic.set"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.056"
-family = "advanced-math.algebra"
-source = "\\ker f\\cong N\\qquad 18"
-reviewed = true
-expected_capability = "algebra.structure"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.057"
-family = "advanced-math.categories"
-source = "\\eta:F\\Longrightarrow G\\qquad 19"
-reviewed = true
-expected_capability = "category.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.058"
-family = "advanced-math.number-theory"
-source = "a\\mid b\\qquad 1"
-reviewed = true
-expected_capability = "number_theory.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.059"
-family = "advanced-math.manifolds"
-source = "T_pM\\qquad 2"
-reviewed = true
-expected_capability = "geometry.manifold"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.060"
-family = "advanced-math.forms"
-source = "d\\omega=0\\qquad 3"
-reviewed = true
-expected_capability = "geometry.forms"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.061"
-family = "advanced-math.topology"
-source = "H_{2}(X;R)\\qquad 4"
-reviewed = true
-expected_capability = "topology.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.062"
-family = "advanced-math.functional"
-source = "\\langle f,g\\rangle_{L^{2}}\\qquad 5"
-reviewed = true
-expected_capability = "analysis.functional"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.063"
-family = "advanced-math.special"
-source = "\\mathcal{L}\\{f\\}(s)\\qquad 6"
-reviewed = true
-expected_capability = "analysis.special"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.064"
-family = "advanced-physics.tensors"
-source = "R^{\\rho}{}_{\\sigma\\mu\\nu}\\qquad 7"
-reviewed = true
-expected_capability = "tensor.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.065"
-family = "advanced-physics.relativity"
-source = "G_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=8\\pi G T_{\\mu\\nu}\\qquad 8"
-reviewed = true
-expected_capability = "relativity.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.066"
-family = "advanced-physics.quantum-states"
-source = "\\ket{\\phi}\\qquad 9"
-reviewed = true
-expected_capability = "quantum.braket"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.067"
-family = "advanced-physics.quantum-operators"
-source = "\\{A,B\\}=AB+BA\\qquad 10"
-reviewed = true
-expected_capability = "quantum.operator"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.068"
-family = "advanced-physics.qft"
-source = "\\mathcal{L}=\\frac12\\partial_\\mu\\phi\\partial^\\mu\\phi-V(\\phi)\\qquad 11"
-reviewed = true
-expected_capability = "qft.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.069"
-family = "advanced-physics.classical"
-source = "\\nabla\\cdot\\mathbf{E}=\\frac{\\rho}{\\varepsilon_0}\\qquad 12"
-reviewed = true
-expected_capability = "physics.classical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.070"
-family = "advanced-physics.continuum"
-source = "\\sigma_{ij}=C_{ijkl}\\varepsilon_{kl}\\qquad 13"
-reviewed = true
-expected_capability = "physics.continuum"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.071"
-family = "advanced-physics.chemistry"
-source = "\\ce{2H2 + O2 -> 2H2O}\\qquad 14"
-reviewed = true
-expected_capability = "chemistry.mhchem"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.072"
-family = "advanced-physics.units"
-source = "\\pu{6 m s-1}\\qquad 15"
-reviewed = true
-expected_capability = "units.physical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.073"
-family = "foundation.grouping"
-source = "\\mathrm{qx}\\qquad 16"
-reviewed = true
-expected_capability = "syntax.group"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.074"
-family = "foundation.superscript"
-source = "e^{r}\\qquad 17"
-reviewed = true
-expected_capability = "scripts.superscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.075"
 family = "foundation.subscript"
-source = "a_{xz}\\qquad 18"
+source = "(x+z)_{k}"
 reviewed = true
 expected_capability = "scripts.subscript"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.076"
+id = "corpus.041"
+family = "foundation.subscript"
+source = "y_{-3}"
+reviewed = true
+expected_capability = "scripts.subscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.042"
+family = "foundation.subscript"
+source = "\\sum_{i=1}^{4}a_i"
+reviewed = true
+expected_capability = "scripts.subscript"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.043"
 family = "foundation.fractions"
-source = "\\tfrac{y+1}{2}\\qquad 19"
+source = "\\frac{u}{q}"
 reviewed = true
 expected_capability = "structure.fraction"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.077"
+id = "corpus.044"
+family = "foundation.fractions"
+source = "\\dfrac{1}{6}"
+reviewed = true
+expected_capability = "structure.fraction"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.045"
+family = "foundation.fractions"
+source = "\\tfrac{q+1}{2}"
+reviewed = true
+expected_capability = "structure.fraction"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.046"
+family = "foundation.fractions"
+source = "\\binom{8}{2}"
+reviewed = true
+expected_capability = "structure.fraction"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.047"
+family = "foundation.fractions"
+source = "\\frac{x^{2}}{1+z}"
+reviewed = true
+expected_capability = "structure.fraction"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.048"
+family = "foundation.fractions"
+source = "\\frac{y+u}{y-u}"
+reviewed = true
+expected_capability = "structure.fraction"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.049"
+family = "foundation.fractions"
+source = "\\dfrac{4}{z^{2}+1}"
+reviewed = true
+expected_capability = "structure.fraction"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.050"
+family = "foundation.fractions"
+source = "\\tfrac12(u+q)"
+reviewed = true
+expected_capability = "structure.fraction"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.051"
+family = "foundation.fractions"
+source = "\\binom{6}{v}"
+reviewed = true
+expected_capability = "structure.fraction"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.052"
+family = "foundation.fractions"
+source = "\\frac{\\frac1{q}}{x}"
+reviewed = true
+expected_capability = "structure.fraction"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.053"
+family = "foundation.fractions"
+source = "\\frac{r}{1+\\frac{y}{8}}"
+reviewed = true
+expected_capability = "structure.fraction"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.054"
+family = "foundation.fractions"
+source = "\\frac{dx}{dz}"
+reviewed = true
+expected_capability = "structure.fraction"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.055"
+family = "foundation.fractions"
+source = "\\frac{y_i}{u^j}"
+reviewed = true
+expected_capability = "structure.fraction"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.056"
+family = "foundation.fractions"
+source = "1+\\frac1{1+\\frac1{4}}"
+reviewed = true
+expected_capability = "structure.fraction"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.057"
 family = "foundation.roots"
-source = "\\sqrt[3]{z}\\qquad 1"
+source = "\\sqrt{u}"
 reviewed = true
 expected_capability = "structure.root"
 mapping_required = true
 
 [[formulas]]
+id = "corpus.058"
+family = "foundation.roots"
+source = "\\sqrt{v+r}"
+reviewed = true
+expected_capability = "structure.root"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.059"
+family = "foundation.roots"
+source = "\\sqrt[3]{q}"
+reviewed = true
+expected_capability = "structure.root"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.060"
+family = "foundation.roots"
+source = "\\sqrt[8]{1+r}"
+reviewed = true
+expected_capability = "structure.root"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.061"
+family = "foundation.roots"
+source = "\\sqrt{\\frac{x}{z}}"
+reviewed = true
+expected_capability = "structure.root"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.062"
+family = "foundation.roots"
+source = "\\sqrt{y^{2}+u^{2}}"
+reviewed = true
+expected_capability = "structure.root"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.063"
+family = "foundation.roots"
+source = "\\sqrt[4]{z}"
+reviewed = true
+expected_capability = "structure.root"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.064"
+family = "foundation.roots"
+source = "\\sqrt{5-u}"
+reviewed = true
+expected_capability = "structure.root"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.065"
+family = "foundation.roots"
+source = "\\sqrt{1+\\sqrt{v}}"
+reviewed = true
+expected_capability = "structure.root"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.066"
+family = "foundation.roots"
+source = "\\frac1{\\sqrt{q}}"
+reviewed = true
+expected_capability = "structure.root"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.067"
+family = "foundation.roots"
+source = "\\sqrt[8]{r^{y}}"
+reviewed = true
+expected_capability = "structure.root"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.068"
+family = "foundation.roots"
+source = "\\sqrt{\\left|x\\right|}"
+reviewed = true
+expected_capability = "structure.root"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.069"
+family = "foundation.roots"
+source = "\\sqrt{y}\\sqrt{u}"
+reviewed = true
+expected_capability = "structure.root"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.070"
+family = "foundation.roots"
+source = "\\sqrt{\\frac{z+1}{v+1}}"
+reviewed = true
+expected_capability = "structure.root"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.071"
+family = "foundation.operators"
+source = "\\sum_{i=1}^{5} i"
+reviewed = true
+expected_capability = "operator.large"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.072"
+family = "foundation.operators"
+source = "\\prod_{i=1}^{6} a_i"
+reviewed = true
+expected_capability = "operator.large"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.073"
+family = "foundation.operators"
+source = "\\lim_{q\\to 0}\\frac{\\sin q}{q}"
+reviewed = true
+expected_capability = "operator.large"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.074"
+family = "foundation.operators"
+source = "\\coprod_{i=1}^{8} A_i"
+reviewed = true
+expected_capability = "operator.large"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.075"
+family = "foundation.operators"
+source = "\\sup_{x\\in S} f(x)"
+reviewed = true
+expected_capability = "operator.large"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.076"
+family = "foundation.operators"
+source = "\\inf_{y\\in S}f(y)"
+reviewed = true
+expected_capability = "operator.large"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.077"
+family = "foundation.operators"
+source = "\\sum_{i=0}^{\\infty}z_i"
+reviewed = true
+expected_capability = "operator.large"
+mapping_required = true
+
+[[formulas]]
 id = "corpus.078"
 family = "foundation.operators"
-source = "\\lim_{u\\to 0}\\frac{\\sin u}{u}\\qquad 2"
+source = "\\prod_{p\\leq 5}p"
 reviewed = true
 expected_capability = "operator.large"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.079"
-family = "foundation.delimiters"
-source = "\\left\\lfloor v\\right\\rfloor\\qquad 3"
-reviewed = true
-expected_capability = "delimiter.scalable"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.080"
-family = "foundation.relations"
-source = "f:q\\mapsto q^{2}\\qquad 4"
-reviewed = true
-expected_capability = "relation.arrows"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.081"
-family = "foundation.accents"
-source = "\\overline{ry}\\qquad 5"
-reviewed = true
-expected_capability = "accent.annotation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.082"
-family = "intermediate.text-spacing"
-source = "x\\;z\\qquad 6"
-reviewed = true
-expected_capability = "text.spacing"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.083"
-family = "intermediate.matrices"
-source = "\\begin{bmatrix}1&y\\\\u&3\\end{bmatrix}\\qquad 7"
-reviewed = true
-expected_capability = "environment.matrix"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.084"
-family = "intermediate.cases"
-source = "\\left\\{\\begin{array}{ll}z+v&z>0\\\\0&z\\leq0\\end{array}\\right.\\qquad 8"
-reviewed = true
-expected_capability = "environment.array"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.085"
-family = "intermediate.aligned"
-source = "\\begin{aligned}f(u)&=u^{2}\\\\f'(u)&=2u\\end{aligned}\\qquad 9"
-reviewed = true
-expected_capability = "environment.multiline"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.086"
-family = "intermediate.derivatives"
-source = "\\frac{D v}{D t}\\qquad 10"
-reviewed = true
-expected_capability = "analysis.derivative"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.087"
-family = "intermediate.integrals"
-source = "\\iiint_{V}\\rho\\,dV\\qquad 11"
-reviewed = true
-expected_capability = "analysis.integral"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.088"
-family = "intermediate.series"
-source = "r_n\\to r\\qquad 12"
-reviewed = true
-expected_capability = "analysis.series"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.089"
-family = "intermediate.probability"
-source = "\\operatorname{Var}(X)=\\sigma^{2}\\qquad 13"
-reviewed = true
-expected_capability = "probability.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.090"
-family = "intermediate.optimization"
-source = "\\dot{y}=f(y,t)\\qquad 14"
-reviewed = true
-expected_capability = "optimization.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.091"
-family = "advanced-math.sets-logic"
-source = "\\forall z\\in A\\;\\exists v\\in B\\qquad 15"
-reviewed = true
-expected_capability = "logic.set"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.092"
-family = "advanced-math.algebra"
-source = "R[u]/(u^{5})\\qquad 16"
-reviewed = true
-expected_capability = "algebra.structure"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.093"
-family = "advanced-math.categories"
-source = "0\\to A\\to B\\to C\\to0\\qquad 17"
-reviewed = true
-expected_capability = "category.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.094"
-family = "advanced-math.number-theory"
-source = "\\gcd(a,b)=1\\qquad 18"
-reviewed = true
-expected_capability = "number_theory.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.095"
-family = "advanced-math.manifolds"
-source = "T_p^{*}M\\qquad 19"
-reviewed = true
-expected_capability = "geometry.manifold"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.096"
-family = "advanced-math.forms"
-source = "\\alpha\\wedge\\beta\\qquad 1"
-reviewed = true
-expected_capability = "geometry.forms"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.097"
-family = "advanced-math.topology"
-source = "H^{3}(X;R)\\qquad 2"
-reviewed = true
-expected_capability = "topology.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.098"
-family = "advanced-math.functional"
-source = "z_n\\rightharpoonup z\\qquad 3"
-reviewed = true
-expected_capability = "analysis.functional"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.099"
-family = "advanced-math.special"
-source = "\\Gamma(u)=\\int_0^{\\infty}t^{u-1}e^{-t}\\,dt\\qquad 4"
-reviewed = true
-expected_capability = "analysis.special"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.100"
-family = "advanced-physics.tensors"
-source = "A_{(\\mu\\nu)}\\qquad 5"
-reviewed = true
-expected_capability = "tensor.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.101"
-family = "advanced-physics.relativity"
-source = "ds^{2}=g_{\\mu\\nu}dx^{\\mu}dx^{\\nu}\\qquad 6"
-reviewed = true
-expected_capability = "relativity.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.102"
-family = "advanced-physics.quantum-states"
-source = "\\braket{\\phi|\\psi}\\qquad 7"
-reviewed = true
-expected_capability = "quantum.braket"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.103"
-family = "advanced-physics.quantum-operators"
-source = "\\rho=\\ket{\\psi}\\bra{\\psi}\\qquad 8"
-reviewed = true
-expected_capability = "quantum.operator"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.104"
-family = "advanced-physics.qft"
-source = "\\bar{\\psi}(i\\gamma^{\\mu}\\partial_{\\mu}-m)\\psi\\qquad 9"
-reviewed = true
-expected_capability = "qft.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.105"
-family = "advanced-physics.classical"
-source = "\\nabla\\times\\mathbf{B}=\\mu_0\\mathbf{J}\\qquad 10"
-reviewed = true
-expected_capability = "physics.classical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.106"
-family = "advanced-physics.continuum"
-source = "Z=\\sum_s e^{-\\beta E_s}\\qquad 11"
-reviewed = true
-expected_capability = "physics.continuum"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.107"
-family = "advanced-physics.chemistry"
-source = "\\ce{N2 + 3H2 <=> 2NH3}\\qquad 12"
-reviewed = true
-expected_capability = "chemistry.mhchem"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.108"
-family = "advanced-physics.units"
-source = "\\pu{9.81 m//s2}\\qquad 13"
-reviewed = true
-expected_capability = "units.physical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.109"
-family = "foundation.grouping"
-source = "\\sqrt{r+y}\\qquad 14"
-reviewed = true
-expected_capability = "syntax.group"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.110"
-family = "foundation.superscript"
-source = "x^{z+1}\\qquad 15"
-reviewed = true
-expected_capability = "scripts.superscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.111"
-family = "foundation.subscript"
-source = "y_{i,j}\\qquad 16"
-reviewed = true
-expected_capability = "scripts.subscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.112"
-family = "foundation.fractions"
-source = "\\binom{4}{2}\\qquad 17"
-reviewed = true
-expected_capability = "structure.fraction"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.113"
-family = "foundation.roots"
-source = "\\sqrt[5]{1+u}\\qquad 18"
-reviewed = true
-expected_capability = "structure.root"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.114"
 family = "foundation.operators"
-source = "\\coprod_{i=1}^{6} A_i\\qquad 19"
+source = "\\lim_{v\\to\\infty}\\frac1{v}"
 reviewed = true
 expected_capability = "operator.large"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.115"
+id = "corpus.080"
+family = "foundation.operators"
+source = "\\int_{0}^{7}f(q)\\,dq"
+reviewed = true
+expected_capability = "operator.large"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.081"
+family = "foundation.operators"
+source = "\\iint_{D}f\\,dA"
+reviewed = true
+expected_capability = "operator.large"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.082"
+family = "foundation.operators"
+source = "\\oint_C x\\,dz"
+reviewed = true
+expected_capability = "operator.large"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.083"
+family = "foundation.operators"
+source = "\\sup_{y\\neq u}\\frac{f(y)-f(u)}{y-u}"
+reviewed = true
+expected_capability = "operator.large"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.084"
+family = "foundation.operators"
+source = "\\coprod_{j\\in J}X_j"
+reviewed = true
+expected_capability = "operator.large"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.085"
 family = "foundation.delimiters"
-source = "\\left\\lceil q\\right\\rceil\\qquad 1"
+source = "\\left(\\frac{u}{q}\\right)"
 reviewed = true
 expected_capability = "delimiter.scalable"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.116"
+id = "corpus.086"
+family = "foundation.delimiters"
+source = "\\left\\lVert v\\right\\rVert"
+reviewed = true
+expected_capability = "delimiter.scalable"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.087"
+family = "foundation.delimiters"
+source = "\\left\\lfloor q\\right\\rfloor"
+reviewed = true
+expected_capability = "delimiter.scalable"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.088"
+family = "foundation.delimiters"
+source = "\\left\\lceil r\\right\\rceil"
+reviewed = true
+expected_capability = "delimiter.scalable"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.089"
+family = "foundation.delimiters"
+source = "\\left\\langle x,z\\right\\rangle"
+reviewed = true
+expected_capability = "delimiter.scalable"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.090"
+family = "foundation.delimiters"
+source = "\\left[y+u\\right]"
+reviewed = true
+expected_capability = "delimiter.scalable"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.091"
+family = "foundation.delimiters"
+source = "\\left\\{z\\middle|z>v\\right\\}"
+reviewed = true
+expected_capability = "delimiter.scalable"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.092"
+family = "foundation.delimiters"
+source = "\\left\\langle u\\middle|q\\right\\rangle"
+reviewed = true
+expected_capability = "delimiter.scalable"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.093"
+family = "foundation.delimiters"
+source = "\\left|\\frac{v}{r}\\right|"
+reviewed = true
+expected_capability = "delimiter.scalable"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.094"
+family = "foundation.delimiters"
+source = "\\left\\Vert q+x\\right\\Vert"
+reviewed = true
+expected_capability = "delimiter.scalable"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.095"
+family = "foundation.delimiters"
+source = "\\left\\lfloor\\frac{r}{8}\\right\\rfloor"
+reviewed = true
+expected_capability = "delimiter.scalable"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.096"
+family = "foundation.delimiters"
+source = "\\left\\lceil\\sqrt{x}\\right\\rceil"
+reviewed = true
+expected_capability = "delimiter.scalable"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.097"
+family = "foundation.delimiters"
+source = "\\left(\\left[y\\right]\\right)"
+reviewed = true
+expected_capability = "delimiter.scalable"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.098"
+family = "foundation.delimiters"
+source = "\\left.\\frac{dz}{dv}\\right|_{v=0}"
+reviewed = true
+expected_capability = "delimiter.scalable"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.099"
 family = "foundation.relations"
-source = "A\\Longrightarrow B\\qquad 2"
+source = "u\\leq q"
 reviewed = true
 expected_capability = "relation.arrows"
 mapping_required = true
 
 [[formulas]]
+id = "corpus.100"
+family = "foundation.relations"
+source = "v\\neq r"
+reviewed = true
+expected_capability = "relation.arrows"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.101"
+family = "foundation.relations"
+source = "f:q\\mapsto q^{2}"
+reviewed = true
+expected_capability = "relation.arrows"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.102"
+family = "foundation.relations"
+source = "A\\Longrightarrow B"
+reviewed = true
+expected_capability = "relation.arrows"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.103"
+family = "foundation.relations"
+source = "x\\xrightarrow{f}z"
+reviewed = true
+expected_capability = "relation.arrows"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.104"
+family = "foundation.relations"
+source = "y\\geq u"
+reviewed = true
+expected_capability = "relation.arrows"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.105"
+family = "foundation.relations"
+source = "A\\subseteq B\\Longrightarrow A\\cap B=A"
+reviewed = true
+expected_capability = "relation.arrows"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.106"
+family = "foundation.relations"
+source = "u\\sim q"
+reviewed = true
+expected_capability = "relation.arrows"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.107"
+family = "foundation.relations"
+source = "v\\cong r"
+reviewed = true
+expected_capability = "relation.arrows"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.108"
+family = "foundation.relations"
+source = "A\\hookrightarrow B"
+reviewed = true
+expected_capability = "relation.arrows"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.109"
+family = "foundation.relations"
+source = "A\\twoheadrightarrow B"
+reviewed = true
+expected_capability = "relation.arrows"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.110"
+family = "foundation.relations"
+source = "x\\rightharpoonup z"
+reviewed = true
+expected_capability = "relation.arrows"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.111"
+family = "foundation.relations"
+source = "X\\xrightarrow{f}Y\\xrightarrow{g}Z"
+reviewed = true
+expected_capability = "relation.arrows"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.112"
+family = "foundation.relations"
+source = "P\\Leftrightarrow Q"
+reviewed = true
+expected_capability = "relation.arrows"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.113"
+family = "foundation.accents"
+source = "\\hat{u}"
+reviewed = true
+expected_capability = "accent.annotation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.114"
+family = "foundation.accents"
+source = "\\vec{v}"
+reviewed = true
+expected_capability = "accent.annotation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.115"
+family = "foundation.accents"
+source = "\\overline{qx}"
+reviewed = true
+expected_capability = "accent.annotation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.116"
+family = "foundation.accents"
+source = "\\mathbb{R}^{8}"
+reviewed = true
+expected_capability = "accent.annotation"
+mapping_required = true
+
+[[formulas]]
 id = "corpus.117"
 family = "foundation.accents"
-source = "\\mathbb{R}^{2}\\qquad 3"
+source = "\\mathcal{F}(x)"
 reviewed = true
 expected_capability = "accent.annotation"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.118"
-family = "intermediate.text-spacing"
-source = "y\\!u\\qquad 4"
-reviewed = true
-expected_capability = "text.spacing"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.119"
-family = "intermediate.matrices"
-source = "\\begin{vmatrix}z&v\\\\1&2\\end{vmatrix}\\qquad 5"
-reviewed = true
-expected_capability = "environment.matrix"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.120"
-family = "intermediate.cases"
-source = "\\begin{Bmatrix}u\\\\q\\end{Bmatrix}\\qquad 6"
-reviewed = true
-expected_capability = "environment.array"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.121"
-family = "intermediate.aligned"
-source = "\\begin{aligned}A&=B\\\\&=C\\end{aligned}\\qquad 7"
-reviewed = true
-expected_capability = "environment.multiline"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.122"
-family = "intermediate.derivatives"
-source = "\\frac{\\delta S}{\\delta \\phi}\\qquad 8"
-reviewed = true
-expected_capability = "analysis.derivative"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.123"
-family = "intermediate.integrals"
-source = "\\oint_{C}\\mathbf{F}\\cdot d\\mathbf{r}\\qquad 9"
-reviewed = true
-expected_capability = "analysis.integral"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.124"
-family = "intermediate.series"
-source = "f(x)=\\sum_{n=0}^{\\infty}a_nx^n\\qquad 10"
-reviewed = true
-expected_capability = "analysis.series"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.125"
-family = "intermediate.probability"
-source = "\\operatorname{Cov}(X,Y)\\qquad 11"
-reviewed = true
-expected_capability = "probability.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.126"
-family = "intermediate.optimization"
-source = "z''+\\omega^{2}z=0\\qquad 12"
-reviewed = true
-expected_capability = "optimization.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.127"
-family = "advanced-math.sets-logic"
-source = "P\\land Q\\Longrightarrow R\\qquad 13"
-reviewed = true
-expected_capability = "logic.set"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.128"
-family = "advanced-math.algebra"
-source = "M\\otimes_R N\\qquad 14"
-reviewed = true
-expected_capability = "algebra.structure"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.129"
-family = "advanced-math.categories"
-source = "\\operatorname{Hom}_{\\mathcal{C}}(A,B)\\qquad 15"
-reviewed = true
-expected_capability = "category.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.130"
-family = "advanced-math.number-theory"
-source = "v_p(ry)=8\\qquad 16"
-reviewed = true
-expected_capability = "number_theory.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.131"
-family = "advanced-math.manifolds"
-source = "\\pi:E\\to M\\qquad 17"
-reviewed = true
-expected_capability = "geometry.manifold"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.132"
-family = "advanced-math.forms"
-source = "f^{*}\\omega\\qquad 18"
-reviewed = true
-expected_capability = "geometry.forms"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.133"
-family = "advanced-math.topology"
-source = "C_{n+1}\\xrightarrow{\\partial}C_n\\xrightarrow{\\partial}C_{n-1}\\qquad 19"
-reviewed = true
-expected_capability = "topology.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.134"
-family = "advanced-math.functional"
-source = "T:X\\to Y\\qquad 1"
-reviewed = true
-expected_capability = "analysis.functional"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.135"
-family = "advanced-math.special"
-source = "\\zeta(s)=\\sum_{n=1}^{\\infty}n^{-s}\\qquad 2"
-reviewed = true
-expected_capability = "analysis.special"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.136"
-family = "advanced-physics.tensors"
-source = "B_{[\\mu\\nu]}\\qquad 3"
-reviewed = true
-expected_capability = "tensor.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.137"
-family = "advanced-physics.relativity"
-source = "\\Gamma^{\\rho}_{\\mu\\nu}\\qquad 4"
-reviewed = true
-expected_capability = "relativity.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.138"
-family = "advanced-physics.quantum-states"
-source = "\\bra{\\psi}\\hat{H}\\ket{\\psi}\\qquad 5"
-reviewed = true
-expected_capability = "quantum.braket"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.139"
-family = "advanced-physics.quantum-operators"
-source = "\\operatorname{Tr}(\\rho)=1\\qquad 6"
-reviewed = true
-expected_capability = "quantum.operator"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.140"
-family = "advanced-physics.qft"
-source = "\\langle0|T\\{\\phi(z)\\phi(v)\\}|0\\rangle\\qquad 7"
-reviewed = true
-expected_capability = "qft.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.141"
-family = "advanced-physics.classical"
-source = "H=\\sum_i p_i\\dot{q}_i-L\\qquad 8"
-reviewed = true
-expected_capability = "physics.classical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.142"
-family = "advanced-physics.continuum"
-source = "S=-k_B\\sum_i p_i\\ln p_i\\qquad 9"
-reviewed = true
-expected_capability = "physics.continuum"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.143"
-family = "advanced-physics.chemistry"
-source = "\\ce{^{14}_{6}C -> ^{14}_{7}N + e-}\\qquad 10"
-reviewed = true
-expected_capability = "chemistry.mhchem"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.144"
-family = "advanced-physics.units"
-source = "F=\\frac{GMm}{r^{2}}\\qquad 11"
-reviewed = true
-expected_capability = "units.physical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.145"
-family = "foundation.grouping"
-source = "\\overline{xz}\\qquad 12"
-reviewed = true
-expected_capability = "syntax.group"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.146"
-family = "foundation.superscript"
-source = "(y+u)^{2}\\qquad 13"
-reviewed = true
-expected_capability = "scripts.superscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.147"
-family = "foundation.subscript"
-source = "z_{\\mathrm{max}}\\qquad 14"
-reviewed = true
-expected_capability = "scripts.subscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.148"
-family = "foundation.fractions"
-source = "\\frac{u^{2}}{1+q}\\qquad 15"
-reviewed = true
-expected_capability = "structure.fraction"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.149"
-family = "foundation.roots"
-source = "\\sqrt{\\frac{v}{r}}\\qquad 16"
-reviewed = true
-expected_capability = "structure.root"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.150"
-family = "foundation.operators"
-source = "\\sup_{q\\in S} f(q)\\qquad 17"
-reviewed = true
-expected_capability = "operator.large"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.151"
-family = "foundation.delimiters"
-source = "\\left\\langle r,y\\right\\rangle\\qquad 18"
-reviewed = true
-expected_capability = "delimiter.scalable"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.152"
-family = "foundation.relations"
-source = "x\\xrightarrow{f}z\\qquad 19"
-reviewed = true
-expected_capability = "relation.arrows"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.153"
 family = "foundation.accents"
-source = "\\mathcal{F}(y)\\qquad 1"
+source = "\\widehat{y+u}"
 reviewed = true
 expected_capability = "accent.annotation"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.154"
+id = "corpus.119"
+family = "foundation.accents"
+source = "\\widetilde{zv}"
+reviewed = true
+expected_capability = "accent.annotation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.120"
+family = "foundation.accents"
+source = "\\dot{u}+\\ddot{q}"
+reviewed = true
+expected_capability = "accent.annotation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.121"
+family = "foundation.accents"
+source = "\\overrightarrow{AB}"
+reviewed = true
+expected_capability = "accent.annotation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.122"
+family = "foundation.accents"
+source = "\\underline{q+x}"
+reviewed = true
+expected_capability = "accent.annotation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.123"
+family = "foundation.accents"
+source = "\\overbrace{r+y}^{8\\text{ terms}}"
+reviewed = true
+expected_capability = "accent.annotation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.124"
+family = "foundation.accents"
+source = "\\underbrace{x-z}_{\\text{difference}}"
+reviewed = true
+expected_capability = "accent.annotation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.125"
+family = "foundation.accents"
+source = "\\overset{!}{y=u}"
+reviewed = true
+expected_capability = "accent.annotation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.126"
+family = "foundation.accents"
+source = "\\cancel{z}+v"
+reviewed = true
+expected_capability = "accent.annotation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.127"
 family = "intermediate.text-spacing"
-source = "\\operatorname{rank}(A)=4\\qquad 2"
+source = "u\\quad\\text{for }u>0"
 reviewed = true
 expected_capability = "text.spacing"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.155"
+id = "corpus.128"
+family = "intermediate.text-spacing"
+source = "v\\,r"
+reviewed = true
+expected_capability = "text.spacing"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.129"
+family = "intermediate.text-spacing"
+source = "q\\;x"
+reviewed = true
+expected_capability = "text.spacing"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.130"
+family = "intermediate.text-spacing"
+source = "r\\!y"
+reviewed = true
+expected_capability = "text.spacing"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.131"
+family = "intermediate.text-spacing"
+source = "\\operatorname{rank}(A)=2"
+reviewed = true
+expected_capability = "text.spacing"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.132"
+family = "intermediate.text-spacing"
+source = "\\displaystyle\\frac{y}{u}"
+reviewed = true
+expected_capability = "text.spacing"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.133"
+family = "intermediate.text-spacing"
+source = "\\textstyle\\sum_{i=1}^{4}i"
+reviewed = true
+expected_capability = "text.spacing"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.134"
+family = "intermediate.text-spacing"
+source = "u\\phantom{+q}=u"
+reviewed = true
+expected_capability = "text.spacing"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.135"
+family = "intermediate.text-spacing"
+source = "v+\\vphantom{v^{6}}r"
+reviewed = true
+expected_capability = "text.spacing"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.136"
+family = "intermediate.text-spacing"
+source = "q+\\hphantom{x}7"
+reviewed = true
+expected_capability = "text.spacing"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.137"
+family = "intermediate.text-spacing"
+source = "\\smash{r^{8}}+y"
+reviewed = true
+expected_capability = "text.spacing"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.138"
+family = "intermediate.text-spacing"
+source = "\\mathfrak{g}\\oplus\\mathfrak{h}"
+reviewed = true
+expected_capability = "text.spacing"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.139"
+family = "intermediate.text-spacing"
+source = "\\mathtt{yu}\\quad\\mathsf{yu}"
+reviewed = true
+expected_capability = "text.spacing"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.140"
+family = "intermediate.text-spacing"
+source = "z\\,\\mathrm{d}v\\qquad\\text{with }v>0"
+reviewed = true
+expected_capability = "text.spacing"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.141"
 family = "intermediate.matrices"
-source = "\\begin{smallmatrix}u&q\\\\0&1\\end{smallmatrix}\\qquad 3"
+source = "\\begin{matrix}u&q\\\\1&5\\end{matrix}"
 reviewed = true
 expected_capability = "environment.matrix"
 mapping_required = true
 
 [[formulas]]
+id = "corpus.142"
+family = "intermediate.matrices"
+source = "\\begin{pmatrix}v&1\\\\0&r\\end{pmatrix}"
+reviewed = true
+expected_capability = "environment.matrix"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.143"
+family = "intermediate.matrices"
+source = "\\begin{bmatrix}1&q\\\\x&7\\end{bmatrix}"
+reviewed = true
+expected_capability = "environment.matrix"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.144"
+family = "intermediate.matrices"
+source = "\\begin{vmatrix}r&y\\\\1&2\\end{vmatrix}"
+reviewed = true
+expected_capability = "environment.matrix"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.145"
+family = "intermediate.matrices"
+source = "\\begin{smallmatrix}x&z\\\\0&1\\end{smallmatrix}"
+reviewed = true
+expected_capability = "environment.matrix"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.146"
+family = "intermediate.matrices"
+source = "\\begin{Bmatrix}y&u\\\\3&1\\end{Bmatrix}"
+reviewed = true
+expected_capability = "environment.matrix"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.147"
+family = "intermediate.matrices"
+source = "\\begin{Vmatrix}z&1\\\\0&v\\end{Vmatrix}"
+reviewed = true
+expected_capability = "environment.matrix"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.148"
+family = "intermediate.matrices"
+source = "\\begin{pmatrix}1&0&u\\\\0&1&q\\\\0&0&5\\end{pmatrix}"
+reviewed = true
+expected_capability = "environment.matrix"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.149"
+family = "intermediate.matrices"
+source = "\\begin{bmatrix}v_1\\\\v_2\\\\v_3\\end{bmatrix}"
+reviewed = true
+expected_capability = "environment.matrix"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.150"
+family = "intermediate.matrices"
+source = "A=\\begin{matrix}a&b\\\\c&d\\end{matrix}"
+reviewed = true
+expected_capability = "environment.matrix"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.151"
+family = "intermediate.matrices"
+source = "\\left(\\begin{smallmatrix}r&y\\\\-y&r\\end{smallmatrix}\\right)"
+reviewed = true
+expected_capability = "environment.matrix"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.152"
+family = "intermediate.matrices"
+source = "\\det\\begin{pmatrix}x&z\\\\1&2\\end{pmatrix}"
+reviewed = true
+expected_capability = "environment.matrix"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.153"
+family = "intermediate.matrices"
+source = "\\begin{vmatrix}\\lambda-y&-u\\\\-1&\\lambda-3\\end{vmatrix}"
+reviewed = true
+expected_capability = "environment.matrix"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.154"
+family = "intermediate.matrices"
+source = "\\begin{bmatrix}I&0\\\\0&-I\\end{bmatrix}"
+reviewed = true
+expected_capability = "environment.matrix"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.155"
+family = "intermediate.cases"
+source = "f(u)=\\begin{cases}u^{2},&u\\geq0\\\\-u,&u<0\\end{cases}"
+reviewed = true
+expected_capability = "environment.array"
+mapping_required = true
+
+[[formulas]]
 id = "corpus.156"
 family = "intermediate.cases"
-source = "\\begin{Vmatrix}v&r\\\\0&1\\end{Vmatrix}\\qquad 4"
+source = "\\begin{array}{cc}v&r\\\\1&6\\end{array}"
 reviewed = true
 expected_capability = "environment.array"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.157"
-family = "intermediate.aligned"
-source = "\\begin{array}{rcl}q&=&x\\\\x&=&7\\end{array}\\qquad 5"
-reviewed = true
-expected_capability = "environment.multiline"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.158"
-family = "intermediate.derivatives"
-source = "\\nabla_{\\mu}T^{\\mu\\nu}\\qquad 6"
-reviewed = true
-expected_capability = "analysis.derivative"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.159"
-family = "intermediate.integrals"
-source = "\\int_{-\\infty}^{\\infty}e^{-x^{2}}\\,dx\\qquad 7"
-reviewed = true
-expected_capability = "analysis.integral"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.160"
-family = "intermediate.series"
-source = "y=O(u^{3})\\qquad 8"
-reviewed = true
-expected_capability = "analysis.series"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.161"
-family = "intermediate.probability"
-source = "p(z\\mid v)=\\frac{p(z,v)}{p(v)}\\qquad 9"
-reviewed = true
-expected_capability = "probability.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.162"
-family = "intermediate.optimization"
-source = "\\left.u(t)\\right|_{t=0}=q\\qquad 10"
-reviewed = true
-expected_capability = "optimization.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.163"
-family = "advanced-math.sets-logic"
-source = "\\Gamma\\vdash P\\qquad\\mathcal{M}\\models P\\qquad 11"
-reviewed = true
-expected_capability = "logic.set"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.164"
-family = "advanced-math.algebra"
-source = "\\operatorname{Aut}(G)\\qquad 12"
-reviewed = true
-expected_capability = "algebra.structure"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.165"
-family = "advanced-math.categories"
-source = "G\\circ F\\qquad 13"
-reviewed = true
-expected_capability = "category.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.166"
-family = "advanced-math.number-theory"
-source = "\\left(\\frac{a}{p}\\right)\\qquad 14"
-reviewed = true
-expected_capability = "number_theory.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.167"
-family = "advanced-math.manifolds"
-source = "\\nabla_XY\\qquad 15"
-reviewed = true
-expected_capability = "geometry.manifold"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.168"
-family = "advanced-math.forms"
-source = "\\mathcal{L}_X\\omega\\qquad 16"
-reviewed = true
-expected_capability = "geometry.forms"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.169"
-family = "advanced-math.topology"
-source = "\\partial^{2}=0\\qquad 17"
-reviewed = true
-expected_capability = "topology.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.170"
-family = "advanced-math.functional"
-source = "\\lVert T\\rVert=\\sup_{\\lVert v\\rVert=1}\\lVert Tv\\rVert\\qquad 18"
-reviewed = true
-expected_capability = "analysis.functional"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.171"
-family = "advanced-math.special"
-source = "P_{7}(q)\\qquad 19"
-reviewed = true
-expected_capability = "analysis.special"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.172"
-family = "advanced-physics.tensors"
-source = "T^{\\mu\\nu}g_{\\nu\\rho}\\qquad 1"
-reviewed = true
-expected_capability = "tensor.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.173"
-family = "advanced-physics.relativity"
-source = "R_{\\mu\\nu}-\\frac12 Rg_{\\mu\\nu}=0\\qquad 2"
-reviewed = true
-expected_capability = "relativity.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.174"
-family = "advanced-physics.quantum-states"
-source = "\\ket{\\psi}=\\sum_n c_n\\ket{n}\\qquad 3"
-reviewed = true
-expected_capability = "quantum.braket"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.175"
-family = "advanced-physics.quantum-operators"
-source = "\\mathcal{H}_A\\otimes\\mathcal{H}_B\\qquad 4"
-reviewed = true
-expected_capability = "quantum.operator"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.176"
-family = "advanced-physics.qft"
-source = "F_{\\mu\\nu}=\\partial_\\mu A_\\nu-\\partial_\\nu A_\\mu\\qquad 5"
-reviewed = true
-expected_capability = "qft.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.177"
-family = "advanced-physics.classical"
-source = "\\Box\\phi=0\\qquad 6"
-reviewed = true
-expected_capability = "physics.classical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.178"
-family = "advanced-physics.continuum"
-source = "dU=T\\,dS-p\\,dV\\qquad 7"
-reviewed = true
-expected_capability = "physics.continuum"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.179"
-family = "advanced-physics.chemistry"
-source = "\\ce{A ->[k_1] B}\\qquad 8"
-reviewed = true
-expected_capability = "chemistry.mhchem"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.180"
-family = "advanced-physics.units"
-source = "L=4\\pi R^{2}\\sigma T^{4}\\qquad 9"
-reviewed = true
-expected_capability = "units.physical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.181"
-family = "foundation.grouping"
-source = "{y+u}\\qquad 10"
-reviewed = true
-expected_capability = "syntax.group"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.182"
-family = "foundation.superscript"
-source = "z^{2}\\qquad 11"
-reviewed = true
-expected_capability = "scripts.superscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.183"
-family = "foundation.subscript"
-source = "u_{5}\\qquad 12"
-reviewed = true
-expected_capability = "scripts.subscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.184"
-family = "foundation.fractions"
-source = "\\frac{v}{r}\\qquad 13"
-reviewed = true
-expected_capability = "structure.fraction"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.185"
-family = "foundation.roots"
-source = "\\sqrt{q}\\qquad 14"
-reviewed = true
-expected_capability = "structure.root"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.186"
-family = "foundation.operators"
-source = "\\sum_{i=1}^{8} i\\qquad 15"
-reviewed = true
-expected_capability = "operator.large"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.187"
-family = "foundation.delimiters"
-source = "\\left(\\frac{x}{z}\\right)\\qquad 16"
-reviewed = true
-expected_capability = "delimiter.scalable"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.188"
-family = "foundation.relations"
-source = "y\\leq u\\qquad 17"
-reviewed = true
-expected_capability = "relation.arrows"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.189"
-family = "foundation.accents"
-source = "\\hat{z}\\qquad 18"
-reviewed = true
-expected_capability = "accent.annotation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.190"
-family = "intermediate.text-spacing"
-source = "u\\quad\\text{for }u>0\\qquad 19"
-reviewed = true
-expected_capability = "text.spacing"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.191"
-family = "intermediate.matrices"
-source = "\\begin{matrix}v&r\\\\1&6\\end{matrix}\\qquad 1"
-reviewed = true
-expected_capability = "environment.matrix"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.192"
 family = "intermediate.cases"
-source = "f(q)=\\begin{cases}q^{2},&q\\geq0\\\\-q,&q<0\\end{cases}\\qquad 2"
+source = "\\left\\{\\begin{array}{ll}q+x&q>0\\\\0&q\\leq0\\end{array}\\right."
 reviewed = true
 expected_capability = "environment.array"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.193"
+id = "corpus.158"
+family = "intermediate.cases"
+source = "\\begin{Bmatrix}r\\\\y\\end{Bmatrix}"
+reviewed = true
+expected_capability = "environment.array"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.159"
+family = "intermediate.cases"
+source = "\\begin{Vmatrix}x&z\\\\0&1\\end{Vmatrix}"
+reviewed = true
+expected_capability = "environment.array"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.160"
+family = "intermediate.cases"
+source = "g(y)=\\begin{cases}1,&y>0\\\\0,&y=0\\\\-1,&y<0\\end{cases}"
+reviewed = true
+expected_capability = "environment.array"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.161"
+family = "intermediate.cases"
+source = "\\begin{array}{lr}z&v\\\\4&1\\end{array}"
+reviewed = true
+expected_capability = "environment.array"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.162"
+family = "intermediate.cases"
+source = "\\begin{array}{ccc}1&u&q\\\\0&1&5\\end{array}"
+reviewed = true
+expected_capability = "environment.array"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.163"
+family = "intermediate.cases"
+source = "|v|=\\begin{cases}v,&v\\geq0\\\\-v,&v<0\\end{cases}"
+reviewed = true
+expected_capability = "environment.array"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.164"
+family = "intermediate.cases"
+source = "\\begin{cases}q+x=7\\\\q-x=1\\end{cases}"
+reviewed = true
+expected_capability = "environment.array"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.165"
+family = "intermediate.cases"
+source = "\\left\\{\\begin{array}{rcl}r&=&y+1\\\\y&=&8\\end{array}\\right."
+reviewed = true
+expected_capability = "environment.array"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.166"
+family = "intermediate.cases"
+source = "\\begin{array}{c|c}x&z\\\\1&2\\end{array}"
+reviewed = true
+expected_capability = "environment.array"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.167"
+family = "intermediate.cases"
+source = "\\begin{Bmatrix}y+u\\\\y-u\\end{Bmatrix}"
+reviewed = true
+expected_capability = "environment.array"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.168"
+family = "intermediate.cases"
+source = "\\begin{Vmatrix}z&v\\\\v&z\\end{Vmatrix}"
+reviewed = true
+expected_capability = "environment.array"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.169"
 family = "intermediate.aligned"
-source = "\\begin{aligned}r+y&=8\\\\r-y&=1\\end{aligned}\\qquad 3"
+source = "\\begin{aligned}u+q&=5\\\\u-q&=1\\end{aligned}"
 reviewed = true
 expected_capability = "environment.multiline"
 mapping_required = true
 
 [[formulas]]
+id = "corpus.170"
+family = "intermediate.aligned"
+source = "\\begin{gathered}v=r+1\\\\r=6\\end{gathered}"
+reviewed = true
+expected_capability = "environment.multiline"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.171"
+family = "intermediate.aligned"
+source = "\\begin{aligned}f(q)&=q^{2}\\\\f'(q)&=2q\\end{aligned}"
+reviewed = true
+expected_capability = "environment.multiline"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.172"
+family = "intermediate.aligned"
+source = "\\begin{aligned}A&=B\\\\&=C\\end{aligned}"
+reviewed = true
+expected_capability = "environment.multiline"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.173"
+family = "intermediate.aligned"
+source = "\\begin{array}{rcl}x&=&z\\\\z&=&2\\end{array}"
+reviewed = true
+expected_capability = "environment.multiline"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.174"
+family = "intermediate.aligned"
+source = "\\begin{align}y+u&=3\\tag{1}\\\\y-u&=1\\notag\\end{align}"
+reviewed = true
+expected_capability = "environment.multiline"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.175"
+family = "intermediate.aligned"
+source = "\\begin{alignat}{2}z&=v+1&\\qquad v&=4\\end{alignat}"
+reviewed = true
+expected_capability = "environment.multiline"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.176"
+family = "intermediate.aligned"
+source = "\\begin{equation}\\begin{split}f(u)&=u^{2}+1\\\\&=(u+i)(u-i)\\end{split}\\tag{E}\\end{equation}"
+reviewed = true
+expected_capability = "environment.multiline"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.177"
+family = "intermediate.aligned"
+source = "\\begin{gather}v=r+1\\\\r=6\\nonumber\\end{gather}"
+reviewed = true
+expected_capability = "environment.multiline"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.178"
+family = "intermediate.aligned"
+source = "\\begin{aligned}q&=x\\\\&=7\\tag*{A}\\end{aligned}"
+reviewed = true
+expected_capability = "environment.multiline"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.179"
+family = "intermediate.aligned"
+source = "\\begin{gathered}r+y=8\\\\ry=1\\end{gathered}"
+reviewed = true
+expected_capability = "environment.multiline"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.180"
+family = "intermediate.aligned"
+source = "\\begin{prooftree}\\AxiomC{P}\\UnaryInfC{Q}\\end{prooftree}"
+reviewed = true
+expected_capability = "environment.multiline"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.181"
+family = "intermediate.aligned"
+source = "\\begin{prooftree}\\AxiomC{P}\\AxiomC{Q}\\BinaryInfC{R}\\end{prooftree}"
+reviewed = true
+expected_capability = "environment.multiline"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.182"
+family = "intermediate.aligned"
+source = "\\begin{prooftree}\\AxiomC{P}\\dashedLine\\UnaryInfC{Q}\\end{prooftree}"
+reviewed = true
+expected_capability = "environment.multiline"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.183"
+family = "intermediate.derivatives"
+source = "\\frac{du}{dq}"
+reviewed = true
+expected_capability = "analysis.derivative"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.184"
+family = "intermediate.derivatives"
+source = "\\frac{\\partial f}{\\partial v}"
+reviewed = true
+expected_capability = "analysis.derivative"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.185"
+family = "intermediate.derivatives"
+source = "\\frac{D q}{D t}"
+reviewed = true
+expected_capability = "analysis.derivative"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.186"
+family = "intermediate.derivatives"
+source = "\\frac{\\delta S}{\\delta \\phi}"
+reviewed = true
+expected_capability = "analysis.derivative"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.187"
+family = "intermediate.derivatives"
+source = "\\nabla_{\\mu}T^{\\mu\\nu}"
+reviewed = true
+expected_capability = "analysis.derivative"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.188"
+family = "intermediate.derivatives"
+source = "\\frac{d^{2}y}{du^{2}}"
+reviewed = true
+expected_capability = "analysis.derivative"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.189"
+family = "intermediate.derivatives"
+source = "\\frac{\\partial^{2}f}{\\partial z\\partial v}"
+reviewed = true
+expected_capability = "analysis.derivative"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.190"
+family = "intermediate.derivatives"
+source = "\\nabla f=\\left(\\frac{\\partial f}{\\partial u},\\frac{\\partial f}{\\partial q}\\right)"
+reviewed = true
+expected_capability = "analysis.derivative"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.191"
+family = "intermediate.derivatives"
+source = "\\nabla\\cdot\\mathbf{F}"
+reviewed = true
+expected_capability = "analysis.derivative"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.192"
+family = "intermediate.derivatives"
+source = "\\nabla\\times\\mathbf{F}"
+reviewed = true
+expected_capability = "analysis.derivative"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.193"
+family = "intermediate.derivatives"
+source = "\\Delta f=\\nabla^{2}f"
+reviewed = true
+expected_capability = "analysis.derivative"
+mapping_required = true
+
+[[formulas]]
 id = "corpus.194"
 family = "intermediate.derivatives"
-source = "\\frac{dx}{dz}\\qquad 4"
+source = "J_{ij}=\\frac{\\partial f_i}{\\partial x_j}"
 reviewed = true
 expected_capability = "analysis.derivative"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.195"
-family = "intermediate.integrals"
-source = "\\int_{0}^{1}y^{3}\\,dy\\qquad 5"
-reviewed = true
-expected_capability = "analysis.integral"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.196"
-family = "intermediate.series"
-source = "\\sum_{k=0}^{\\infty}z^{k}\\qquad 6"
-reviewed = true
-expected_capability = "analysis.series"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.197"
-family = "intermediate.probability"
-source = "\\mathbb{P}(X\\leq u)\\qquad 7"
-reviewed = true
-expected_capability = "probability.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.198"
-family = "intermediate.optimization"
-source = "v^{*}=\\arg\\min_{v} f(v)\\qquad 8"
-reviewed = true
-expected_capability = "optimization.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.199"
-family = "advanced-math.sets-logic"
-source = "q\\in A\\cap B\\qquad 9"
-reviewed = true
-expected_capability = "logic.set"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.200"
-family = "advanced-math.algebra"
-source = "G/H\\qquad 10"
-reviewed = true
-expected_capability = "algebra.structure"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.201"
-family = "advanced-math.categories"
-source = "F:\\mathcal{C}\\to\\mathcal{D}\\qquad 11"
-reviewed = true
-expected_capability = "category.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.202"
-family = "advanced-math.number-theory"
-source = "a\\equiv b\\pmod{3}\\qquad 12"
-reviewed = true
-expected_capability = "number_theory.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.203"
-family = "advanced-math.manifolds"
-source = "(U,\\varphi)\\subset M\\qquad 13"
-reviewed = true
-expected_capability = "geometry.manifold"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.204"
-family = "advanced-math.forms"
-source = "\\omega\\in\\Omega^{5}(M)\\qquad 14"
-reviewed = true
-expected_capability = "geometry.forms"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.205"
-family = "advanced-math.topology"
-source = "\\pi_1(X,v_0)\\qquad 15"
-reviewed = true
-expected_capability = "topology.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.206"
-family = "advanced-math.functional"
-source = "\\lVert q\\rVert_{p}\\qquad 16"
-reviewed = true
-expected_capability = "analysis.functional"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.207"
-family = "advanced-math.special"
-source = "\\mathcal{F}\\{f\\}(\\xi)\\qquad 17"
-reviewed = true
-expected_capability = "analysis.special"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.208"
-family = "advanced-physics.tensors"
-source = "T^{\\mu}{}_{\\nu}\\qquad 18"
-reviewed = true
-expected_capability = "tensor.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.209"
-family = "advanced-physics.relativity"
-source = "\\nabla_{\\mu}T^{\\mu\\nu}=0\\qquad 19"
-reviewed = true
-expected_capability = "relativity.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.210"
-family = "advanced-physics.quantum-states"
-source = "\\bra{\\psi}\\qquad 1"
-reviewed = true
-expected_capability = "quantum.braket"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.211"
-family = "advanced-physics.quantum-operators"
-source = "[\\hat{x},\\hat{p}]=i\\hbar\\qquad 2"
-reviewed = true
-expected_capability = "quantum.operator"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.212"
-family = "advanced-physics.qft"
-source = "\\mathcal{Z}=\\int\\mathcal{D}\\phi\\,e^{iS[\\phi]/\\hbar}\\qquad 3"
-reviewed = true
-expected_capability = "qft.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.213"
-family = "advanced-physics.classical"
-source = "\\frac{d}{dt}\\frac{\\partial L}{\\partial \\dot{q}}-\\frac{\\partial L}{\\partial q}=0\\qquad 4"
-reviewed = true
-expected_capability = "physics.classical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.214"
-family = "advanced-physics.continuum"
-source = "\\rho\\left(\\frac{\\partial\\mathbf{v}}{\\partial t}+\\mathbf{v}\\cdot\\nabla\\mathbf{v}\\right)=-\\nabla p\\qquad 5"
-reviewed = true
-expected_capability = "physics.continuum"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.215"
-family = "advanced-physics.chemistry"
-source = "\\ce{Fe^{2+} + 2e- -> Fe}\\qquad 6"
-reviewed = true
-expected_capability = "chemistry.mhchem"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.216"
-family = "advanced-physics.units"
-source = "\\pu{1.5e-3 mol//L}\\qquad 7"
-reviewed = true
-expected_capability = "units.physical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.217"
-family = "foundation.grouping"
-source = "z^{{4+1}}\\qquad 8"
-reviewed = true
-expected_capability = "syntax.group"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.218"
-family = "foundation.superscript"
-source = "u^{5}\\qquad 9"
-reviewed = true
-expected_capability = "scripts.superscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.219"
-family = "foundation.subscript"
-source = "v_{r+1}\\qquad 10"
-reviewed = true
-expected_capability = "scripts.subscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.220"
-family = "foundation.fractions"
-source = "\\dfrac{1}{7}\\qquad 11"
-reviewed = true
-expected_capability = "structure.fraction"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.221"
-family = "foundation.roots"
-source = "\\sqrt{r+y}\\qquad 12"
-reviewed = true
-expected_capability = "structure.root"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.222"
-family = "foundation.operators"
-source = "\\prod_{i=1}^{2} a_i\\qquad 13"
-reviewed = true
-expected_capability = "operator.large"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.223"
-family = "foundation.delimiters"
-source = "\\left\\lVert y\\right\\rVert\\qquad 14"
-reviewed = true
-expected_capability = "delimiter.scalable"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.224"
-family = "foundation.relations"
-source = "z\\neq v\\qquad 15"
-reviewed = true
-expected_capability = "relation.arrows"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.225"
-family = "foundation.accents"
-source = "\\vec{u}\\qquad 16"
-reviewed = true
-expected_capability = "accent.annotation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.226"
-family = "intermediate.text-spacing"
-source = "v\\,r\\qquad 17"
-reviewed = true
-expected_capability = "text.spacing"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.227"
-family = "intermediate.matrices"
-source = "\\begin{pmatrix}q&1\\\\0&x\\end{pmatrix}\\qquad 18"
-reviewed = true
-expected_capability = "environment.matrix"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.228"
-family = "intermediate.cases"
-source = "\\begin{array}{cc}r&y\\\\1&8\\end{array}\\qquad 19"
-reviewed = true
-expected_capability = "environment.array"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.229"
-family = "intermediate.aligned"
-source = "\\begin{gathered}x=z+1\\\\z=2\\end{gathered}\\qquad 1"
-reviewed = true
-expected_capability = "environment.multiline"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.230"
 family = "intermediate.derivatives"
-source = "\\frac{\\partial f}{\\partial y}\\qquad 2"
+source = "H_{ij}=\\frac{\\partial^{2}f}{\\partial y_i\\partial y_j}"
 reviewed = true
 expected_capability = "analysis.derivative"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.231"
+id = "corpus.196"
+family = "intermediate.derivatives"
+source = "\\nabla_{z}\\nabla_{v}T^{\\mu\\nu}"
+reviewed = true
+expected_capability = "analysis.derivative"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.197"
 family = "intermediate.integrals"
-source = "\\iint_{D} f(z,v)\\,dA\\qquad 3"
+source = "\\int_{0}^{1}u^{5}\\,du"
 reviewed = true
 expected_capability = "analysis.integral"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.232"
+id = "corpus.198"
+family = "intermediate.integrals"
+source = "\\iint_{D} f(v,r)\\,dA"
+reviewed = true
+expected_capability = "analysis.integral"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.199"
+family = "intermediate.integrals"
+source = "\\iiint_{V}\\rho\\,dV"
+reviewed = true
+expected_capability = "analysis.integral"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.200"
+family = "intermediate.integrals"
+source = "\\oint_{C}\\mathbf{F}\\cdot d\\mathbf{r}"
+reviewed = true
+expected_capability = "analysis.integral"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.201"
+family = "intermediate.integrals"
+source = "\\int_{-\\infty}^{\\infty}e^{-x^{2}}\\,dx"
+reviewed = true
+expected_capability = "analysis.integral"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.202"
+family = "intermediate.integrals"
+source = "\\int_C \\mathbf{F}\\cdot d\\mathbf{r}"
+reviewed = true
+expected_capability = "analysis.integral"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.203"
+family = "intermediate.integrals"
+source = "\\int_S \\mathbf{F}\\cdot d\\mathbf{S}"
+reviewed = true
+expected_capability = "analysis.integral"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.204"
+family = "intermediate.integrals"
+source = "\\int_V f\\,dV"
+reviewed = true
+expected_capability = "analysis.integral"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.205"
+family = "intermediate.integrals"
+source = "\\int_0^{2\\pi}f(\\theta)\\,d\\theta"
+reviewed = true
+expected_capability = "analysis.integral"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.206"
+family = "intermediate.integrals"
+source = "\\int_{-\\infty}^{\\infty}\\delta(q)\\,dq=1"
+reviewed = true
+expected_capability = "analysis.integral"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.207"
+family = "intermediate.integrals"
+source = "\\oint_{|z|=1}\\frac{dz}{z}=2\\pi i"
+reviewed = true
+expected_capability = "analysis.integral"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.208"
+family = "intermediate.integrals"
+source = "\\iint_D (x+z)\\,dx\\,dz"
+reviewed = true
+expected_capability = "analysis.integral"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.209"
+family = "intermediate.integrals"
+source = "\\iiint_V \\nabla\\cdot\\mathbf{F}\\,dV"
+reviewed = true
+expected_capability = "analysis.integral"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.210"
+family = "intermediate.integrals"
+source = "\\int_{z(0)}^{z(1)}\\mathcal{D}z\\,e^{-S[z]}"
+reviewed = true
+expected_capability = "analysis.integral"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.211"
 family = "intermediate.series"
-source = "\\prod_{k=1}^{5}(1+a_k)\\qquad 4"
+source = "\\sum_{k=0}^{\\infty}u^{k}"
 reviewed = true
 expected_capability = "analysis.series"
 mapping_required = true
 
 [[formulas]]
+id = "corpus.212"
+family = "intermediate.series"
+source = "\\prod_{k=1}^{6}(1+a_k)"
+reviewed = true
+expected_capability = "analysis.series"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.213"
+family = "intermediate.series"
+source = "q_n\\to q"
+reviewed = true
+expected_capability = "analysis.series"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.214"
+family = "intermediate.series"
+source = "f(r)=\\sum_{n=0}^{\\infty}a_nr^n"
+reviewed = true
+expected_capability = "analysis.series"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.215"
+family = "intermediate.series"
+source = "x=O(z^{2})"
+reviewed = true
+expected_capability = "analysis.series"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.216"
+family = "intermediate.series"
+source = "\\sum_{n=1}^{\\infty}\\frac1{n^{2}}"
+reviewed = true
+expected_capability = "analysis.series"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.217"
+family = "intermediate.series"
+source = "\\sum_{n=0}^{\\infty}\\frac{z^{n}}{n!}"
+reviewed = true
+expected_capability = "analysis.series"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.218"
+family = "intermediate.series"
+source = "\\prod_{n=1}^{\\infty}(1-u^{n})"
+reviewed = true
+expected_capability = "analysis.series"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.219"
+family = "intermediate.series"
+source = "a_n\\sim n^{-6}"
+reviewed = true
+expected_capability = "analysis.series"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.220"
+family = "intermediate.series"
+source = "f(q)=a_0+\\sum_{n=1}^{\\infty}a_n\\cos(nq)"
+reviewed = true
+expected_capability = "analysis.series"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.221"
+family = "intermediate.series"
+source = "\\frac1{1+\\frac1{1+\\frac1{8}}}"
+reviewed = true
+expected_capability = "analysis.series"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.222"
+family = "intermediate.series"
+source = "\\limsup_{n\\to\\infty}a_n"
+reviewed = true
+expected_capability = "analysis.series"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.223"
+family = "intermediate.series"
+source = "\\liminf_{n\\to\\infty}a_n"
+reviewed = true
+expected_capability = "analysis.series"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.224"
+family = "intermediate.series"
+source = "z_n=z+O(n^{-1})"
+reviewed = true
+expected_capability = "analysis.series"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.225"
+family = "intermediate.probability"
+source = "\\mathbb{P}(X\\leq u)"
+reviewed = true
+expected_capability = "probability.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.226"
+family = "intermediate.probability"
+source = "\\mathbb{E}[X]=\\mu"
+reviewed = true
+expected_capability = "probability.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.227"
+family = "intermediate.probability"
+source = "\\operatorname{Var}(X)=\\sigma^{2}"
+reviewed = true
+expected_capability = "probability.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.228"
+family = "intermediate.probability"
+source = "\\operatorname{Cov}(X,Y)"
+reviewed = true
+expected_capability = "probability.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.229"
+family = "intermediate.probability"
+source = "p(x\\mid z)=\\frac{p(x,z)}{p(z)}"
+reviewed = true
+expected_capability = "probability.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.230"
+family = "intermediate.probability"
+source = "\\mathbb{P}(A\\cap B)=\\mathbb{P}(A\\mid B)\\mathbb{P}(B)"
+reviewed = true
+expected_capability = "probability.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.231"
+family = "intermediate.probability"
+source = "\\mathbb{E}[X\\mid Y]"
+reviewed = true
+expected_capability = "probability.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.232"
+family = "intermediate.probability"
+source = "\\operatorname{Var}(X)=\\mathbb{E}[X^{2}]-\\mathbb{E}[X]^{2}"
+reviewed = true
+expected_capability = "probability.notation"
+mapping_required = true
+
+[[formulas]]
 id = "corpus.233"
 family = "intermediate.probability"
-source = "\\mathbb{E}[X]=\\mu\\qquad 5"
+source = "X\\sim\\mathcal{N}(\\mu,\\sigma^{2})"
 reviewed = true
 expected_capability = "probability.notation"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.234"
-family = "intermediate.optimization"
-source = "\\max_{q\\in S} g(q)\\qquad 6"
-reviewed = true
-expected_capability = "optimization.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.235"
-family = "advanced-math.sets-logic"
-source = "A\\subseteq B\\qquad 7"
-reviewed = true
-expected_capability = "logic.set"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.236"
-family = "advanced-math.algebra"
-source = "\\ker f\\cong N\\qquad 8"
-reviewed = true
-expected_capability = "algebra.structure"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.237"
-family = "advanced-math.categories"
-source = "\\eta:F\\Longrightarrow G\\qquad 9"
-reviewed = true
-expected_capability = "category.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.238"
-family = "advanced-math.number-theory"
-source = "a\\mid b\\qquad 10"
-reviewed = true
-expected_capability = "number_theory.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.239"
-family = "advanced-math.manifolds"
-source = "T_pM\\qquad 11"
-reviewed = true
-expected_capability = "geometry.manifold"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.240"
-family = "advanced-math.forms"
-source = "d\\omega=0\\qquad 12"
-reviewed = true
-expected_capability = "geometry.forms"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.241"
-family = "advanced-math.topology"
-source = "H_{7}(X;R)\\qquad 13"
-reviewed = true
-expected_capability = "topology.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.242"
-family = "advanced-math.functional"
-source = "\\langle f,g\\rangle_{L^{2}}\\qquad 14"
-reviewed = true
-expected_capability = "analysis.functional"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.243"
-family = "advanced-math.special"
-source = "\\mathcal{L}\\{f\\}(s)\\qquad 15"
-reviewed = true
-expected_capability = "analysis.special"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.244"
-family = "advanced-physics.tensors"
-source = "R^{\\rho}{}_{\\sigma\\mu\\nu}\\qquad 16"
-reviewed = true
-expected_capability = "tensor.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.245"
-family = "advanced-physics.relativity"
-source = "G_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=8\\pi G T_{\\mu\\nu}\\qquad 17"
-reviewed = true
-expected_capability = "relativity.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.246"
-family = "advanced-physics.quantum-states"
-source = "\\ket{\\phi}\\qquad 18"
-reviewed = true
-expected_capability = "quantum.braket"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.247"
-family = "advanced-physics.quantum-operators"
-source = "\\{A,B\\}=AB+BA\\qquad 19"
-reviewed = true
-expected_capability = "quantum.operator"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.248"
-family = "advanced-physics.qft"
-source = "\\mathcal{L}=\\frac12\\partial_\\mu\\phi\\partial^\\mu\\phi-V(\\phi)\\qquad 1"
-reviewed = true
-expected_capability = "qft.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.249"
-family = "advanced-physics.classical"
-source = "\\nabla\\cdot\\mathbf{E}=\\frac{\\rho}{\\varepsilon_0}\\qquad 2"
-reviewed = true
-expected_capability = "physics.classical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.250"
-family = "advanced-physics.continuum"
-source = "\\sigma_{ij}=C_{ijkl}\\varepsilon_{kl}\\qquad 3"
-reviewed = true
-expected_capability = "physics.continuum"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.251"
-family = "advanced-physics.chemistry"
-source = "\\ce{2H2 + O2 -> 2H2O}\\qquad 4"
-reviewed = true
-expected_capability = "chemistry.mhchem"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.252"
-family = "advanced-physics.units"
-source = "\\pu{4 m s-1}\\qquad 5"
-reviewed = true
-expected_capability = "units.physical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.253"
-family = "foundation.grouping"
-source = "\\mathrm{uq}\\qquad 6"
-reviewed = true
-expected_capability = "syntax.group"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.254"
-family = "foundation.superscript"
-source = "e^{v}\\qquad 7"
-reviewed = true
-expected_capability = "scripts.superscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.255"
-family = "foundation.subscript"
-source = "a_{qx}\\qquad 8"
-reviewed = true
-expected_capability = "scripts.subscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.256"
-family = "foundation.fractions"
-source = "\\tfrac{r+1}{2}\\qquad 9"
-reviewed = true
-expected_capability = "structure.fraction"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.257"
-family = "foundation.roots"
-source = "\\sqrt[3]{x}\\qquad 10"
-reviewed = true
-expected_capability = "structure.root"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.258"
-family = "foundation.operators"
-source = "\\lim_{y\\to 0}\\frac{\\sin y}{y}\\qquad 11"
-reviewed = true
-expected_capability = "operator.large"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.259"
-family = "foundation.delimiters"
-source = "\\left\\lfloor z\\right\\rfloor\\qquad 12"
-reviewed = true
-expected_capability = "delimiter.scalable"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.260"
-family = "foundation.relations"
-source = "f:u\\mapsto u^{2}\\qquad 13"
-reviewed = true
-expected_capability = "relation.arrows"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.261"
-family = "foundation.accents"
-source = "\\overline{vr}\\qquad 14"
-reviewed = true
-expected_capability = "accent.annotation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.262"
-family = "intermediate.text-spacing"
-source = "q\\;x\\qquad 15"
-reviewed = true
-expected_capability = "text.spacing"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.263"
-family = "intermediate.matrices"
-source = "\\begin{bmatrix}1&r\\\\y&8\\end{bmatrix}\\qquad 16"
-reviewed = true
-expected_capability = "environment.matrix"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.264"
-family = "intermediate.cases"
-source = "\\left\\{\\begin{array}{ll}x+z&x>0\\\\0&x\\leq0\\end{array}\\right.\\qquad 17"
-reviewed = true
-expected_capability = "environment.array"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.265"
-family = "intermediate.aligned"
-source = "\\begin{aligned}f(y)&=y^{2}\\\\f'(y)&=2y\\end{aligned}\\qquad 18"
-reviewed = true
-expected_capability = "environment.multiline"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.266"
-family = "intermediate.derivatives"
-source = "\\frac{D z}{D t}\\qquad 19"
-reviewed = true
-expected_capability = "analysis.derivative"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.267"
-family = "intermediate.integrals"
-source = "\\iiint_{V}\\rho\\,dV\\qquad 1"
-reviewed = true
-expected_capability = "analysis.integral"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.268"
-family = "intermediate.series"
-source = "v_n\\to v\\qquad 2"
-reviewed = true
-expected_capability = "analysis.series"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.269"
 family = "intermediate.probability"
-source = "\\operatorname{Var}(X)=\\sigma^{2}\\qquad 3"
+source = "p_X(q)=\\int p(q,x)\\,dx"
 reviewed = true
 expected_capability = "probability.notation"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.270"
+id = "corpus.235"
+family = "intermediate.probability"
+source = "\\mathbb{P}(X>r\\mid Y=y)"
+reviewed = true
+expected_capability = "probability.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.236"
+family = "intermediate.probability"
+source = "\\operatorname{Cov}(X,Y)=\\mathbb{E}[XY]-\\mathbb{E}[X]\\mathbb{E}[Y]"
+reviewed = true
+expected_capability = "probability.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.237"
+family = "intermediate.probability"
+source = "\\sum_i p_i=1"
+reviewed = true
+expected_capability = "probability.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.238"
+family = "intermediate.probability"
+source = "H(X)=-\\sum_i p_i\\log p_i"
+reviewed = true
+expected_capability = "probability.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.239"
 family = "intermediate.optimization"
-source = "\\dot{r}=f(r,t)\\qquad 4"
+source = "u^{*}=\\arg\\min_{u} f(u)"
 reviewed = true
 expected_capability = "optimization.notation"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.271"
+id = "corpus.240"
+family = "intermediate.optimization"
+source = "\\max_{v\\in S} g(v)"
+reviewed = true
+expected_capability = "optimization.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.241"
+family = "intermediate.optimization"
+source = "\\dot{q}=f(q,t)"
+reviewed = true
+expected_capability = "optimization.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.242"
+family = "intermediate.optimization"
+source = "r''+\\omega^{2}r=0"
+reviewed = true
+expected_capability = "optimization.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.243"
+family = "intermediate.optimization"
+source = "\\left.x(t)\\right|_{t=0}=z"
+reviewed = true
+expected_capability = "optimization.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.244"
+family = "intermediate.optimization"
+source = "y^{*}=\\arg\\max_{y\\in S}f(y)"
+reviewed = true
+expected_capability = "optimization.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.245"
+family = "intermediate.optimization"
+source = "\\min_{z}f(z)\\quad\\text{subject to }g(z)=0"
+reviewed = true
+expected_capability = "optimization.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.246"
+family = "intermediate.optimization"
+source = "\\nabla f(u^{*})=0"
+reviewed = true
+expected_capability = "optimization.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.247"
+family = "intermediate.optimization"
+source = "\\mathcal{L}(v,\\lambda)=f(v)+\\lambda g(v)"
+reviewed = true
+expected_capability = "optimization.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.248"
+family = "intermediate.optimization"
+source = "\\dot{q}+7q=0"
+reviewed = true
+expected_capability = "optimization.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.249"
+family = "intermediate.optimization"
+source = "\\ddot{r}+\\omega^{2}r=F(t)"
+reviewed = true
+expected_capability = "optimization.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.250"
+family = "intermediate.optimization"
+source = "\\frac{\\partial u}{\\partial t}=D\\nabla^{2}u"
+reviewed = true
+expected_capability = "optimization.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.251"
+family = "intermediate.optimization"
+source = "u(y,0)=u_0(y)"
+reviewed = true
+expected_capability = "optimization.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.252"
+family = "intermediate.optimization"
+source = "\\left.\\frac{du}{dz}\\right|_{z=0}=0"
+reviewed = true
+expected_capability = "optimization.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.253"
 family = "advanced-math.sets-logic"
-source = "\\forall x\\in A\\;\\exists z\\in B\\qquad 5"
+source = "u\\in A\\cap B"
 reviewed = true
 expected_capability = "logic.set"
 mapping_required = true
 
 [[formulas]]
+id = "corpus.254"
+family = "advanced-math.sets-logic"
+source = "A\\subseteq B"
+reviewed = true
+expected_capability = "logic.set"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.255"
+family = "advanced-math.sets-logic"
+source = "\\forall q\\in A\\;\\exists x\\in B"
+reviewed = true
+expected_capability = "logic.set"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.256"
+family = "advanced-math.sets-logic"
+source = "P\\land Q\\Longrightarrow R"
+reviewed = true
+expected_capability = "logic.set"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.257"
+family = "advanced-math.sets-logic"
+source = "\\Gamma\\vdash P\\qquad\\mathcal{M}\\models P"
+reviewed = true
+expected_capability = "logic.set"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.258"
+family = "advanced-math.sets-logic"
+source = "A\\cup(B\\cap C)=(A\\cup B)\\cap(A\\cup C)"
+reviewed = true
+expected_capability = "logic.set"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.259"
+family = "advanced-math.sets-logic"
+source = "z\\notin A\\setminus B"
+reviewed = true
+expected_capability = "logic.set"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.260"
+family = "advanced-math.sets-logic"
+source = "\\forall u\\;P(u)\\Longrightarrow\\exists q\\;Q(u,q)"
+reviewed = true
+expected_capability = "logic.set"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.261"
+family = "advanced-math.sets-logic"
+source = "\\neg(P\\lor Q)\\Leftrightarrow\\neg P\\land\\neg Q"
+reviewed = true
+expected_capability = "logic.set"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.262"
+family = "advanced-math.sets-logic"
+source = "\\Gamma,P\\vdash Q"
+reviewed = true
+expected_capability = "logic.set"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.263"
+family = "advanced-math.sets-logic"
+source = "\\mathcal{M}\\models\\forall r\\,P(r)"
+reviewed = true
+expected_capability = "logic.set"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.264"
+family = "advanced-math.sets-logic"
+source = "A/{\\sim}=\\{[x]:x\\in A\\}"
+reviewed = true
+expected_capability = "logic.set"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.265"
+family = "advanced-math.sets-logic"
+source = "f:A\\to B\\qquad y\\mapsto f(y)"
+reviewed = true
+expected_capability = "logic.set"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.266"
+family = "advanced-math.sets-logic"
+source = "P\\implies(Q\\implies P)"
+reviewed = true
+expected_capability = "logic.set"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.267"
+family = "advanced-math.algebra"
+source = "G/H"
+reviewed = true
+expected_capability = "algebra.structure"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.268"
+family = "advanced-math.algebra"
+source = "\\ker f\\cong N"
+reviewed = true
+expected_capability = "algebra.structure"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.269"
+family = "advanced-math.algebra"
+source = "R[q]/(q^{7})"
+reviewed = true
+expected_capability = "algebra.structure"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.270"
+family = "advanced-math.algebra"
+source = "M\\otimes_R N"
+reviewed = true
+expected_capability = "algebra.structure"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.271"
+family = "advanced-math.algebra"
+source = "\\operatorname{Aut}(G)"
+reviewed = true
+expected_capability = "algebra.structure"
+mapping_required = true
+
+[[formulas]]
 id = "corpus.272"
 family = "advanced-math.algebra"
-source = "R[y]/(y^{3})\\qquad 6"
+source = "G\\times H"
 reviewed = true
 expected_capability = "algebra.structure"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.273"
-family = "advanced-math.categories"
-source = "0\\to A\\to B\\to C\\to0\\qquad 7"
-reviewed = true
-expected_capability = "category.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.274"
-family = "advanced-math.number-theory"
-source = "\\gcd(a,b)=1\\qquad 8"
-reviewed = true
-expected_capability = "number_theory.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.275"
-family = "advanced-math.manifolds"
-source = "T_p^{*}M\\qquad 9"
-reviewed = true
-expected_capability = "geometry.manifold"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.276"
-family = "advanced-math.forms"
-source = "\\alpha\\wedge\\beta\\qquad 10"
-reviewed = true
-expected_capability = "geometry.forms"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.277"
-family = "advanced-math.topology"
-source = "H^{8}(X;R)\\qquad 11"
-reviewed = true
-expected_capability = "topology.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.278"
-family = "advanced-math.functional"
-source = "x_n\\rightharpoonup x\\qquad 12"
-reviewed = true
-expected_capability = "analysis.functional"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.279"
-family = "advanced-math.special"
-source = "\\Gamma(y)=\\int_0^{\\infty}t^{y-1}e^{-t}\\,dt\\qquad 13"
-reviewed = true
-expected_capability = "analysis.special"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.280"
-family = "advanced-physics.tensors"
-source = "A_{(\\mu\\nu)}\\qquad 14"
-reviewed = true
-expected_capability = "tensor.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.281"
-family = "advanced-physics.relativity"
-source = "ds^{2}=g_{\\mu\\nu}dx^{\\mu}dx^{\\nu}\\qquad 15"
-reviewed = true
-expected_capability = "relativity.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.282"
-family = "advanced-physics.quantum-states"
-source = "\\braket{\\phi|\\psi}\\qquad 16"
-reviewed = true
-expected_capability = "quantum.braket"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.283"
-family = "advanced-physics.quantum-operators"
-source = "\\rho=\\ket{\\psi}\\bra{\\psi}\\qquad 17"
-reviewed = true
-expected_capability = "quantum.operator"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.284"
-family = "advanced-physics.qft"
-source = "\\bar{\\psi}(i\\gamma^{\\mu}\\partial_{\\mu}-m)\\psi\\qquad 18"
-reviewed = true
-expected_capability = "qft.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.285"
-family = "advanced-physics.classical"
-source = "\\nabla\\times\\mathbf{B}=\\mu_0\\mathbf{J}\\qquad 19"
-reviewed = true
-expected_capability = "physics.classical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.286"
-family = "advanced-physics.continuum"
-source = "Z=\\sum_s e^{-\\beta E_s}\\qquad 1"
-reviewed = true
-expected_capability = "physics.continuum"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.287"
-family = "advanced-physics.chemistry"
-source = "\\ce{N2 + 3H2 <=> 2NH3}\\qquad 2"
-reviewed = true
-expected_capability = "chemistry.mhchem"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.288"
-family = "advanced-physics.units"
-source = "\\pu{9.81 m//s2}\\qquad 3"
-reviewed = true
-expected_capability = "units.physical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.289"
-family = "foundation.grouping"
-source = "\\sqrt{v+r}\\qquad 4"
-reviewed = true
-expected_capability = "syntax.group"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.290"
-family = "foundation.superscript"
-source = "q^{x+1}\\qquad 5"
-reviewed = true
-expected_capability = "scripts.superscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.291"
-family = "foundation.subscript"
-source = "r_{i,j}\\qquad 6"
-reviewed = true
-expected_capability = "scripts.subscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.292"
-family = "foundation.fractions"
-source = "\\binom{2}{2}\\qquad 7"
-reviewed = true
-expected_capability = "structure.fraction"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.293"
-family = "foundation.roots"
-source = "\\sqrt[3]{1+y}\\qquad 8"
-reviewed = true
-expected_capability = "structure.root"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.294"
-family = "foundation.operators"
-source = "\\coprod_{i=1}^{4} A_i\\qquad 9"
-reviewed = true
-expected_capability = "operator.large"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.295"
-family = "foundation.delimiters"
-source = "\\left\\lceil u\\right\\rceil\\qquad 10"
-reviewed = true
-expected_capability = "delimiter.scalable"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.296"
-family = "foundation.relations"
-source = "A\\Longrightarrow B\\qquad 11"
-reviewed = true
-expected_capability = "relation.arrows"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.297"
-family = "foundation.accents"
-source = "\\mathbb{R}^{7}\\qquad 12"
-reviewed = true
-expected_capability = "accent.annotation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.298"
-family = "intermediate.text-spacing"
-source = "r\\!y\\qquad 13"
-reviewed = true
-expected_capability = "text.spacing"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.299"
-family = "intermediate.matrices"
-source = "\\begin{vmatrix}x&z\\\\1&2\\end{vmatrix}\\qquad 14"
-reviewed = true
-expected_capability = "environment.matrix"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.300"
-family = "intermediate.cases"
-source = "\\begin{Bmatrix}y\\\\u\\end{Bmatrix}\\qquad 15"
-reviewed = true
-expected_capability = "environment.array"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.301"
-family = "intermediate.aligned"
-source = "\\begin{aligned}A&=B\\\\&=C\\end{aligned}\\qquad 16"
-reviewed = true
-expected_capability = "environment.multiline"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.302"
-family = "intermediate.derivatives"
-source = "\\frac{\\delta S}{\\delta \\phi}\\qquad 17"
-reviewed = true
-expected_capability = "analysis.derivative"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.303"
-family = "intermediate.integrals"
-source = "\\oint_{C}\\mathbf{F}\\cdot d\\mathbf{r}\\qquad 18"
-reviewed = true
-expected_capability = "analysis.integral"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.304"
-family = "intermediate.series"
-source = "f(q)=\\sum_{n=0}^{\\infty}a_nq^n\\qquad 19"
-reviewed = true
-expected_capability = "analysis.series"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.305"
-family = "intermediate.probability"
-source = "\\operatorname{Cov}(X,Y)\\qquad 1"
-reviewed = true
-expected_capability = "probability.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.306"
-family = "intermediate.optimization"
-source = "x''+\\omega^{2}x=0\\qquad 2"
-reviewed = true
-expected_capability = "optimization.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.307"
-family = "advanced-math.sets-logic"
-source = "P\\land Q\\Longrightarrow R\\qquad 3"
-reviewed = true
-expected_capability = "logic.set"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.308"
 family = "advanced-math.algebra"
-source = "M\\otimes_R N\\qquad 4"
+source = "[G:H]=4"
 reviewed = true
 expected_capability = "algebra.structure"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.309"
+id = "corpus.274"
+family = "advanced-math.algebra"
+source = "R/I\\cong S"
+reviewed = true
+expected_capability = "algebra.structure"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.275"
+family = "advanced-math.algebra"
+source = "\\operatorname{im}f\\cong G/\\ker f"
+reviewed = true
+expected_capability = "algebra.structure"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.276"
+family = "advanced-math.algebra"
+source = "qx=xq"
+reviewed = true
+expected_capability = "algebra.structure"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.277"
+family = "advanced-math.algebra"
+source = "M\\oplus N"
+reviewed = true
+expected_capability = "algebra.structure"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.278"
+family = "advanced-math.algebra"
+source = "\\operatorname{End}_R(M)"
+reviewed = true
+expected_capability = "algebra.structure"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.279"
+family = "advanced-math.algebra"
+source = "gyg^{-1}"
+reviewed = true
+expected_capability = "algebra.structure"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.280"
+family = "advanced-math.algebra"
+source = "0\\to M'\\to M\\to M''\\to0"
+reviewed = true
+expected_capability = "algebra.structure"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.281"
 family = "advanced-math.categories"
-source = "\\operatorname{Hom}_{\\mathcal{C}}(A,B)\\qquad 5"
+source = "F:\\mathcal{C}\\to\\mathcal{D}"
 reviewed = true
 expected_capability = "category.notation"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.310"
+id = "corpus.282"
+family = "advanced-math.categories"
+source = "\\eta:F\\Longrightarrow G"
+reviewed = true
+expected_capability = "category.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.283"
+family = "advanced-math.categories"
+source = "0\\to A\\to B\\to C\\to0"
+reviewed = true
+expected_capability = "category.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.284"
+family = "advanced-math.categories"
+source = "\\operatorname{Hom}_{\\mathcal{C}}(A,B)"
+reviewed = true
+expected_capability = "category.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.285"
+family = "advanced-math.categories"
+source = "G\\circ F"
+reviewed = true
+expected_capability = "category.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.286"
+family = "advanced-math.categories"
+source = "F(f\\circ g)=F(f)\\circ F(g)"
+reviewed = true
+expected_capability = "category.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.287"
+family = "advanced-math.categories"
+source = "\\eta_X:F(X)\\to G(X)"
+reviewed = true
+expected_capability = "category.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.288"
+family = "advanced-math.categories"
+source = "G(\\eta_X)\\circ\\mu_X=\\operatorname{id}_{G(X)}"
+reviewed = true
+expected_capability = "category.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.289"
+family = "advanced-math.categories"
+source = "A\\xrightarrow{f}B\\xrightarrow{g}C"
+reviewed = true
+expected_capability = "category.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.290"
+family = "advanced-math.categories"
+source = "0\\longrightarrow A\\longrightarrow B\\longrightarrow C\\longrightarrow0"
+reviewed = true
+expected_capability = "category.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.291"
+family = "advanced-math.categories"
+source = "\\operatorname{Hom}(A,-)"
+reviewed = true
+expected_capability = "category.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.292"
+family = "advanced-math.categories"
+source = "\\mathcal{C}^{\\mathrm{op}}\\to\\mathbf{Set}"
+reviewed = true
+expected_capability = "category.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.293"
+family = "advanced-math.categories"
+source = "F\\dashv G"
+reviewed = true
+expected_capability = "category.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.294"
+family = "advanced-math.categories"
+source = "\\operatorname{Nat}(F,G)"
+reviewed = true
+expected_capability = "category.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.295"
 family = "advanced-math.number-theory"
-source = "v_p(vr)=6\\qquad 6"
+source = "a\\equiv b\\pmod{5}"
 reviewed = true
 expected_capability = "number_theory.notation"
 mapping_required = true
 
 [[formulas]]
+id = "corpus.296"
+family = "advanced-math.number-theory"
+source = "a\\mid b"
+reviewed = true
+expected_capability = "number_theory.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.297"
+family = "advanced-math.number-theory"
+source = "\\gcd(a,b)=1"
+reviewed = true
+expected_capability = "number_theory.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.298"
+family = "advanced-math.number-theory"
+source = "v_p(ry)=8"
+reviewed = true
+expected_capability = "number_theory.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.299"
+family = "advanced-math.number-theory"
+source = "\\left(\\frac{a}{p}\\right)"
+reviewed = true
+expected_capability = "number_theory.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.300"
+family = "advanced-math.number-theory"
+source = "y\\equiv u\\pmod{3}"
+reviewed = true
+expected_capability = "number_theory.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.301"
+family = "advanced-math.number-theory"
+source = "p\\mid(z^{p}-z)"
+reviewed = true
+expected_capability = "number_theory.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.302"
+family = "advanced-math.number-theory"
+source = "\\gcd(u,q)=\\gcd(q,u\\bmod q)"
+reviewed = true
+expected_capability = "number_theory.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.303"
+family = "advanced-math.number-theory"
+source = "v_p(vr)=v_p(v)+v_p(r)"
+reviewed = true
+expected_capability = "number_theory.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.304"
+family = "advanced-math.number-theory"
+source = "\\sum_{d\\mid n}\\phi(d)=n"
+reviewed = true
+expected_capability = "number_theory.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.305"
+family = "advanced-math.number-theory"
+source = "\\left(\\frac{r}{p}\\right)=(-1)^{(p^{2}-1)/8}"
+reviewed = true
+expected_capability = "number_theory.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.306"
+family = "advanced-math.number-theory"
+source = "x^{-1}\\pmod{2}"
+reviewed = true
+expected_capability = "number_theory.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.307"
+family = "advanced-math.number-theory"
+source = "\\pi(y)\\sim\\frac{y}{\\log y}"
+reviewed = true
+expected_capability = "number_theory.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.308"
+family = "advanced-math.number-theory"
+source = "\\zeta(s)=\\prod_p(1-p^{-s})^{-1}"
+reviewed = true
+expected_capability = "number_theory.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.309"
+family = "advanced-math.manifolds"
+source = "(U,\\varphi)\\subset M"
+reviewed = true
+expected_capability = "geometry.manifold"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.310"
+family = "advanced-math.manifolds"
+source = "T_pM"
+reviewed = true
+expected_capability = "geometry.manifold"
+mapping_required = true
+
+[[formulas]]
 id = "corpus.311"
 family = "advanced-math.manifolds"
-source = "\\pi:E\\to M\\qquad 7"
+source = "T_p^{*}M"
 reviewed = true
 expected_capability = "geometry.manifold"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.312"
-family = "advanced-math.forms"
-source = "f^{*}\\omega\\qquad 8"
-reviewed = true
-expected_capability = "geometry.forms"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.313"
-family = "advanced-math.topology"
-source = "C_{n+1}\\xrightarrow{\\partial}C_n\\xrightarrow{\\partial}C_{n-1}\\qquad 9"
-reviewed = true
-expected_capability = "topology.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.314"
-family = "advanced-math.functional"
-source = "T:X\\to Y\\qquad 10"
-reviewed = true
-expected_capability = "analysis.functional"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.315"
-family = "advanced-math.special"
-source = "\\zeta(s)=\\sum_{n=1}^{\\infty}n^{-s}\\qquad 11"
-reviewed = true
-expected_capability = "analysis.special"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.316"
-family = "advanced-physics.tensors"
-source = "B_{[\\mu\\nu]}\\qquad 12"
-reviewed = true
-expected_capability = "tensor.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.317"
-family = "advanced-physics.relativity"
-source = "\\Gamma^{\\rho}_{\\mu\\nu}\\qquad 13"
-reviewed = true
-expected_capability = "relativity.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.318"
-family = "advanced-physics.quantum-states"
-source = "\\bra{\\psi}\\hat{H}\\ket{\\psi}\\qquad 14"
-reviewed = true
-expected_capability = "quantum.braket"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.319"
-family = "advanced-physics.quantum-operators"
-source = "\\operatorname{Tr}(\\rho)=1\\qquad 15"
-reviewed = true
-expected_capability = "quantum.operator"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.320"
-family = "advanced-physics.qft"
-source = "\\langle0|T\\{\\phi(x)\\phi(z)\\}|0\\rangle\\qquad 16"
-reviewed = true
-expected_capability = "qft.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.321"
-family = "advanced-physics.classical"
-source = "H=\\sum_i p_i\\dot{q}_i-L\\qquad 17"
-reviewed = true
-expected_capability = "physics.classical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.322"
-family = "advanced-physics.continuum"
-source = "S=-k_B\\sum_i p_i\\ln p_i\\qquad 18"
-reviewed = true
-expected_capability = "physics.continuum"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.323"
-family = "advanced-physics.chemistry"
-source = "\\ce{^{14}_{6}C -> ^{14}_{7}N + e-}\\qquad 19"
-reviewed = true
-expected_capability = "chemistry.mhchem"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.324"
-family = "advanced-physics.units"
-source = "F=\\frac{GMm}{r^{2}}\\qquad 1"
-reviewed = true
-expected_capability = "units.physical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.325"
-family = "foundation.grouping"
-source = "\\overline{qx}\\qquad 2"
-reviewed = true
-expected_capability = "syntax.group"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.326"
-family = "foundation.superscript"
-source = "(r+y)^{2}\\qquad 3"
-reviewed = true
-expected_capability = "scripts.superscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.327"
-family = "foundation.subscript"
-source = "x_{\\mathrm{max}}\\qquad 4"
-reviewed = true
-expected_capability = "scripts.subscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.328"
-family = "foundation.fractions"
-source = "\\frac{y^{2}}{1+u}\\qquad 5"
-reviewed = true
-expected_capability = "structure.fraction"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.329"
-family = "foundation.roots"
-source = "\\sqrt{\\frac{z}{v}}\\qquad 6"
-reviewed = true
-expected_capability = "structure.root"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.330"
-family = "foundation.operators"
-source = "\\sup_{u\\in S} f(u)\\qquad 7"
-reviewed = true
-expected_capability = "operator.large"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.331"
-family = "foundation.delimiters"
-source = "\\left\\langle v,r\\right\\rangle\\qquad 8"
-reviewed = true
-expected_capability = "delimiter.scalable"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.332"
-family = "foundation.relations"
-source = "q\\xrightarrow{f}x\\qquad 9"
-reviewed = true
-expected_capability = "relation.arrows"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.333"
-family = "foundation.accents"
-source = "\\mathcal{F}(r)\\qquad 10"
-reviewed = true
-expected_capability = "accent.annotation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.334"
-family = "intermediate.text-spacing"
-source = "\\operatorname{rank}(A)=2\\qquad 11"
-reviewed = true
-expected_capability = "text.spacing"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.335"
-family = "intermediate.matrices"
-source = "\\begin{smallmatrix}y&u\\\\0&1\\end{smallmatrix}\\qquad 12"
-reviewed = true
-expected_capability = "environment.matrix"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.336"
-family = "intermediate.cases"
-source = "\\begin{Vmatrix}z&v\\\\0&1\\end{Vmatrix}\\qquad 13"
-reviewed = true
-expected_capability = "environment.array"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.337"
-family = "intermediate.aligned"
-source = "\\begin{array}{rcl}u&=&q\\\\q&=&5\\end{array}\\qquad 14"
-reviewed = true
-expected_capability = "environment.multiline"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.338"
-family = "intermediate.derivatives"
-source = "\\nabla_{\\mu}T^{\\mu\\nu}\\qquad 15"
-reviewed = true
-expected_capability = "analysis.derivative"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.339"
-family = "intermediate.integrals"
-source = "\\int_{-\\infty}^{\\infty}e^{-q^{2}}\\,dq\\qquad 16"
-reviewed = true
-expected_capability = "analysis.integral"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.340"
-family = "intermediate.series"
-source = "r=O(y^{8})\\qquad 17"
-reviewed = true
-expected_capability = "analysis.series"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.341"
-family = "intermediate.probability"
-source = "p(x\\mid z)=\\frac{p(x,z)}{p(z)}\\qquad 18"
-reviewed = true
-expected_capability = "probability.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.342"
-family = "intermediate.optimization"
-source = "\\left.y(t)\\right|_{t=0}=u\\qquad 19"
-reviewed = true
-expected_capability = "optimization.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.343"
-family = "advanced-math.sets-logic"
-source = "\\Gamma\\vdash P\\qquad\\mathcal{M}\\models P\\qquad 1"
-reviewed = true
-expected_capability = "logic.set"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.344"
-family = "advanced-math.algebra"
-source = "\\operatorname{Aut}(G)\\qquad 2"
-reviewed = true
-expected_capability = "algebra.structure"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.345"
-family = "advanced-math.categories"
-source = "G\\circ F\\qquad 3"
-reviewed = true
-expected_capability = "category.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.346"
-family = "advanced-math.number-theory"
-source = "\\left(\\frac{a}{p}\\right)\\qquad 4"
-reviewed = true
-expected_capability = "number_theory.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.347"
 family = "advanced-math.manifolds"
-source = "\\nabla_XY\\qquad 5"
+source = "\\pi:E\\to M"
 reviewed = true
 expected_capability = "geometry.manifold"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.348"
+id = "corpus.313"
+family = "advanced-math.manifolds"
+source = "\\nabla_XY"
+reviewed = true
+expected_capability = "geometry.manifold"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.314"
+family = "advanced-math.manifolds"
+source = "\\varphi:U\\to\\mathbb{R}^{3}"
+reviewed = true
+expected_capability = "geometry.manifold"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.315"
+family = "advanced-math.manifolds"
+source = "d\\varphi_p:T_pM\\to T_{\\varphi(p)}N"
+reviewed = true
+expected_capability = "geometry.manifold"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.316"
+family = "advanced-math.manifolds"
+source = "TM=\\coprod_{p\\in M}T_pM"
+reviewed = true
+expected_capability = "geometry.manifold"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.317"
+family = "advanced-math.manifolds"
+source = "T^{*}M\\to M"
+reviewed = true
+expected_capability = "geometry.manifold"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.318"
+family = "advanced-math.manifolds"
+source = "\\nabla_X(fY)=X(f)Y+f\\nabla_XY"
+reviewed = true
+expected_capability = "geometry.manifold"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.319"
+family = "advanced-math.manifolds"
+source = "[X,Y]=XY-YX"
+reviewed = true
+expected_capability = "geometry.manifold"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.320"
+family = "advanced-math.manifolds"
+source = "g_p:T_pM\\times T_pM\\to\\mathbb{R}"
+reviewed = true
+expected_capability = "geometry.manifold"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.321"
+family = "advanced-math.manifolds"
+source = "\\exp_p:T_pM\\to M"
+reviewed = true
+expected_capability = "geometry.manifold"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.322"
+family = "advanced-math.manifolds"
+source = "\\Gamma(TM)"
+reviewed = true
+expected_capability = "geometry.manifold"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.323"
 family = "advanced-math.forms"
-source = "\\mathcal{L}_X\\omega\\qquad 6"
+source = "\\omega\\in\\Omega^{5}(M)"
 reviewed = true
 expected_capability = "geometry.forms"
 mapping_required = true
 
 [[formulas]]
+id = "corpus.324"
+family = "advanced-math.forms"
+source = "d\\omega=0"
+reviewed = true
+expected_capability = "geometry.forms"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.325"
+family = "advanced-math.forms"
+source = "\\alpha\\wedge\\beta"
+reviewed = true
+expected_capability = "geometry.forms"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.326"
+family = "advanced-math.forms"
+source = "f^{*}\\omega"
+reviewed = true
+expected_capability = "geometry.forms"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.327"
+family = "advanced-math.forms"
+source = "\\mathcal{L}_X\\omega"
+reviewed = true
+expected_capability = "geometry.forms"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.328"
+family = "advanced-math.forms"
+source = "d(\\alpha\\wedge\\beta)=d\\alpha\\wedge\\beta+(-1)^{3}\\alpha\\wedge d\\beta"
+reviewed = true
+expected_capability = "geometry.forms"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.329"
+family = "advanced-math.forms"
+source = "f^{*}(\\alpha\\wedge\\beta)=f^{*}\\alpha\\wedge f^{*}\\beta"
+reviewed = true
+expected_capability = "geometry.forms"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.330"
+family = "advanced-math.forms"
+source = "\\iota_X\\omega"
+reviewed = true
+expected_capability = "geometry.forms"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.331"
+family = "advanced-math.forms"
+source = "\\mathcal{L}_X=d\\iota_X+\\iota_Xd"
+reviewed = true
+expected_capability = "geometry.forms"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.332"
+family = "advanced-math.forms"
+source = "\\star\\star\\omega=(-1)^{7}\\omega"
+reviewed = true
+expected_capability = "geometry.forms"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.333"
+family = "advanced-math.forms"
+source = "\\int_M d\\omega=\\int_{\\partial M}\\omega"
+reviewed = true
+expected_capability = "geometry.forms"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.334"
+family = "advanced-math.forms"
+source = "\\omega=x\\,dz-z\\,dx"
+reviewed = true
+expected_capability = "geometry.forms"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.335"
+family = "advanced-math.forms"
+source = "dy^{1}\\wedge\\cdots\\wedge dy^{3}"
+reviewed = true
+expected_capability = "geometry.forms"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.336"
+family = "advanced-math.forms"
+source = "\\Omega^{\\bullet}(M)=\\bigoplus_k\\Omega^{k}(M)"
+reviewed = true
+expected_capability = "geometry.forms"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.337"
+family = "advanced-math.topology"
+source = "\\pi_1(X,u_0)"
+reviewed = true
+expected_capability = "topology.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.338"
+family = "advanced-math.topology"
+source = "H_{6}(X;R)"
+reviewed = true
+expected_capability = "topology.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.339"
+family = "advanced-math.topology"
+source = "H^{7}(X;R)"
+reviewed = true
+expected_capability = "topology.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.340"
+family = "advanced-math.topology"
+source = "C_{n+1}\\xrightarrow{\\partial}C_n\\xrightarrow{\\partial}C_{n-1}"
+reviewed = true
+expected_capability = "topology.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.341"
+family = "advanced-math.topology"
+source = "\\partial^{2}=0"
+reviewed = true
+expected_capability = "topology.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.342"
+family = "advanced-math.topology"
+source = "\\pi_1(S^{1})\\cong\\mathbb{Z}"
+reviewed = true
+expected_capability = "topology.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.343"
+family = "advanced-math.topology"
+source = "H_0(X)\\cong\\mathbb{Z}^{4}"
+reviewed = true
+expected_capability = "topology.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.344"
+family = "advanced-math.topology"
+source = "H^{k}(X;R)\\cong\\operatorname{Hom}(H_k(X),R)"
+reviewed = true
+expected_capability = "topology.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.345"
+family = "advanced-math.topology"
+source = "\\cdots\\to C_{n+1}\\xrightarrow{\\partial_{n+1}}C_n\\xrightarrow{\\partial_n}C_{n-1}\\to\\cdots"
+reviewed = true
+expected_capability = "topology.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.346"
+family = "advanced-math.topology"
+source = "Z_n=\\ker\\partial_n\\qquad B_n=\\operatorname{im}\\partial_{n+1}"
+reviewed = true
+expected_capability = "topology.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.347"
+family = "advanced-math.topology"
+source = "H_n=Z_n/B_n"
+reviewed = true
+expected_capability = "topology.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.348"
+family = "advanced-math.topology"
+source = "\\chi(X)=\\sum_n(-1)^n\\operatorname{rank}H_n(X)"
+reviewed = true
+expected_capability = "topology.notation"
+mapping_required = true
+
+[[formulas]]
 id = "corpus.349"
 family = "advanced-math.topology"
-source = "\\partial^{2}=0\\qquad 7"
+source = "X\\simeq Y"
 reviewed = true
 expected_capability = "topology.notation"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.350"
-family = "advanced-math.functional"
-source = "\\lVert T\\rVert=\\sup_{\\lVert z\\rVert=1}\\lVert Tz\\rVert\\qquad 8"
-reviewed = true
-expected_capability = "analysis.functional"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.351"
-family = "advanced-math.special"
-source = "P_{5}(u)\\qquad 9"
-reviewed = true
-expected_capability = "analysis.special"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.352"
-family = "advanced-physics.tensors"
-source = "T^{\\mu\\nu}g_{\\nu\\rho}\\qquad 10"
-reviewed = true
-expected_capability = "tensor.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.353"
-family = "advanced-physics.relativity"
-source = "R_{\\mu\\nu}-\\frac12 Rg_{\\mu\\nu}=0\\qquad 11"
-reviewed = true
-expected_capability = "relativity.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.354"
-family = "advanced-physics.quantum-states"
-source = "\\ket{\\psi}=\\sum_n c_n\\ket{n}\\qquad 12"
-reviewed = true
-expected_capability = "quantum.braket"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.355"
-family = "advanced-physics.quantum-operators"
-source = "\\mathcal{H}_A\\otimes\\mathcal{H}_B\\qquad 13"
-reviewed = true
-expected_capability = "quantum.operator"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.356"
-family = "advanced-physics.qft"
-source = "F_{\\mu\\nu}=\\partial_\\mu A_\\nu-\\partial_\\nu A_\\mu\\qquad 14"
-reviewed = true
-expected_capability = "qft.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.357"
-family = "advanced-physics.classical"
-source = "\\Box\\phi=0\\qquad 15"
-reviewed = true
-expected_capability = "physics.classical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.358"
-family = "advanced-physics.continuum"
-source = "dU=T\\,dS-p\\,dV\\qquad 16"
-reviewed = true
-expected_capability = "physics.continuum"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.359"
-family = "advanced-physics.chemistry"
-source = "\\ce{A ->[k_1] B}\\qquad 17"
-reviewed = true
-expected_capability = "chemistry.mhchem"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.360"
-family = "advanced-physics.units"
-source = "L=4\\pi R^{2}\\sigma T^{4}\\qquad 18"
-reviewed = true
-expected_capability = "units.physical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.361"
-family = "foundation.grouping"
-source = "{r+y}\\qquad 19"
-reviewed = true
-expected_capability = "syntax.group"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.362"
-family = "foundation.superscript"
-source = "x^{2}\\qquad 1"
-reviewed = true
-expected_capability = "scripts.superscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.363"
-family = "foundation.subscript"
-source = "y_{3}\\qquad 2"
-reviewed = true
-expected_capability = "scripts.subscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.364"
-family = "foundation.fractions"
-source = "\\frac{z}{v}\\qquad 3"
-reviewed = true
-expected_capability = "structure.fraction"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.365"
-family = "foundation.roots"
-source = "\\sqrt{u}\\qquad 4"
-reviewed = true
-expected_capability = "structure.root"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.366"
-family = "foundation.operators"
-source = "\\sum_{i=1}^{6} i\\qquad 5"
-reviewed = true
-expected_capability = "operator.large"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.367"
-family = "foundation.delimiters"
-source = "\\left(\\frac{q}{x}\\right)\\qquad 6"
-reviewed = true
-expected_capability = "delimiter.scalable"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.368"
-family = "foundation.relations"
-source = "r\\leq y\\qquad 7"
-reviewed = true
-expected_capability = "relation.arrows"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.369"
-family = "foundation.accents"
-source = "\\hat{x}\\qquad 8"
-reviewed = true
-expected_capability = "accent.annotation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.370"
-family = "intermediate.text-spacing"
-source = "y\\quad\\text{for }y>0\\qquad 9"
-reviewed = true
-expected_capability = "text.spacing"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.371"
-family = "intermediate.matrices"
-source = "\\begin{matrix}z&v\\\\1&4\\end{matrix}\\qquad 10"
-reviewed = true
-expected_capability = "environment.matrix"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.372"
-family = "intermediate.cases"
-source = "f(u)=\\begin{cases}u^{2},&u\\geq0\\\\-u,&u<0\\end{cases}\\qquad 11"
-reviewed = true
-expected_capability = "environment.array"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.373"
-family = "intermediate.aligned"
-source = "\\begin{aligned}v+r&=6\\\\v-r&=1\\end{aligned}\\qquad 12"
-reviewed = true
-expected_capability = "environment.multiline"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.374"
-family = "intermediate.derivatives"
-source = "\\frac{dq}{dx}\\qquad 13"
-reviewed = true
-expected_capability = "analysis.derivative"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.375"
-family = "intermediate.integrals"
-source = "\\int_{0}^{1}r^{8}\\,dr\\qquad 14"
-reviewed = true
-expected_capability = "analysis.integral"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.376"
-family = "intermediate.series"
-source = "\\sum_{k=0}^{\\infty}x^{k}\\qquad 15"
-reviewed = true
-expected_capability = "analysis.series"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.377"
-family = "intermediate.probability"
-source = "\\mathbb{P}(X\\leq y)\\qquad 16"
-reviewed = true
-expected_capability = "probability.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.378"
-family = "intermediate.optimization"
-source = "z^{*}=\\arg\\min_{z} f(z)\\qquad 17"
-reviewed = true
-expected_capability = "optimization.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.379"
-family = "advanced-math.sets-logic"
-source = "u\\in A\\cap B\\qquad 18"
-reviewed = true
-expected_capability = "logic.set"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.380"
-family = "advanced-math.algebra"
-source = "G/H\\qquad 19"
-reviewed = true
-expected_capability = "algebra.structure"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.381"
-family = "advanced-math.categories"
-source = "F:\\mathcal{C}\\to\\mathcal{D}\\qquad 1"
-reviewed = true
-expected_capability = "category.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.382"
-family = "advanced-math.number-theory"
-source = "a\\equiv b\\pmod{8}\\qquad 2"
-reviewed = true
-expected_capability = "number_theory.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.383"
-family = "advanced-math.manifolds"
-source = "(U,\\varphi)\\subset M\\qquad 3"
-reviewed = true
-expected_capability = "geometry.manifold"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.384"
-family = "advanced-math.forms"
-source = "\\omega\\in\\Omega^{3}(M)\\qquad 4"
-reviewed = true
-expected_capability = "geometry.forms"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.385"
 family = "advanced-math.topology"
-source = "\\pi_1(X,z_0)\\qquad 5"
+source = "0\\to H^0(X)\\to H^0(A)\\to H^1(X,A)\\to\\cdots"
 reviewed = true
 expected_capability = "topology.notation"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.386"
+id = "corpus.351"
 family = "advanced-math.functional"
-source = "\\lVert u\\rVert_{p}\\qquad 6"
+source = "\\lVert u\\rVert_{p}"
 reviewed = true
 expected_capability = "analysis.functional"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.387"
+id = "corpus.352"
+family = "advanced-math.functional"
+source = "\\langle f,g\\rangle_{L^{2}}"
+reviewed = true
+expected_capability = "analysis.functional"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.353"
+family = "advanced-math.functional"
+source = "q_n\\rightharpoonup q"
+reviewed = true
+expected_capability = "analysis.functional"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.354"
+family = "advanced-math.functional"
+source = "T:X\\to Y"
+reviewed = true
+expected_capability = "analysis.functional"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.355"
+family = "advanced-math.functional"
+source = "\\lVert T\\rVert=\\sup_{\\lVert x\\rVert=1}\\lVert Tx\\rVert"
+reviewed = true
+expected_capability = "analysis.functional"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.356"
+family = "advanced-math.functional"
+source = "\\lVert y+u\\rVert\\leq\\lVert y\\rVert+\\lVert u\\rVert"
+reviewed = true
+expected_capability = "analysis.functional"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.357"
+family = "advanced-math.functional"
+source = "|\\langle z,v\\rangle|\\leq\\lVert z\\rVert\\lVert v\\rVert"
+reviewed = true
+expected_capability = "analysis.functional"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.358"
+family = "advanced-math.functional"
+source = "u_n\\to u\\quad\\text{in }L^{p}"
+reviewed = true
+expected_capability = "analysis.functional"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.359"
+family = "advanced-math.functional"
+source = "v_n\\rightharpoonup^{*}v"
+reviewed = true
+expected_capability = "analysis.functional"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.360"
+family = "advanced-math.functional"
+source = "T^{*}:Y^{*}\\to X^{*}"
+reviewed = true
+expected_capability = "analysis.functional"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.361"
+family = "advanced-math.functional"
+source = "\\lVert Tr\\rVert\\leq C\\lVert r\\rVert"
+reviewed = true
+expected_capability = "analysis.functional"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.362"
+family = "advanced-math.functional"
+source = "\\sigma(T)\\subset\\mathbb{C}"
+reviewed = true
+expected_capability = "analysis.functional"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.363"
+family = "advanced-math.functional"
+source = "(T-\\lambda I)^{-1}"
+reviewed = true
+expected_capability = "analysis.functional"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.364"
+family = "advanced-math.functional"
+source = "X=X_1\\oplus X_2"
+reviewed = true
+expected_capability = "analysis.functional"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.365"
 family = "advanced-math.special"
-source = "\\mathcal{F}\\{f\\}(\\xi)\\qquad 7"
+source = "\\mathcal{F}\\{f\\}(\\xi)"
 reviewed = true
 expected_capability = "analysis.special"
 mapping_required = true
 
 [[formulas]]
+id = "corpus.366"
+family = "advanced-math.special"
+source = "\\mathcal{L}\\{f\\}(s)"
+reviewed = true
+expected_capability = "analysis.special"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.367"
+family = "advanced-math.special"
+source = "\\Gamma(q)=\\int_0^{\\infty}t^{q-1}e^{-t}\\,dt"
+reviewed = true
+expected_capability = "analysis.special"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.368"
+family = "advanced-math.special"
+source = "\\zeta(s)=\\sum_{n=1}^{\\infty}n^{-s}"
+reviewed = true
+expected_capability = "analysis.special"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.369"
+family = "advanced-math.special"
+source = "P_{2}(x)"
+reviewed = true
+expected_capability = "analysis.special"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.370"
+family = "advanced-math.special"
+source = "\\widehat{f}(\\xi)=\\int_{-\\infty}^{\\infty}f(y)e^{-2\\pi iy\\xi}\\,dy"
+reviewed = true
+expected_capability = "analysis.special"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.371"
+family = "advanced-math.special"
+source = "\\mathcal{L}\\{f'\\}(s)=s\\mathcal{L}\\{f\\}(s)-f(0)"
+reviewed = true
+expected_capability = "analysis.special"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.372"
+family = "advanced-math.special"
+source = "\\mathcal{M}\\{f\\}(s)=\\int_0^{\\infty}u^{s-1}f(u)\\,du"
+reviewed = true
+expected_capability = "analysis.special"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.373"
+family = "advanced-math.special"
+source = "X(z)=\\sum_{n=-\\infty}^{\\infty}v_n z^{-n}"
+reviewed = true
+expected_capability = "analysis.special"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.374"
+family = "advanced-math.special"
+source = "B(q,x)=\\frac{\\Gamma(q)\\Gamma(x)}{\\Gamma(q+x)}"
+reviewed = true
+expected_capability = "analysis.special"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.375"
+family = "advanced-math.special"
+source = "\\Gamma(r+1)=r\\Gamma(r)"
+reviewed = true
+expected_capability = "analysis.special"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.376"
+family = "advanced-math.special"
+source = "\\zeta(2)=\\frac{\\pi^{2}}6"
+reviewed = true
+expected_capability = "analysis.special"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.377"
+family = "advanced-math.special"
+source = "J_{3}(y)"
+reviewed = true
+expected_capability = "analysis.special"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.378"
+family = "advanced-math.special"
+source = "P_{4}(1)=1"
+reviewed = true
+expected_capability = "analysis.special"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.379"
+family = "advanced-physics.tensors"
+source = "T^{\\mu}{}_{\\nu}"
+reviewed = true
+expected_capability = "tensor.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.380"
+family = "advanced-physics.tensors"
+source = "R^{\\rho}{}_{\\sigma\\mu\\nu}"
+reviewed = true
+expected_capability = "tensor.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.381"
+family = "advanced-physics.tensors"
+source = "A_{(\\mu\\nu)}"
+reviewed = true
+expected_capability = "tensor.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.382"
+family = "advanced-physics.tensors"
+source = "B_{[\\mu\\nu]}"
+reviewed = true
+expected_capability = "tensor.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.383"
+family = "advanced-physics.tensors"
+source = "T^{\\mu\\nu}g_{\\nu\\rho}"
+reviewed = true
+expected_capability = "tensor.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.384"
+family = "advanced-physics.tensors"
+source = "T^{\\mu\\nu}{}_{\\rho\\sigma}"
+reviewed = true
+expected_capability = "tensor.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.385"
+family = "advanced-physics.tensors"
+source = "A^{\\mu}{}_{\\nu}B^{\\nu}{}_{\\rho}"
+reviewed = true
+expected_capability = "tensor.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.386"
+family = "advanced-physics.tensors"
+source = "T^{(\\mu\\nu)}=\\frac12(T^{\\mu\\nu}+T^{\\nu\\mu})"
+reviewed = true
+expected_capability = "tensor.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.387"
+family = "advanced-physics.tensors"
+source = "T^{[\\mu\\nu]}=\\frac12(T^{\\mu\\nu}-T^{\\nu\\mu})"
+reviewed = true
+expected_capability = "tensor.notation"
+mapping_required = true
+
+[[formulas]]
 id = "corpus.388"
 family = "advanced-physics.tensors"
-source = "T^{\\mu}{}_{\\nu}\\qquad 8"
+source = "\\nabla_{\\rho}T^{\\mu}{}_{\\nu}"
 reviewed = true
 expected_capability = "tensor.notation"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.389"
-family = "advanced-physics.relativity"
-source = "\\nabla_{\\mu}T^{\\mu\\nu}=0\\qquad 9"
-reviewed = true
-expected_capability = "relativity.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.390"
-family = "advanced-physics.quantum-states"
-source = "\\bra{\\psi}\\qquad 10"
-reviewed = true
-expected_capability = "quantum.braket"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.391"
-family = "advanced-physics.quantum-operators"
-source = "[\\hat{x},\\hat{p}]=i\\hbar\\qquad 11"
-reviewed = true
-expected_capability = "quantum.operator"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.392"
-family = "advanced-physics.qft"
-source = "\\mathcal{Z}=\\int\\mathcal{D}\\phi\\,e^{iS[\\phi]/\\hbar}\\qquad 12"
-reviewed = true
-expected_capability = "qft.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.393"
-family = "advanced-physics.classical"
-source = "\\frac{d}{dt}\\frac{\\partial L}{\\partial \\dot{u}}-\\frac{\\partial L}{\\partial u}=0\\qquad 13"
-reviewed = true
-expected_capability = "physics.classical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.394"
-family = "advanced-physics.continuum"
-source = "\\rho\\left(\\frac{\\partial\\mathbf{v}}{\\partial t}+\\mathbf{v}\\cdot\\nabla\\mathbf{v}\\right)=-\\nabla p\\qquad 14"
-reviewed = true
-expected_capability = "physics.continuum"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.395"
-family = "advanced-physics.chemistry"
-source = "\\ce{Fe^{2+} + 2e- -> Fe}\\qquad 15"
-reviewed = true
-expected_capability = "chemistry.mhchem"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.396"
-family = "advanced-physics.units"
-source = "\\pu{1.5e-3 mol//L}\\qquad 16"
-reviewed = true
-expected_capability = "units.physical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.397"
-family = "foundation.grouping"
-source = "x^{{2+1}}\\qquad 17"
-reviewed = true
-expected_capability = "syntax.group"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.398"
-family = "foundation.superscript"
-source = "y^{3}\\qquad 18"
-reviewed = true
-expected_capability = "scripts.superscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.399"
-family = "foundation.subscript"
-source = "z_{v+1}\\qquad 19"
-reviewed = true
-expected_capability = "scripts.subscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.400"
-family = "foundation.fractions"
-source = "\\dfrac{1}{5}\\qquad 1"
-reviewed = true
-expected_capability = "structure.fraction"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.401"
-family = "foundation.roots"
-source = "\\sqrt{v+r}\\qquad 2"
-reviewed = true
-expected_capability = "structure.root"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.402"
-family = "foundation.operators"
-source = "\\prod_{i=1}^{7} a_i\\qquad 3"
-reviewed = true
-expected_capability = "operator.large"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.403"
-family = "foundation.delimiters"
-source = "\\left\\lVert r\\right\\rVert\\qquad 4"
-reviewed = true
-expected_capability = "delimiter.scalable"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.404"
-family = "foundation.relations"
-source = "x\\neq z\\qquad 5"
-reviewed = true
-expected_capability = "relation.arrows"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.405"
-family = "foundation.accents"
-source = "\\vec{y}\\qquad 6"
-reviewed = true
-expected_capability = "accent.annotation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.406"
-family = "intermediate.text-spacing"
-source = "z\\,v\\qquad 7"
-reviewed = true
-expected_capability = "text.spacing"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.407"
-family = "intermediate.matrices"
-source = "\\begin{pmatrix}u&1\\\\0&q\\end{pmatrix}\\qquad 8"
-reviewed = true
-expected_capability = "environment.matrix"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.408"
-family = "intermediate.cases"
-source = "\\begin{array}{cc}v&r\\\\1&6\\end{array}\\qquad 9"
-reviewed = true
-expected_capability = "environment.array"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.409"
-family = "intermediate.aligned"
-source = "\\begin{gathered}q=x+1\\\\x=7\\end{gathered}\\qquad 10"
-reviewed = true
-expected_capability = "environment.multiline"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.410"
-family = "intermediate.derivatives"
-source = "\\frac{\\partial f}{\\partial r}\\qquad 11"
-reviewed = true
-expected_capability = "analysis.derivative"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.411"
-family = "intermediate.integrals"
-source = "\\iint_{D} f(x,z)\\,dA\\qquad 12"
-reviewed = true
-expected_capability = "analysis.integral"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.412"
-family = "intermediate.series"
-source = "\\prod_{k=1}^{3}(1+a_k)\\qquad 13"
-reviewed = true
-expected_capability = "analysis.series"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.413"
-family = "intermediate.probability"
-source = "\\mathbb{E}[X]=\\mu\\qquad 14"
-reviewed = true
-expected_capability = "probability.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.414"
-family = "intermediate.optimization"
-source = "\\max_{u\\in S} g(u)\\qquad 15"
-reviewed = true
-expected_capability = "optimization.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.415"
-family = "advanced-math.sets-logic"
-source = "A\\subseteq B\\qquad 16"
-reviewed = true
-expected_capability = "logic.set"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.416"
-family = "advanced-math.algebra"
-source = "\\ker f\\cong N\\qquad 17"
-reviewed = true
-expected_capability = "algebra.structure"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.417"
-family = "advanced-math.categories"
-source = "\\eta:F\\Longrightarrow G\\qquad 18"
-reviewed = true
-expected_capability = "category.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.418"
-family = "advanced-math.number-theory"
-source = "a\\mid b\\qquad 19"
-reviewed = true
-expected_capability = "number_theory.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.419"
-family = "advanced-math.manifolds"
-source = "T_pM\\qquad 1"
-reviewed = true
-expected_capability = "geometry.manifold"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.420"
-family = "advanced-math.forms"
-source = "d\\omega=0\\qquad 2"
-reviewed = true
-expected_capability = "geometry.forms"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.421"
-family = "advanced-math.topology"
-source = "H_{5}(X;R)\\qquad 3"
-reviewed = true
-expected_capability = "topology.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.422"
-family = "advanced-math.functional"
-source = "\\langle f,g\\rangle_{L^{2}}\\qquad 4"
-reviewed = true
-expected_capability = "analysis.functional"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.423"
-family = "advanced-math.special"
-source = "\\mathcal{L}\\{f\\}(s)\\qquad 5"
-reviewed = true
-expected_capability = "analysis.special"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.424"
 family = "advanced-physics.tensors"
-source = "R^{\\rho}{}_{\\sigma\\mu\\nu}\\qquad 6"
+source = "\\epsilon_{\\mu\\nu\\rho\\sigma}F^{\\rho\\sigma}"
 reviewed = true
 expected_capability = "tensor.notation"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.425"
+id = "corpus.390"
+family = "advanced-physics.tensors"
+source = "e^{a}{}_{\\mu}e^{b}{}_{\\nu}\\eta_{ab}=g_{\\mu\\nu}"
+reviewed = true
+expected_capability = "tensor.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.391"
+family = "advanced-physics.tensors"
+source = "\\omega_{\\mu}{}^{ab}"
+reviewed = true
+expected_capability = "tensor.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.392"
+family = "advanced-physics.tensors"
+source = "T^{\\mu}{}_{\\mu}=0"
+reviewed = true
+expected_capability = "tensor.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.393"
 family = "advanced-physics.relativity"
-source = "G_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=8\\pi G T_{\\mu\\nu}\\qquad 7"
+source = "\\nabla_{\\mu}T^{\\mu\\nu}=0"
 reviewed = true
 expected_capability = "relativity.notation"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.426"
-family = "advanced-physics.quantum-states"
-source = "\\ket{\\phi}\\qquad 8"
+id = "corpus.394"
+family = "advanced-physics.relativity"
+source = "G_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=8\\pi G T_{\\mu\\nu}"
 reviewed = true
+expected_capability = "relativity.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.395"
+family = "advanced-physics.relativity"
+source = "ds^{2}=g_{\\mu\\nu}dx^{\\mu}dx^{\\nu}"
+reviewed = true
+expected_capability = "relativity.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.396"
+family = "advanced-physics.relativity"
+source = "\\Gamma^{\\rho}_{\\mu\\nu}"
+reviewed = true
+expected_capability = "relativity.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.397"
+family = "advanced-physics.relativity"
+source = "R_{\\mu\\nu}-\\frac12 Rg_{\\mu\\nu}=0"
+reviewed = true
+expected_capability = "relativity.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.398"
+family = "advanced-physics.relativity"
+source = "R^{\\rho}{}_{\\sigma\\mu\\nu}=\\partial_{\\mu}\\Gamma^{\\rho}_{\\nu\\sigma}-\\partial_{\\nu}\\Gamma^{\\rho}_{\\mu\\sigma}+\\cdots"
+reviewed = true
+expected_capability = "relativity.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.399"
+family = "advanced-physics.relativity"
+source = "R_{\\mu\\nu}=R^{\\rho}{}_{\\mu\\rho\\nu}"
+reviewed = true
+expected_capability = "relativity.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.400"
+family = "advanced-physics.relativity"
+source = "G_{\\mu\\nu}=R_{\\mu\\nu}-\\frac12Rg_{\\mu\\nu}"
+reviewed = true
+expected_capability = "relativity.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.401"
+family = "advanced-physics.relativity"
+source = "d\\tau^{2}=-g_{\\mu\\nu}dx^{\\mu}dx^{\\nu}"
+reviewed = true
+expected_capability = "relativity.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.402"
+family = "advanced-physics.relativity"
+source = "u^{\\mu}\\nabla_{\\mu}u^{\\nu}=0"
+reviewed = true
+expected_capability = "relativity.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.403"
+family = "advanced-physics.relativity"
+source = "K_{ij}=\\frac1{2N}(\\dot{h}_{ij}-\\nabla_iN_j-\\nabla_jN_i)"
+reviewed = true
+expected_capability = "relativity.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.404"
+family = "advanced-physics.relativity"
+source = "H^{2}=\\frac{8\\pi G}{3}\\rho"
+reviewed = true
+expected_capability = "relativity.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.405"
+family = "advanced-physics.relativity"
+source = "\\nabla_{\\mu}G^{\\mu\\nu}=0"
+reviewed = true
+expected_capability = "relativity.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.406"
+family = "advanced-physics.relativity"
+source = "R_{\\mu\\nu\\rho\\sigma}R^{\\mu\\nu\\rho\\sigma}"
+reviewed = true
+expected_capability = "relativity.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.407"
+family = "advanced-physics.quantum-states"
+source = "\\bra{\\psi}"
+reviewed = true
+profile = "physics.quantum"
 expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.408"
+family = "advanced-physics.quantum-states"
+source = "\\ket{\\phi}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.409"
+family = "advanced-physics.quantum-states"
+source = "\\braket{\\phi|\\psi}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.410"
+family = "advanced-physics.quantum-states"
+source = "\\bra{\\psi}\\hat{H}\\ket{\\psi}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.411"
+family = "advanced-physics.quantum-states"
+source = "\\ket{\\psi}=\\sum_n c_n\\ket{n}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.412"
+family = "advanced-physics.quantum-states"
+source = "\\bra{y}\\ket{u}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.413"
+family = "advanced-physics.quantum-states"
+source = "\\braket{z|v}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.414"
+family = "advanced-physics.quantum-states"
+source = "\\ket{u}\\bra{q}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.415"
+family = "advanced-physics.quantum-states"
+source = "\\ket{\\psi}=\\alpha\\ket{0}+\\beta\\ket{1}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.416"
+family = "advanced-physics.quantum-states"
+source = "\\braket{n|m}=\\delta_{nm}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.417"
+family = "advanced-physics.quantum-states"
+source = "\\sum_n\\ket{n}\\bra{n}=I"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.418"
+family = "advanced-physics.quantum-states"
+source = "\\bra{\\psi}A\\ket{\\phi}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.419"
+family = "advanced-physics.quantum-states"
+source = "\\ket{\\psi(t)}=e^{-iHt/\\hbar}\\ket{\\psi(0)}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.420"
+family = "advanced-physics.quantum-states"
+source = "\\left\\lVert\\ket{\\psi}\\right\\rVert^{2}=1"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.braket"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.421"
+family = "advanced-physics.quantum-operators"
+source = "[\\hat{x},\\hat{p}]=i\\hbar"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.operator"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.422"
+family = "advanced-physics.quantum-operators"
+source = "\\{A,B\\}=AB+BA"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.operator"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.423"
+family = "advanced-physics.quantum-operators"
+source = "\\rho=\\ket{\\psi}\\bra{\\psi}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.operator"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.424"
+family = "advanced-physics.quantum-operators"
+source = "\\operatorname{Tr}(\\rho)=1"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.operator"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.425"
+family = "advanced-physics.quantum-operators"
+source = "\\mathcal{H}_A\\otimes\\mathcal{H}_B"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.operator"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.426"
+family = "advanced-physics.quantum-operators"
+source = "[A,B]=AB-BA"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.operator"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.427"
 family = "advanced-physics.quantum-operators"
-source = "\\{A,B\\}=AB+BA\\qquad 9"
+source = "\\{A,B\\}_{+}=AB+BA"
 reviewed = true
+profile = "physics.quantum"
 expected_capability = "quantum.operator"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.428"
+family = "advanced-physics.quantum-operators"
+source = "[x_i,p_j]=i\\hbar\\delta_{ij}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.operator"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.429"
+family = "advanced-physics.quantum-operators"
+source = "\\rho=\\sum_i p_i\\ket{i}\\bra{i}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.operator"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.430"
+family = "advanced-physics.quantum-operators"
+source = "\\operatorname{Tr}(\\rho^{2})\\leq1"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.operator"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.431"
+family = "advanced-physics.quantum-operators"
+source = "U^{\\dagger}U=I"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.operator"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.432"
+family = "advanced-physics.quantum-operators"
+source = "A\\ket{a}=a\\ket{a}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.operator"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.433"
+family = "advanced-physics.quantum-operators"
+source = "a^{\\dagger}\\ket{n}=\\sqrt{n+1}\\ket{n+1}"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.operator"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.434"
+family = "advanced-physics.quantum-operators"
+source = "N=a^{\\dagger}a"
+reviewed = true
+profile = "physics.quantum"
+expected_capability = "quantum.operator"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.435"
 family = "advanced-physics.qft"
-source = "\\mathcal{L}=\\frac12\\partial_\\mu\\phi\\partial^\\mu\\phi-V(\\phi)\\qquad 10"
+source = "\\mathcal{Z}=\\int\\mathcal{D}\\phi\\,e^{iS[\\phi]/\\hbar}"
 reviewed = true
 expected_capability = "qft.notation"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.429"
+id = "corpus.436"
+family = "advanced-physics.qft"
+source = "\\mathcal{L}=\\frac12\\partial_\\mu\\phi\\partial^\\mu\\phi-V(\\phi)"
+reviewed = true
+expected_capability = "qft.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.437"
+family = "advanced-physics.qft"
+source = "\\bar{\\psi}(i\\gamma^{\\mu}\\partial_{\\mu}-m)\\psi"
+reviewed = true
+expected_capability = "qft.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.438"
+family = "advanced-physics.qft"
+source = "\\langle0|T\\{\\phi(r)\\phi(y)\\}|0\\rangle"
+reviewed = true
+expected_capability = "qft.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.439"
+family = "advanced-physics.qft"
+source = "F_{\\mu\\nu}=\\partial_\\mu A_\\nu-\\partial_\\nu A_\\mu"
+reviewed = true
+expected_capability = "qft.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.440"
+family = "advanced-physics.qft"
+source = "S[\\phi]=\\int d^{4}y\\,\\mathcal{L}(\\phi,\\partial_{\\mu}\\phi)"
+reviewed = true
+expected_capability = "qft.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.441"
+family = "advanced-physics.qft"
+source = "\\mathcal{D}\\phi=\\prod_{z}d\\phi(z)"
+reviewed = true
+expected_capability = "qft.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.442"
+family = "advanced-physics.qft"
+source = "\\langle0|T\\{\\phi(u)\\phi(q)\\}|0\\rangle=\\Delta_F(u-q)"
+reviewed = true
+expected_capability = "qft.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.443"
+family = "advanced-physics.qft"
+source = "\\{\\psi_{\\alpha}(v),\\psi_{\\beta}^{\\dagger}(r)\\}=\\delta_{\\alpha\\beta}\\delta(v-r)"
+reviewed = true
+expected_capability = "qft.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.444"
+family = "advanced-physics.qft"
+source = "D_{\\mu}=\\partial_{\\mu}-igA_{\\mu}"
+reviewed = true
+expected_capability = "qft.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.445"
+family = "advanced-physics.qft"
+source = "F_{\\mu\\nu}=\\frac{i}{g}[D_{\\mu},D_{\\nu}]"
+reviewed = true
+expected_capability = "qft.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.446"
+family = "advanced-physics.qft"
+source = "\\bar{\\psi}\\gamma^{\\mu}D_{\\mu}\\psi"
+reviewed = true
+expected_capability = "qft.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.447"
+family = "advanced-physics.qft"
+source = "Z[J]=\\int\\mathcal{D}\\phi\\,e^{iS[\\phi]+i\\int J\\phi}"
+reviewed = true
+expected_capability = "qft.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.448"
+family = "advanced-physics.qft"
+source = "\\langle\\mathcal{O}\\rangle=\\frac1Z\\int\\mathcal{D}\\phi\\,\\mathcal{O}e^{-S_E}"
+reviewed = true
+expected_capability = "qft.notation"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.449"
 family = "advanced-physics.classical"
-source = "\\nabla\\cdot\\mathbf{E}=\\frac{\\rho}{\\varepsilon_0}\\qquad 11"
+source = "\\frac{d}{dt}\\frac{\\partial L}{\\partial \\dot{u}}-\\frac{\\partial L}{\\partial u}=0"
 reviewed = true
 expected_capability = "physics.classical"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.430"
+id = "corpus.450"
+family = "advanced-physics.classical"
+source = "\\nabla\\cdot\\mathbf{E}=\\frac{\\rho}{\\varepsilon_0}"
+reviewed = true
+expected_capability = "physics.classical"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.451"
+family = "advanced-physics.classical"
+source = "\\nabla\\times\\mathbf{B}=\\mu_0\\mathbf{J}"
+reviewed = true
+expected_capability = "physics.classical"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.452"
+family = "advanced-physics.classical"
+source = "H=\\sum_i p_i\\dot{q}_i-L"
+reviewed = true
+expected_capability = "physics.classical"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.453"
+family = "advanced-physics.classical"
+source = "\\Box\\phi=0"
+reviewed = true
+expected_capability = "physics.classical"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.454"
+family = "advanced-physics.classical"
+source = "\\delta S=0\\Longrightarrow\\frac{d}{dt}\\frac{\\partial L}{\\partial\\dot{q}_i}=\\frac{\\partial L}{\\partial q_i}"
+reviewed = true
+expected_capability = "physics.classical"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.455"
+family = "advanced-physics.classical"
+source = "\\dot{q}_i=\\frac{\\partial H}{\\partial p_i}\\qquad\\dot{p}_i=-\\frac{\\partial H}{\\partial q_i}"
+reviewed = true
+expected_capability = "physics.classical"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.456"
+family = "advanced-physics.classical"
+source = "\\nabla\\cdot\\mathbf{B}=0"
+reviewed = true
+expected_capability = "physics.classical"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.457"
+family = "advanced-physics.classical"
+source = "\\nabla\\times\\mathbf{E}=-\\frac{\\partial\\mathbf{B}}{\\partial t}"
+reviewed = true
+expected_capability = "physics.classical"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.458"
+family = "advanced-physics.classical"
+source = "\\Box A^{\\mu}=\\mu_0J^{\\mu}"
+reviewed = true
+expected_capability = "physics.classical"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.459"
+family = "advanced-physics.classical"
+source = "\\omega^{2}=c^{2}k^{2}"
+reviewed = true
+expected_capability = "physics.classical"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.460"
+family = "advanced-physics.classical"
+source = "I(x)=I_0\\cos^{2}x"
+reviewed = true
+expected_capability = "physics.classical"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.461"
+family = "advanced-physics.classical"
+source = "m\\ddot{y}=-\\nabla V(y)"
+reviewed = true
+expected_capability = "physics.classical"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.462"
+family = "advanced-physics.classical"
+source = "\\{f,g\\}=\\sum_i\\left(\\frac{\\partial f}{\\partial q_i}\\frac{\\partial g}{\\partial p_i}-\\frac{\\partial f}{\\partial p_i}\\frac{\\partial g}{\\partial q_i}\\right)"
+reviewed = true
+expected_capability = "physics.classical"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.463"
 family = "advanced-physics.continuum"
-source = "\\sigma_{ij}=C_{ijkl}\\varepsilon_{kl}\\qquad 12"
+source = "\\rho\\left(\\frac{\\partial\\mathbf{v}}{\\partial t}+\\mathbf{v}\\cdot\\nabla\\mathbf{v}\\right)=-\\nabla p"
 reviewed = true
 expected_capability = "physics.continuum"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.431"
-family = "advanced-physics.chemistry"
-source = "\\ce{2H2 + O2 -> 2H2O}\\qquad 13"
-reviewed = true
-expected_capability = "chemistry.mhchem"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.432"
-family = "advanced-physics.units"
-source = "\\pu{2 m s-1}\\qquad 14"
-reviewed = true
-expected_capability = "units.physical"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.433"
-family = "foundation.grouping"
-source = "\\mathrm{yu}\\qquad 15"
-reviewed = true
-expected_capability = "syntax.group"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.434"
-family = "foundation.superscript"
-source = "e^{z}\\qquad 16"
-reviewed = true
-expected_capability = "scripts.superscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.435"
-family = "foundation.subscript"
-source = "a_{uq}\\qquad 17"
-reviewed = true
-expected_capability = "scripts.subscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.436"
-family = "foundation.fractions"
-source = "\\tfrac{v+1}{2}\\qquad 18"
-reviewed = true
-expected_capability = "structure.fraction"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.437"
-family = "foundation.roots"
-source = "\\sqrt[3]{q}\\qquad 19"
-reviewed = true
-expected_capability = "structure.root"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.438"
-family = "foundation.operators"
-source = "\\lim_{r\\to 0}\\frac{\\sin r}{r}\\qquad 1"
-reviewed = true
-expected_capability = "operator.large"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.439"
-family = "foundation.delimiters"
-source = "\\left\\lfloor x\\right\\rfloor\\qquad 2"
-reviewed = true
-expected_capability = "delimiter.scalable"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.440"
-family = "foundation.relations"
-source = "f:y\\mapsto y^{2}\\qquad 3"
-reviewed = true
-expected_capability = "relation.arrows"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.441"
-family = "foundation.accents"
-source = "\\overline{zv}\\qquad 4"
-reviewed = true
-expected_capability = "accent.annotation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.442"
-family = "intermediate.text-spacing"
-source = "u\\;q\\qquad 5"
-reviewed = true
-expected_capability = "text.spacing"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.443"
-family = "intermediate.matrices"
-source = "\\begin{bmatrix}1&v\\\\r&6\\end{bmatrix}\\qquad 6"
-reviewed = true
-expected_capability = "environment.matrix"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.444"
-family = "intermediate.cases"
-source = "\\left\\{\\begin{array}{ll}q+x&q>0\\\\0&q\\leq0\\end{array}\\right.\\qquad 7"
-reviewed = true
-expected_capability = "environment.array"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.445"
-family = "intermediate.aligned"
-source = "\\begin{aligned}f(r)&=r^{2}\\\\f'(r)&=2r\\end{aligned}\\qquad 8"
-reviewed = true
-expected_capability = "environment.multiline"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.446"
-family = "intermediate.derivatives"
-source = "\\frac{D x}{D t}\\qquad 9"
-reviewed = true
-expected_capability = "analysis.derivative"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.447"
-family = "intermediate.integrals"
-source = "\\iiint_{V}\\rho\\,dV\\qquad 10"
-reviewed = true
-expected_capability = "analysis.integral"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.448"
-family = "intermediate.series"
-source = "z_n\\to z\\qquad 11"
-reviewed = true
-expected_capability = "analysis.series"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.449"
-family = "intermediate.probability"
-source = "\\operatorname{Var}(X)=\\sigma^{2}\\qquad 12"
-reviewed = true
-expected_capability = "probability.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.450"
-family = "intermediate.optimization"
-source = "\\dot{v}=f(v,t)\\qquad 13"
-reviewed = true
-expected_capability = "optimization.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.451"
-family = "advanced-math.sets-logic"
-source = "\\forall q\\in A\\;\\exists x\\in B\\qquad 14"
-reviewed = true
-expected_capability = "logic.set"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.452"
-family = "advanced-math.algebra"
-source = "R[r]/(r^{8})\\qquad 15"
-reviewed = true
-expected_capability = "algebra.structure"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.453"
-family = "advanced-math.categories"
-source = "0\\to A\\to B\\to C\\to0\\qquad 16"
-reviewed = true
-expected_capability = "category.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.454"
-family = "advanced-math.number-theory"
-source = "\\gcd(a,b)=1\\qquad 17"
-reviewed = true
-expected_capability = "number_theory.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.455"
-family = "advanced-math.manifolds"
-source = "T_p^{*}M\\qquad 18"
-reviewed = true
-expected_capability = "geometry.manifold"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.456"
-family = "advanced-math.forms"
-source = "\\alpha\\wedge\\beta\\qquad 19"
-reviewed = true
-expected_capability = "geometry.forms"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.457"
-family = "advanced-math.topology"
-source = "H^{6}(X;R)\\qquad 1"
-reviewed = true
-expected_capability = "topology.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.458"
-family = "advanced-math.functional"
-source = "q_n\\rightharpoonup q\\qquad 2"
-reviewed = true
-expected_capability = "analysis.functional"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.459"
-family = "advanced-math.special"
-source = "\\Gamma(r)=\\int_0^{\\infty}t^{r-1}e^{-t}\\,dt\\qquad 3"
-reviewed = true
-expected_capability = "analysis.special"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.460"
-family = "advanced-physics.tensors"
-source = "A_{(\\mu\\nu)}\\qquad 4"
-reviewed = true
-expected_capability = "tensor.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.461"
-family = "advanced-physics.relativity"
-source = "ds^{2}=g_{\\mu\\nu}dx^{\\mu}dx^{\\nu}\\qquad 5"
-reviewed = true
-expected_capability = "relativity.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.462"
-family = "advanced-physics.quantum-states"
-source = "\\braket{\\phi|\\psi}\\qquad 6"
-reviewed = true
-expected_capability = "quantum.braket"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.463"
-family = "advanced-physics.quantum-operators"
-source = "\\rho=\\ket{\\psi}\\bra{\\psi}\\qquad 7"
-reviewed = true
-expected_capability = "quantum.operator"
-mapping_required = true
-
-[[formulas]]
 id = "corpus.464"
-family = "advanced-physics.qft"
-source = "\\bar{\\psi}(i\\gamma^{\\mu}\\partial_{\\mu}-m)\\psi\\qquad 8"
+family = "advanced-physics.continuum"
+source = "\\sigma_{ij}=C_{ijkl}\\varepsilon_{kl}"
 reviewed = true
-expected_capability = "qft.notation"
+expected_capability = "physics.continuum"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.465"
-family = "advanced-physics.classical"
-source = "\\nabla\\times\\mathbf{B}=\\mu_0\\mathbf{J}\\qquad 9"
+family = "advanced-physics.continuum"
+source = "Z=\\sum_s e^{-\\beta E_s}"
 reviewed = true
-expected_capability = "physics.classical"
+expected_capability = "physics.continuum"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.466"
 family = "advanced-physics.continuum"
-source = "Z=\\sum_s e^{-\\beta E_s}\\qquad 10"
+source = "S=-k_B\\sum_i p_i\\ln p_i"
 reviewed = true
 expected_capability = "physics.continuum"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.467"
+family = "advanced-physics.continuum"
+source = "dU=T\\,dS-p\\,dV"
+reviewed = true
+expected_capability = "physics.continuum"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.468"
+family = "advanced-physics.continuum"
+source = "\\frac{\\partial\\rho}{\\partial t}+\\nabla\\cdot(\\rho\\mathbf{v})=0"
+reviewed = true
+expected_capability = "physics.continuum"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.469"
+family = "advanced-physics.continuum"
+source = "\\rho\\frac{D\\mathbf{v}}{Dt}=-\\nabla p+\\mu\\nabla^{2}\\mathbf{v}"
+reviewed = true
+expected_capability = "physics.continuum"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.470"
+family = "advanced-physics.continuum"
+source = "\\varepsilon_{ij}=\\frac12(\\partial_i u_j+\\partial_j u_i)"
+reviewed = true
+expected_capability = "physics.continuum"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.471"
+family = "advanced-physics.continuum"
+source = "\\sigma_{ij}=\\lambda\\delta_{ij}\\varepsilon_{kk}+2\\mu\\varepsilon_{ij}"
+reviewed = true
+expected_capability = "physics.continuum"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.472"
+family = "advanced-physics.continuum"
+source = "F=-k_BT\\log Z"
+reviewed = true
+expected_capability = "physics.continuum"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.473"
+family = "advanced-physics.continuum"
+source = "U=-\\frac{\\partial}{\\partial\\beta}\\log Z"
+reviewed = true
+expected_capability = "physics.continuum"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.474"
+family = "advanced-physics.continuum"
+source = "pV=Nk_BT"
+reviewed = true
+expected_capability = "physics.continuum"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.475"
+family = "advanced-physics.continuum"
+source = "\\mathbf{J}=\\rho\\mathbf{v}"
+reviewed = true
+expected_capability = "physics.continuum"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.476"
+family = "advanced-physics.continuum"
+source = "\\frac{dS}{dt}\\geq0"
+reviewed = true
+expected_capability = "physics.continuum"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.477"
 family = "advanced-physics.chemistry"
-source = "\\ce{N2 + 3H2 <=> 2NH3}\\qquad 11"
+source = "\\ce{Fe^{2+} + 2e- -> Fe}"
 reviewed = true
 expected_capability = "chemistry.mhchem"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.468"
+id = "corpus.478"
+family = "advanced-physics.chemistry"
+source = "\\ce{2H2 + O2 -> 2H2O}"
+reviewed = true
+expected_capability = "chemistry.mhchem"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.479"
+family = "advanced-physics.chemistry"
+source = "\\ce{N2 + 3H2 <=> 2NH3}"
+reviewed = true
+expected_capability = "chemistry.mhchem"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.480"
+family = "advanced-physics.chemistry"
+source = "\\ce{^{14}_{6}C -> ^{14}_{7}N + e-}"
+reviewed = true
+expected_capability = "chemistry.mhchem"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.481"
+family = "advanced-physics.chemistry"
+source = "\\ce{A ->[k_1] B}"
+reviewed = true
+expected_capability = "chemistry.mhchem"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.482"
+family = "advanced-physics.chemistry"
+source = "\\ce{H+ + OH- -> H2O}"
+reviewed = true
+expected_capability = "chemistry.mhchem"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.483"
+family = "advanced-physics.chemistry"
+source = "\\ce{CaCO3 -> CaO + CO2}"
+reviewed = true
+expected_capability = "chemistry.mhchem"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.484"
+family = "advanced-physics.chemistry"
+source = "\\ce{2Na + Cl2 -> 2NaCl}"
+reviewed = true
+expected_capability = "chemistry.mhchem"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.485"
+family = "advanced-physics.chemistry"
+source = "\\ce{CO2 + H2O <=> H2CO3}"
+reviewed = true
+expected_capability = "chemistry.mhchem"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.486"
+family = "advanced-physics.chemistry"
+source = "\\ce{Ag+ + Cl- -> AgCl}"
+reviewed = true
+expected_capability = "chemistry.mhchem"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.487"
+family = "advanced-physics.chemistry"
+source = "\\ce{CH4 + 2O2 -> CO2 + 2H2O}"
+reviewed = true
+expected_capability = "chemistry.mhchem"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.488"
+family = "advanced-physics.chemistry"
+source = "\\ce{A <=> B}"
+reviewed = true
+expected_capability = "chemistry.mhchem"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.489"
+family = "advanced-physics.chemistry"
+source = "\\ce{A ->[heat] B}"
+reviewed = true
+expected_capability = "chemistry.mhchem"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.490"
+family = "advanced-physics.chemistry"
+source = "\\ce{^{235}_{92}U -> ^{231}_{90}Th + ^4_2He}"
+reviewed = true
+expected_capability = "chemistry.mhchem"
+mapping_required = true
+
+[[formulas]]
+id = "corpus.491"
 family = "advanced-physics.units"
-source = "\\pu{9.81 m//s2}\\qquad 12"
+source = "\\pu{1.5e-3 mol//L}"
 reviewed = true
 expected_capability = "units.physical"
 mapping_required = true
 
 [[formulas]]
-id = "corpus.469"
-family = "foundation.grouping"
-source = "\\sqrt{z+v}\\qquad 13"
-reviewed = true
-expected_capability = "syntax.group"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.470"
-family = "foundation.superscript"
-source = "u^{q+1}\\qquad 14"
-reviewed = true
-expected_capability = "scripts.superscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.471"
-family = "foundation.subscript"
-source = "v_{i,j}\\qquad 15"
-reviewed = true
-expected_capability = "scripts.subscript"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.472"
-family = "foundation.fractions"
-source = "\\binom{7}{2}\\qquad 16"
-reviewed = true
-expected_capability = "structure.fraction"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.473"
-family = "foundation.roots"
-source = "\\sqrt[8]{1+r}\\qquad 17"
-reviewed = true
-expected_capability = "structure.root"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.474"
-family = "foundation.operators"
-source = "\\coprod_{i=1}^{2} A_i\\qquad 18"
-reviewed = true
-expected_capability = "operator.large"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.475"
-family = "foundation.delimiters"
-source = "\\left\\lceil y\\right\\rceil\\qquad 19"
-reviewed = true
-expected_capability = "delimiter.scalable"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.476"
-family = "foundation.relations"
-source = "A\\Longrightarrow B\\qquad 1"
-reviewed = true
-expected_capability = "relation.arrows"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.477"
-family = "foundation.accents"
-source = "\\mathbb{R}^{5}\\qquad 2"
-reviewed = true
-expected_capability = "accent.annotation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.478"
-family = "intermediate.text-spacing"
-source = "v\\!r\\qquad 3"
-reviewed = true
-expected_capability = "text.spacing"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.479"
-family = "intermediate.matrices"
-source = "\\begin{vmatrix}q&x\\\\1&2\\end{vmatrix}\\qquad 4"
-reviewed = true
-expected_capability = "environment.matrix"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.480"
-family = "intermediate.cases"
-source = "\\begin{Bmatrix}r\\\\y\\end{Bmatrix}\\qquad 5"
-reviewed = true
-expected_capability = "environment.array"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.481"
-family = "intermediate.aligned"
-source = "\\begin{aligned}A&=B\\\\&=C\\end{aligned}\\qquad 6"
-reviewed = true
-expected_capability = "environment.multiline"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.482"
-family = "intermediate.derivatives"
-source = "\\frac{\\delta S}{\\delta \\phi}\\qquad 7"
-reviewed = true
-expected_capability = "analysis.derivative"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.483"
-family = "intermediate.integrals"
-source = "\\oint_{C}\\mathbf{F}\\cdot d\\mathbf{r}\\qquad 8"
-reviewed = true
-expected_capability = "analysis.integral"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.484"
-family = "intermediate.series"
-source = "f(u)=\\sum_{n=0}^{\\infty}a_nu^n\\qquad 9"
-reviewed = true
-expected_capability = "analysis.series"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.485"
-family = "intermediate.probability"
-source = "\\operatorname{Cov}(X,Y)\\qquad 10"
-reviewed = true
-expected_capability = "probability.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.486"
-family = "intermediate.optimization"
-source = "q''+\\omega^{2}q=0\\qquad 11"
-reviewed = true
-expected_capability = "optimization.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.487"
-family = "advanced-math.sets-logic"
-source = "P\\land Q\\Longrightarrow R\\qquad 12"
-reviewed = true
-expected_capability = "logic.set"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.488"
-family = "advanced-math.algebra"
-source = "M\\otimes_R N\\qquad 13"
-reviewed = true
-expected_capability = "algebra.structure"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.489"
-family = "advanced-math.categories"
-source = "\\operatorname{Hom}_{\\mathcal{C}}(A,B)\\qquad 14"
-reviewed = true
-expected_capability = "category.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.490"
-family = "advanced-math.number-theory"
-source = "v_p(zv)=4\\qquad 15"
-reviewed = true
-expected_capability = "number_theory.notation"
-mapping_required = true
-
-[[formulas]]
-id = "corpus.491"
-family = "advanced-math.manifolds"
-source = "\\pi:E\\to M\\qquad 16"
-reviewed = true
-expected_capability = "geometry.manifold"
-mapping_required = true
-
-[[formulas]]
 id = "corpus.492"
-family = "advanced-math.forms"
-source = "f^{*}\\omega\\qquad 17"
+family = "advanced-physics.units"
+source = "\\pu{6 m s-1}"
 reviewed = true
-expected_capability = "geometry.forms"
+expected_capability = "units.physical"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.493"
-family = "advanced-math.topology"
-source = "C_{n+1}\\xrightarrow{\\partial}C_n\\xrightarrow{\\partial}C_{n-1}\\qquad 18"
+family = "advanced-physics.units"
+source = "\\pu{9.81 m//s2}"
 reviewed = true
-expected_capability = "topology.notation"
+expected_capability = "units.physical"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.494"
-family = "advanced-math.functional"
-source = "T:X\\to Y\\qquad 19"
+family = "advanced-physics.units"
+source = "F=\\frac{GMm}{r^{2}}"
 reviewed = true
-expected_capability = "analysis.functional"
+expected_capability = "units.physical"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.495"
-family = "advanced-math.special"
-source = "\\zeta(s)=\\sum_{n=1}^{\\infty}n^{-s}\\qquad 1"
+family = "advanced-physics.units"
+source = "L=4\\pi R^{2}\\sigma T^{4}"
 reviewed = true
-expected_capability = "analysis.special"
+expected_capability = "units.physical"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.496"
-family = "advanced-physics.tensors"
-source = "B_{[\\mu\\nu]}\\qquad 2"
+family = "advanced-physics.units"
+source = "\\pu{6.02e23 mol-1}"
 reviewed = true
-expected_capability = "tensor.notation"
+expected_capability = "units.physical"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.497"
-family = "advanced-physics.relativity"
-source = "\\Gamma^{\\rho}_{\\mu\\nu}\\qquad 3"
+family = "advanced-physics.units"
+source = "\\pu{3.0e8 m s-1}"
 reviewed = true
-expected_capability = "relativity.notation"
+expected_capability = "units.physical"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.498"
-family = "advanced-physics.quantum-states"
-source = "\\bra{\\psi}\\hat{H}\\ket{\\psi}\\qquad 4"
+family = "advanced-physics.units"
+source = "\\pu{9.80665 m//s2}"
 reviewed = true
-expected_capability = "quantum.braket"
+expected_capability = "units.physical"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.499"
-family = "advanced-physics.quantum-operators"
-source = "\\operatorname{Tr}(\\rho)=1\\qquad 5"
+family = "advanced-physics.units"
+source = "\\pu{1 kg m2 s-2}"
 reviewed = true
-expected_capability = "quantum.operator"
+expected_capability = "units.physical"
 mapping_required = true
 
 [[formulas]]
 id = "corpus.500"
-family = "advanced-physics.qft"
-source = "\\langle0|T\\{\\phi(q)\\phi(x)\\}|0\\rangle\\qquad 6"
+family = "advanced-physics.units"
+source = "\\pu{273.15 K}"
 reviewed = true
-expected_capability = "qft.notation"
+expected_capability = "units.physical"
 mapping_required = true

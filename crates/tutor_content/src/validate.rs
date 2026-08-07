@@ -247,13 +247,43 @@ fn validate_tutorial(
                         "complete-fragment steps need an expected fragment",
                     );
                 }
-                if let Err(error) = tutor_latex::NodeSelector::new(missing_selector.as_str()) {
-                    issue(
+                match tutor_latex::NodeSelector::new(missing_selector.as_str()) {
+                    Err(error) => issue(
                         report,
                         "tutorial.node_selector",
                         Some(lesson.id.to_string()),
                         error.to_string(),
-                    );
+                    ),
+                    Ok(selector) => {
+                        if let Ok(tree) = tutor_latex::parse(latex) {
+                            match selector.resolve(&tree).and_then(|node_id| {
+                                tree.node(node_id)
+                                    .and_then(|node| node.original_fragment(&tree))
+                                    .map(str::to_owned)
+                                    .ok_or_else(|| {
+                                        tutor_latex::SelectorError::NoMatch(
+                                            missing_selector.clone(),
+                                        )
+                                    })
+                            }) {
+                                Ok(fragment) if fragment == *expected_fragment => {}
+                                Ok(fragment) => issue(
+                                    report,
+                                    "tutorial.fragment_mismatch",
+                                    Some(lesson.id.to_string()),
+                                    format!(
+                                        "selector resolves to `{fragment}`, not expected `{expected_fragment}`"
+                                    ),
+                                ),
+                                Err(error) => issue(
+                                    report,
+                                    "tutorial.node_selector",
+                                    Some(lesson.id.to_string()),
+                                    error.to_string(),
+                                ),
+                            }
+                        }
+                    }
                 }
             }
             TutorialStep::ProduceWithHover { exercise_id }

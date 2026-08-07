@@ -12,9 +12,10 @@
     <p>TeXterity is a local-first native desktop game for learning mathematical LaTeX. It includes guided lessons, active recall, timed challenges, adaptive endless practice, and focused review.</p>
     <p>Formulas are rendered locally with RaTeX and linked back to their exact source fragments for pointer and keyboard hints.</p>
   </description>
+  <url type="homepage">https://github.com/justinlietz93/TeXterity</url>
   <launchable type="desktop-id">com.texterity.TeXterity.desktop</launchable>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.0.0" type="development" date="2026-08-07" />
+    <release version="1.0.0" type="stable" date="2026-08-07" />
   </releases>
 </component>

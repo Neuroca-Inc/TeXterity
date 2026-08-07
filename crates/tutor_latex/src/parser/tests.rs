@@ -64,6 +64,17 @@ fn chemistry_uses_its_domain_grammar_for_leading_isotope_scripts() {
 }
 
 #[test]
+fn chemistry_retains_unbraced_isotope_script_fragments() {
+    let tree = parse(r"\ce{^4_2He}").expect("unbraced isotope scripts");
+    for fragment in ["^4", "_2", "He"] {
+        assert!(tree.nodes.iter().any(|node| {
+            node.original_fragment(&tree) == Some(fragment)
+                && matches!(node.kind, MathNodeKind::Text(_))
+        }));
+    }
+}
+
+#[test]
 fn physical_units_split_values_products_quotients_and_units() {
     let tree = parse("\\pu{1.5e-3 mol//L}").expect("unit tree");
     for fragment in ["1.5e-3", "mol", "//", "L"] {
@@ -75,4 +86,47 @@ fn physical_units_split_values_products_quotients_and_units() {
             "missing exact unit node for {fragment}"
         );
     }
+}
+
+#[test]
+fn prime_runs_are_one_exact_superscript_fragment() {
+    let tree = parse("z''").expect("prime shorthand");
+    assert!(tree.nodes.iter().any(|node| {
+        node.original_fragment(&tree) == Some("''")
+            && matches!(node.kind, MathNodeKind::Text(ref text) if text == "''")
+    }));
+    assert!(tree.nodes.iter().any(|node| {
+        matches!(node.kind, MathNodeKind::Scripts { sup: Some(_), .. })
+            && node.original_fragment(&tree) == Some("z''")
+    }));
+}
+
+#[test]
+fn square_brackets_are_valid_scalable_delimiters() {
+    let tree = parse(r"\left[x+y\right]").expect("square delimiters");
+    assert!(tree.nodes.iter().any(|node| matches!(
+        &node.kind,
+        MathNodeKind::Delimited { left, right, .. } if left.0 == "[" && right.0 == "]"
+    )));
+}
+
+#[test]
+fn array_column_spec_is_structural_metadata_not_visible_cell_text() {
+    let tree = parse(r"\begin{array}{lr}x&y\end{array}").expect("array");
+    let array = tree
+        .nodes
+        .iter()
+        .find_map(|node| match &node.kind {
+            MathNodeKind::Array { alignment, .. } => Some(alignment),
+            _ => None,
+        })
+        .expect("array node");
+    assert_eq!(
+        array,
+        &[crate::ColumnAlignment::Left, crate::ColumnAlignment::Right]
+    );
+    assert!(!tree.nodes.iter().any(|node| {
+        matches!(node.kind, MathNodeKind::Symbol(_))
+            && matches!(node.original_fragment(&tree), Some("l" | "r"))
+    }));
 }

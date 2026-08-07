@@ -368,10 +368,12 @@ impl Default for RenderVersionManifest {
             ("ratex-font-loader", "0.1.14"),
             ("ratex-katex-fonts", "0.1.14"),
             ("ratex-layout", "0.1.14"),
+            ("ratex-lexer", "0.1.14"),
             ("ratex-parser", "0.1.14"),
             ("ratex-render", "0.1.14"),
             ("ratex-svg", "0.1.14"),
             ("ratex-types", "0.1.14"),
+            ("ratex-unicode-font", "0.1.14"),
         ]
         .into_iter()
         .map(|(name, version)| (name.to_owned(), version.to_owned()))

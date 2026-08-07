@@ -27,7 +27,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 New-Item -ItemType Directory -Force "$Stage/bin", "$Stage/share/docs" | Out-Null
 Copy-Item "target/release/texterity.exe" "$Stage/bin/texterity.exe"
-Copy-Item "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md" "$Stage/share/"
+Copy-Item "README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md" "$Stage/share/"
 Copy-Item -Recurse "docs/*" "$Stage/share/docs/"
 Copy-Item "assets/texterity.svg" "$Stage/share/texterity.svg"
 

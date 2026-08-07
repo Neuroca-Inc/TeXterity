@@ -23,7 +23,7 @@ mkdir -p \
   "$portable_root/share/icons/hicolor/scalable/apps" \
   "$portable_root/share/metainfo"
 cp target/release/texterity "$portable_root/bin/texterity"
-cp README.md LICENSE THIRD_PARTY_NOTICES.md "$portable_root/share/doc/texterity/"
+cp README.md CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md "$portable_root/share/doc/texterity/"
 cp -R docs "$portable_root/share/doc/texterity/docs"
 cp assets/texterity.svg \
   "$portable_root/share/icons/hicolor/scalable/apps/com.texterity.TeXterity.svg"
@@ -51,7 +51,7 @@ if [ "$system_name" = Darwin ]; then
   cp target/release/texterity "$app_dir/Contents/MacOS/texterity"
   cp packaging/macos/Info.plist "$app_dir/Contents/Info.plist"
   cp assets/texterity.svg "$app_dir/Contents/Resources/texterity.svg"
-  cp LICENSE THIRD_PARTY_NOTICES.md "$app_dir/Contents/Resources/"
+  cp CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md "$app_dir/Contents/Resources/"
   TEXTERITY_DATA_DIR="$smoke_dir" "$app_dir/Contents/MacOS/texterity" --self-check
   if [ -n "${TEXTERITY_CODESIGN_IDENTITY:-}" ]; then
     codesign --force --deep --options runtime --sign "$TEXTERITY_CODESIGN_IDENTITY" "$app_dir"
@@ -86,7 +86,7 @@ else
     -e "s/@ARCHITECTURE@/$deb_arch/g" \
     packaging/linux/control.in > "$deb_root/DEBIAN/control"
   cp target/release/texterity "$deb_root/usr/bin/texterity"
-  cp README.md LICENSE THIRD_PARTY_NOTICES.md "$deb_root/usr/share/doc/texterity/"
+  cp README.md CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md "$deb_root/usr/share/doc/texterity/"
   cp packaging/linux/com.texterity.TeXterity.desktop "$deb_root/usr/share/applications/"
   cp assets/texterity.svg \
     "$deb_root/usr/share/icons/hicolor/scalable/apps/com.texterity.TeXterity.svg"

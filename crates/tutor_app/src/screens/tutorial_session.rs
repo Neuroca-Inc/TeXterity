@@ -54,13 +54,21 @@ fn demonstrate(app: &mut TutorApp, ui: &mut Ui) {
 }
 
 fn complete_fragment(app: &mut TutorApp, ui: &mut Ui, mut answer: String) {
-    if let Some(TutorialStep::CompleteFragment { latex, .. }) = app
+    if let Some(TutorialStep::CompleteFragment {
+        latex,
+        missing_selector,
+        ..
+    }) = app
         .runtime
         .tutorial_step(TutorialStage::CompleteFragment)
         .cloned()
     {
         ui.label("Type the source fragment that recreates this demonstrated structure.");
         tutorial_formula(app, ui, &latex);
+        if let Some(template) = missing_source_template(&latex, &missing_selector) {
+            ui.label("Complete this source:");
+            ui.monospace(template);
+        }
     }
     let response = ui.add(
         TextEdit::singleline(&mut answer)
@@ -124,4 +132,30 @@ fn bound_source(source: &mut String, maximum: usize) {
         boundary -= 1;
     }
     source.truncate(boundary);
+}
+
+fn missing_source_template(source: &str, selector: &str) -> Option<String> {
+    let tree = tutor_latex::parse(source).ok()?;
+    let node_id = tutor_latex::NodeSelector::new(selector)
+        .ok()?
+        .resolve(&tree)
+        .ok()?;
+    let span = tree.node(node_id)?.original_span;
+    let mut template = source.get(..span.start)?.to_owned();
+    template.push_str("⟦ … ⟧");
+    template.push_str(source.get(span.end..)?);
+    Some(template)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::missing_source_template;
+
+    #[test]
+    fn fragment_template_blanks_the_selected_exact_source() {
+        assert_eq!(
+            missing_source_template("x^{2}", "span:1..5").as_deref(),
+            Some("x⟦ … ⟧")
+        );
+    }
 }

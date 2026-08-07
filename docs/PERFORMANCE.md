@@ -1,9 +1,9 @@
 # Performance verification
 
 TeXterity keeps performance checks executable and separate from correctness
-tests. CI compiles every benchmark on all supported code paths; release
-qualification executes them on the reference laptop below and retains the
-console output with the release record.
+tests. CI executes every enforced benchmark budget on the release path; release
+qualification repeats them on the reference laptop below and retains the console
+output with the release record.
 
 ## Reference machine
 
@@ -43,14 +43,14 @@ against the current locked checkout:
 
 | Probe | Observed |
 |---|---:|
-| Typical parse | 4.288 us |
-| Complex parse | 10.552 us |
-| Normalize and structural compare | 2.999 us |
-| Typical RaTeX layout and mapping | 2.009 ms |
-| Complex RaTeX layout and mapping | 5.825 ms |
-| Hit test | 110 ns |
-| Full curriculum load and structural validation | 12.387 ms |
-| 10,000 adaptive selections | 85.784 ms |
+| Typical parse | 4.725 us |
+| Complex parse | 12.680 us |
+| Normalize and structural compare | 3.776 us |
+| Typical RaTeX layout and mapping | 5.484 ms |
+| Complex RaTeX layout and mapping | 13.876 ms |
+| Hit test | 117 ns |
+| Full curriculum load and structural validation | 14.564 ms |
+| 10,000 adaptive selections | 86.757 ms |
 
 These are a reproducible local baseline, not a claim about every supported
 machine. A release record reruns the same commands after its final locked build

@@ -7,7 +7,7 @@ use std::path::Path;
 use anyhow::{Context, Result};
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use tutor_renderer_ratex::MathStyle;
+use tutor_renderer_ratex::{MathStyle, RenderVersionManifest};
 
 use super::{CorpusCase, CorpusReport, discover_cases};
 use super::{metadata, negative};
@@ -43,6 +43,7 @@ pub(super) fn render(workspace_root: &Path, check_only: bool, release: bool) -> 
             .with_context(|| format!("create {}", output_root.display()))?;
     }
     let native = NativeFormulaValidator::default();
+    let mut expected_files = BTreeSet::new();
     let mut formulas = Vec::new();
     let mut represented_families = BTreeSet::new();
     let mut rasters = Vec::new();
@@ -52,6 +53,7 @@ pub(super) fn render(workspace_root: &Path, check_only: bool, release: bool) -> 
             .map_err(anyhow::Error::msg)
             .with_context(|| format!("render golden for `{}`", case.id))?;
         let file_name = golden_file_name(case);
+        expected_files.insert(file_name.clone());
         let path = output_root.join(&file_name);
         compare_or_write(&path, artifact.svg.as_bytes(), check_only)?;
         formulas.push(json!({
@@ -75,12 +77,14 @@ pub(super) fn render(workspace_root: &Path, check_only: bool, release: bool) -> 
                 .map_err(anyhow::Error::msg)
                 .with_context(|| format!("render raster representative for `{family}`"))?;
             let png_file = representative_file_name(case, "png");
+            expected_files.insert(png_file.clone());
             compare_or_write(&output_root.join(&png_file), &png, check_only)?;
             let overlay = native
                 .render_overlay_svg(&case.source, case.profile.as_deref(), case.style)
                 .map_err(anyhow::Error::msg)
                 .with_context(|| format!("render hit overlay representative for `{family}`"))?;
             let overlay_file = representative_file_name(case, "overlay.svg");
+            expected_files.insert(overlay_file.clone());
             compare_or_write(
                 &output_root.join(&overlay_file),
                 overlay.as_bytes(),
@@ -98,16 +102,44 @@ pub(super) fn render(workspace_root: &Path, check_only: bool, release: bool) -> 
         }
     }
     let manifest_bytes = serde_json::to_vec_pretty(&json!({
-        "format": 3,
+        "format": 4,
+        "renderer": RenderVersionManifest::default(),
         "formulas": formulas,
         "family_representatives": rasters,
     }))?;
+    expected_files.insert("manifest.json".to_owned());
     compare_or_write(
         &output_root.join("manifest.json"),
         &manifest_bytes,
         check_only,
     )?;
+    reconcile_output_files(&output_root, &expected_files, check_only)?;
     Ok(cases.len())
+}
+
+fn reconcile_output_files(
+    output_root: &Path,
+    expected: &BTreeSet<String>,
+    check_only: bool,
+) -> Result<()> {
+    for entry in
+        fs::read_dir(output_root).with_context(|| format!("read {}", output_root.display()))?
+    {
+        let entry = entry?;
+        if !entry.file_type()?.is_file() {
+            continue;
+        }
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if expected.contains(&name) {
+            continue;
+        }
+        if check_only {
+            anyhow::bail!("stale renderer golden remains: {}", entry.path().display());
+        }
+        fs::remove_file(entry.path())
+            .with_context(|| format!("remove stale renderer golden `{name}`"))?;
+    }
+    Ok(())
 }
 
 fn compare_or_write(path: &Path, expected: &[u8], check_only: bool) -> Result<()> {

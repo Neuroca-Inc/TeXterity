@@ -52,8 +52,8 @@ impl ParserState {
                     PedagogicalGrouping::EnclosingConstruct,
                 ))
             }
-            "sum" | "prod" | "coprod" | "lim" | "sup" | "inf" | "int" | "iint" | "iiint"
-            | "oint" => Some(self.add_node(
+            "sum" | "prod" | "coprod" | "bigoplus" | "lim" | "liminf" | "limsup" | "sup"
+            | "inf" | "int" | "iint" | "iiint" | "oint" => Some(self.add_node(
                 MathNodeKind::Operator {
                     symbol: OperatorSymbol(full_name.clone()),
                     limits: Limits::Automatic,
@@ -114,8 +114,25 @@ impl ParserState {
                 ))
             }
             "ce" | "pu" => Some(self.parse_chemistry(&full_name, command_span)),
-            "pmod" | "tag" | "phantom" | "vphantom" | "hphantom" | "smash" | "bra" | "ket"
-            | "braket" | "AxiomC" | "UnaryInfC" | "BinaryInfC" => {
+            "tag" => {
+                if self
+                    .tokens
+                    .get(self.position)
+                    .is_some_and(|token| matches!(token.kind, TokenKind::Character('*')))
+                {
+                    self.position += 1;
+                }
+                let argument = self.required_argument(&full_name, 1, command_span)?;
+                let end = self.node_end(argument, command_span.end);
+                Some(self.command_node(
+                    full_name,
+                    SourceSpan::new(command_span.start, end),
+                    Vec::new(),
+                    vec![argument],
+                ))
+            }
+            "pmod" | "phantom" | "vphantom" | "hphantom" | "smash" | "bra" | "ket" | "braket"
+            | "AxiomC" | "UnaryInfC" | "BinaryInfC" => {
                 let argument = self.required_argument(&full_name, 1, command_span)?;
                 let end = self.node_end(argument, command_span.end);
                 Some(self.command_node(

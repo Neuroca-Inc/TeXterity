@@ -23,7 +23,7 @@ pub(crate) fn session(app: &mut TutorApp, ui: &mut Ui) {
     let title = session_title(app, &session);
     let total = session.plan.exercises.len();
     let current = session.current_index.saturating_add(1);
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.heading(title);
         status_pill(ui, &format!("{current} / {total}"), app.tokens.accent);
         if session.plan.mode.is_scored() {
@@ -164,7 +164,7 @@ fn paused(app: &mut TutorApp, ui: &mut Ui) {
         "Session paused",
         "Prompt timing and guide-free response time are stopped.",
     );
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         if ui.button("Resume").clicked() {
             let result = app.runtime.toggle_pause();
             app.report(result);
@@ -212,7 +212,7 @@ fn whole_guide(app: &mut TutorApp, ui: &mut Ui) {
         return;
     };
     egui::Frame::group(ui.style()).show(ui, |ui| {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.strong("Whole-expression guide");
             if ui.small_button("Copy").clicked() {
                 ui.ctx().copy_text(source.clone());
@@ -342,7 +342,7 @@ fn diagnostic_source(app: &TutorApp, ui: &mut Ui) {
     job.append(before, 0.0, normal.clone());
     job.append(problem, 0.0, problem_format);
     job.append(after, 0.0, normal);
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.small("Localized mismatch:");
         ui.label(job);
     });

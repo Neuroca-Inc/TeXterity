@@ -12,6 +12,7 @@ use crate::clock::wall_clock_now;
 use crate::formula::notation_profile;
 use crate::planner;
 use crate::runtime::{Feedback, TutorRuntime};
+use crate::sound::SoundCue;
 use crate::{AppError, AppResult};
 
 impl TutorRuntime {
@@ -79,6 +80,7 @@ impl TutorRuntime {
                 self.longest_clean_streak =
                     self.longest_clean_streak.max(result.longest_clean_streak);
                 self.summary = self.database.progress_summary(&self.profile_id)?;
+                self.evaluate_achievement_unlocks(result.finished_at)?;
                 Ok(Vec::new())
             }
             AppEffect::ChallengeCompleted(result) => {
@@ -97,6 +99,7 @@ impl TutorRuntime {
                 )?;
                 self.challenge_records
                     .insert(record.challenge_id.clone(), record);
+                self.evaluate_achievement_unlocks(result.completed_at)?;
                 Ok(Vec::new())
             }
             AppEffect::SessionAbandoned(_) => Ok(Vec::new()),
@@ -108,6 +111,12 @@ impl TutorRuntime {
         exercise_id: &tutor_core::ExerciseId,
         answer: &str,
     ) -> AppResult<Vec<AppEffect>> {
+        if self.settings.raw_answer_debug_logging {
+            tracing::debug!(
+                learner_answer = answer,
+                "raw answer debug logging is explicitly enabled"
+            );
+        }
         let exercise = self
             .catalog
             .exercise(exercise_id)
@@ -123,6 +132,11 @@ impl TutorRuntime {
         request.spacing_is_essential = exercise.spacing_is_essential;
         request.macro_profile = Some(notation_profile(&exercise.notation_profile)?);
         let result = Grader.grade(&request);
+        self.pending_sound = Some(if result.accepted {
+            SoundCue::Correct
+        } else {
+            SoundCue::Incorrect
+        });
         let first = result.diagnostics.first();
         self.feedback = if result.accepted {
             let detail = match result.matched {

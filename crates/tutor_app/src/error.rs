@@ -40,6 +40,8 @@ pub enum AppError {
     Mastery(#[from] tutor_core::MasteryConfigError),
     #[error("practice selection failed: {0}")]
     Selection(#[from] tutor_core::SelectionError),
+    #[error("diagnostics export failed: {0}")]
+    Diagnostics(String),
 }
 
 impl AppError {

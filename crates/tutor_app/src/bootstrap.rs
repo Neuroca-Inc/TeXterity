@@ -19,6 +19,7 @@ pub struct AppPaths {
     pub data_dir: PathBuf,
     pub database: PathBuf,
     pub default_export: PathBuf,
+    pub default_diagnostics: PathBuf,
 }
 
 impl AppPaths {
@@ -40,6 +41,7 @@ impl AppPaths {
         Ok(Self {
             database: data_dir.join("progress.sqlite3"),
             default_export: data_dir.join("texterity-profile.json"),
+            default_diagnostics: data_dir.join("texterity-diagnostics.json"),
             data_dir,
         })
     }
@@ -67,6 +69,7 @@ impl TutorRuntime {
             data_dir: PathBuf::from(":memory:"),
             database: PathBuf::from(":memory:"),
             default_export: PathBuf::from("texterity-profile.json"),
+            default_diagnostics: PathBuf::from("texterity-diagnostics.json"),
         };
         Self::from_parts(
             paths,
@@ -141,6 +144,7 @@ impl TutorRuntime {
             challenge_hints_enabled: false,
             hinted_regions: BTreeSet::new(),
             pending_attempt: None,
+            pending_sound: None,
             prompt_clock: PromptClock::new(),
             id_counter: 0,
             longest_clean_streak: 0,

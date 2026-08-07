@@ -10,7 +10,7 @@ use tutor_core::{
 
 use crate::{AppError, AppResult};
 
-const ENDLESS_HORIZON: usize = 10_000;
+const ENDLESS_BATCH: usize = 16;
 
 #[derive(Debug)]
 pub(crate) struct EndlessPlanner {
@@ -90,7 +90,7 @@ impl EndlessPlanner {
                 config: SelectorConfig::default(),
             },
             random: SeededRng::new(seed),
-            state: SelectionState::new(ENDLESS_HORIZON)?,
+            state: SelectionState::new(ENDLESS_BATCH)?,
         })
     }
 
@@ -99,6 +99,8 @@ impl EndlessPlanner {
         catalog: &ContentCatalog,
         count: usize,
     ) -> AppResult<Vec<SessionExercise>> {
+        let planned_length = self.state.selected_count().saturating_add(count);
+        self.state.extend_planned_length(planned_length)?;
         let mut exercises = Vec::with_capacity(count);
         for _ in 0..count {
             let Some(candidate) = self.selector.select_next(

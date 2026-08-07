@@ -16,7 +16,8 @@ and a reviewed corpus fixture. Parse-only support does not satisfy this table.
 | Text, spacing, styles | `intermediate.text-spacing` | Native | Whitespace equivalence follows strictness |
 | Matrices | `intermediate.matrices` | Native | Dimension and size limits apply |
 | Arrays and cases | `intermediate.cases` | Native | Invalid column specs are rejected |
-| Multiline equations | `intermediate.aligned` | Native | No document-mode fallback |
+| Multiline equations and numbering | `intermediate.aligned` | Native | `align`, `alignat`, `equation`/`split`, `gather`, `tag`, `tag*`, `notag`, and `nonumber` stay local |
+| Proof trees | `intermediate.aligned` | Native | The reviewed bussproofs subset has no document-mode fallback |
 | Analysis and derivatives | `intermediate.derivatives`, `.integrals`, `.series` | Native | Semantic conveniences must bounded-expand |
 | Probability and optimization | `intermediate.probability`, `.optimization` | Native | No computer-algebra equivalence |
 | Sets and logic | `advanced-math.sets-logic` | Native | Directional relations remain distinct |
@@ -35,10 +36,14 @@ and a reviewed corpus fixture. Parse-only support does not satisfy this table.
 | Chemistry | `advanced-physics.chemistry` | Native RaTeX mhchem | Unsupported reaction syntax is rejected |
 | Physical units and astrophysics | `advanced-physics.units` | Native | SI aliases require declared expansion |
 
-The checked-in `content/corpus/renderer.toml` distributes 500 reviewed formulas
-across these lesson families. `content/tests/negative_controls.toml` contains 100
-authored structural counterexamples. `cargo xtask verify --release` proves both
-assets against the pinned implementation and enforces the release quantities.
+`tools/authored_formulas.py` contains 504 explicit reviewed structures across the
+36 lesson families. The checked-in `content/corpus/renderer.toml` selects 500
+distinct formulas from that bank; it does not synthesize coverage by appending
+numeric suffixes. Every lesson uses all 14 of its distinct structures before its
+seven authored mixed-review exercises. `content/tests/negative_controls.toml`
+contains 100 distinct structural counterexamples. `cargo xtask verify --release`
+proves these assets against the pinned implementation and enforces the release
+quantities, metadata, source uniqueness, vector painting, and exact hit mapping.
 
 Arbitrary packages, TikZ/PGF, assignments, conditionals, file I/O, shell escape,
 and runtime-defined macros are explicitly unsupported in live math. The optional

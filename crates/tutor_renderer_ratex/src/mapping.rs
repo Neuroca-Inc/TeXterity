@@ -145,6 +145,11 @@ fn tree_regions(tree: &MathTree) -> Result<Vec<PedagogicalRegion>, RenderError> 
             && render_span.len() > 3
         {
             render_span = tutor_latex::SourceSpan::new(render_span.start + 2, render_span.end - 1);
+        } else if let MathNodeKind::Text(fragment) = &node.kind
+            && fragment.starts_with(['^', '_'])
+            && render_span.len() > 1
+        {
+            render_span = tutor_latex::SourceSpan::new(render_span.start + 1, render_span.end);
         }
         if let MathNodeKind::Text(fragment) = &node.kind
             && matches!(
@@ -269,7 +274,7 @@ fn install_curriculum_macros(parser: &mut ratex_parser::Parser<'_>) {
     for (name, expansion) in [
         (r"\bra", r"\left\langle #1 \right|"),
         (r"\ket", r"\left| #1 \right\rangle"),
-        (r"\braket", r"\left\langle #1 \middle| #2 \right\rangle"),
+        (r"\braket", r"\left\langle #1 \right\rangle"),
         (r"\expect", r"\left\langle #1 \right\rangle"),
         (r"\commutator", r"\left[ #1, #2 \right]"),
     ] {

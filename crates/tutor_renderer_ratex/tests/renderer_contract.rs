@@ -61,6 +61,87 @@ fn smallest_preferred_hit_and_shift_choose_exponent_then_enclosing_scripts() {
 }
 
 #[test]
+fn summation_limits_and_nested_exponent_reveal_only_the_exact_fragment() {
+    let source = r"\sum_{n=1}^{\infty} \frac{1}{n^{2}}";
+    let tree = tutor_latex::parse(source).expect("summation tutor tree");
+    let mut renderer = RatexEguiRenderer::new();
+    let layout = renderer
+        .layout(&tree, MathStyle::Display)
+        .expect("summation layout");
+
+    for fragment in [r"^{\infty}", r"^{2}"] {
+        let region = layout
+            .hit_regions
+            .iter()
+            .find(|region| region.metadata.tooltip.original_fragment == fragment)
+            .unwrap_or_else(|| panic!("missing exact region `{fragment}`"));
+        assert!(region.metadata.tooltip.display_name.contains("superscript"));
+        assert_ne!(region.metadata.tooltip.original_fragment, source);
+        let direct = layout
+            .hit_test_em(rect_center(region.rectangles[0]), false)
+            .expect("direct script hit");
+        assert_eq!(direct.metadata.tooltip.original_fragment, fragment);
+    }
+
+    let exponent = layout
+        .hit_regions
+        .iter()
+        .find(|region| region.metadata.tooltip.original_fragment == r"^{2}")
+        .expect("denominator exponent");
+    let enclosing = layout
+        .hit_test_em(rect_center(exponent.rectangles[0]), true)
+        .expect("enclosing scripted denominator");
+    assert_eq!(enclosing.metadata.tooltip.original_fragment, r"n^{2}");
+}
+
+#[test]
+fn multiline_alignment_keeps_relation_columns_and_direct_hits_row_local() {
+    let source = r"\begin{align}x&=1\tag{1}\\y&=2\notag\end{align}";
+    let tree = tutor_latex::parse(source).expect("align tutor tree");
+    let mut renderer = RatexEguiRenderer::new();
+    let layout = renderer
+        .layout(&tree, MathStyle::Display)
+        .expect("align layout");
+    let mut relations = layout
+        .hit_regions
+        .iter()
+        .filter(|region| region.metadata.tooltip.original_fragment == "=")
+        .collect::<Vec<_>>();
+    relations.sort_by_key(|region| region.source_span.start);
+    assert_eq!(relations.len(), 2, "one mapped relation per row");
+    assert!(
+        (relations[0].bounds.min_x - relations[1].bounds.min_x).abs() < 1.0e-3,
+        "relation alignment drifted: {:?}",
+        relations
+            .iter()
+            .map(|region| region.bounds)
+            .collect::<Vec<_>>()
+    );
+    assert!(
+        (relations[0].bounds.min_y - relations[1].bounds.min_y).abs() > 0.1,
+        "row baselines collapsed"
+    );
+    for relation in relations {
+        let direct = layout
+            .hit_test_em(rect_center(relation.rectangles[0]), false)
+            .expect("direct relation hit");
+        assert_eq!(direct.metadata.tooltip.original_fragment, "=");
+        assert!(!direct.metadata.tooltip.original_fragment.contains(r"\\"));
+    }
+    assert!(layout.hit_regions.iter().any(|region| {
+        region.metadata.tooltip.original_fragment == r"\tag{1}"
+            && !region.display_item_indices.is_empty()
+    }));
+}
+
+fn rect_center(rectangle: RegionRect) -> Pos2 {
+    Pos2::new(
+        (rectangle.min_x + rectangle.max_x) / 2.0,
+        (rectangle.min_y + rectangle.max_y) / 2.0,
+    )
+}
+
+#[test]
 fn point_scaling_keeps_hit_geometry_aligned() {
     let source = r"x^{2}";
     let tree = tutor_latex::parse(source).unwrap();
@@ -141,6 +222,10 @@ fn deterministic_svg_and_png_exports_use_the_verified_layout() {
 fn advanced_renderer_fixtures_parse_layout_and_classify_every_item() {
     let fixtures = [
         r"\begin{aligned} x &= 1 \tag{1} \\ y &= 2 \notag \end{aligned}",
+        r"\begin{align}x&=1\tag{1}\\y&=2\notag\end{align}",
+        r"\begin{alignat}{2}x&=1&\qquad y&=2\end{alignat}",
+        r"\begin{equation}\begin{split}a&=b+c\\&=d\end{split}\tag{E}\end{equation}",
+        r"\begin{gather}a=b\\c=d\nonumber\end{gather}",
         r"T^{\mu}{}_{\nu},\qquad \nabla_{\mu}T^{\mu\nu}=0",
         r"\bra{\psi}\hat{H}\ket{\psi}",
         r"\ce{Fe^{2+} + 2e- -> Fe}",

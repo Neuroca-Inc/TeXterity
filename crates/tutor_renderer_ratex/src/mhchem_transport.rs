@@ -21,7 +21,7 @@ pub(crate) fn is_unit_power_fragment(source: &str, span: SourceSpan) -> bool {
     let Some(fragment) = source.get(span.start..span.end) else {
         return false;
     };
-    fragment.starts_with(['+', '-'])
+    (fragment.starts_with(['+', '-']) || fragment.chars().all(|ch| ch.is_ascii_digit()))
         && source
             .get(argument.opening + 1..span.start)
             .and_then(|prefix| prefix.chars().next_back())
@@ -46,23 +46,23 @@ pub(crate) fn lower_target(source: &str, region: &PedagogicalRegion) -> Option<L
     let relative_start = exact_span.start.checked_sub(argument.opening + 1)?;
     let relative_end = exact_span.end.checked_sub(argument.opening + 1)?;
     let raw_prefix = raw_argument.get(..relative_start)?;
-    let occurrence = raw_prefix.match_indices(fragment).count();
+    let occurrence = fragment_occurrence(raw_argument, relative_start, fragment);
     let unit_power = is_unit_power_fragment(source, exact_span);
-    let attached_unit_power = argument.mode == "pu"
-        && fragment.chars().all(char::is_alphabetic)
-        && raw_argument
-            .get(relative_end..)
-            .is_some_and(|suffix| suffix.starts_with(['+', '-']));
-    let mut target =
-        target_in_texified(&texified, fragment, argument.mode, occurrence, unit_power)?;
-    if attached_unit_power
-        && texified
-            .get(target.end..)
-            .is_some_and(|suffix| suffix.starts_with("^{"))
-        && let Some(closing) = matching_brace(&texified, target.end + 1)
-    {
-        target.end = closing + 1;
-    }
+    let attached_unit_power_end = (argument.mode == "pu"
+        && fragment.chars().all(char::is_alphabetic))
+    .then(|| unit_power_end(raw_argument, relative_end))
+    .flatten();
+    let target = if let Some(power_end) = attached_unit_power_end {
+        let combined = raw_argument.get(relative_start..power_end)?;
+        let lowered = ratex_parser::mhchem::chem_parse_str(combined, argument.mode).ok()?;
+        nth_span(
+            &texified,
+            trim_outer_group(&lowered),
+            raw_prefix.match_indices(combined).count(),
+        )?
+    } else {
+        target_in_texified(&texified, fragment, argument.mode, occurrence, unit_power)?
+    };
 
     let mut lowered = String::with_capacity(
         source
@@ -125,10 +125,17 @@ fn target_in_texified(
     // Script spellings survive mhchem lowering verbatim. They may contain an
     // operator character that also occurs elsewhere, so match the whole
     // script before attempting independent fragment lowering.
-    if (fragment.starts_with("^{") || fragment.starts_with("_{"))
-        && let Some(span) = nth_span(texified, fragment, occurrence)
-    {
-        return Some(span);
+    if fragment.starts_with(['^', '_']) {
+        let normalized;
+        let script = if fragment.get(1..).is_some_and(|body| body.starts_with('{')) {
+            fragment
+        } else {
+            normalized = format!("{}{{{}}}", &fragment[..1], &fragment[1..]);
+            &normalized
+        };
+        if let Some(span) = nth_span(texified, script, occurrence) {
+            return Some(span);
+        }
     }
 
     let fixed = match fragment {
@@ -164,6 +171,46 @@ fn nth_span(source: &str, needle: &str, occurrence: usize) -> Option<SourceSpan>
     Some(SourceSpan::new(start, start + needle.len()))
 }
 
+fn fragment_occurrence(source: &str, before: usize, fragment: &str) -> usize {
+    let Some(prefix) = source.get(..before) else {
+        return 0;
+    };
+    if !fragment.chars().all(char::is_alphabetic) {
+        return prefix.match_indices(fragment).count();
+    }
+    prefix
+        .match_indices(fragment)
+        .filter(|(start, _)| {
+            let end = start + fragment.len();
+            source
+                .get(..*start)
+                .and_then(|value| value.chars().next_back())
+                .is_none_or(|ch| !ch.is_alphabetic())
+                && source
+                    .get(end..)
+                    .and_then(|value| value.chars().next())
+                    .is_none_or(|ch| !ch.is_alphabetic())
+        })
+        .count()
+}
+
+fn unit_power_end(source: &str, start: usize) -> Option<usize> {
+    let suffix = source.get(start..)?;
+    let mut characters = suffix.char_indices();
+    let (_, first) = characters.next()?;
+    if !first.is_ascii_digit() && !matches!(first, '+' | '-') {
+        return None;
+    }
+    let mut end = start + first.len_utf8();
+    for (offset, character) in characters {
+        if !character.is_ascii_digit() {
+            break;
+        }
+        end = start + offset + character.len_utf8();
+    }
+    Some(end)
+}
+
 fn matching_brace(source: &str, opening: usize) -> Option<usize> {
     let mut depth = 0_usize;
     for (offset, ch) in source.get(opening..)?.char_indices() {
@@ -179,4 +226,18 @@ fn matching_brace(source: &str, opening: usize) -> Option<usize> {
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::fragment_occurrence;
+
+    #[test]
+    fn alphabetic_occurrences_respect_species_boundaries() {
+        let source = "CaCO3 -> CaO + CO2 + CO";
+        let first_standalone = source.find("CO2").expect("first standalone CO");
+        let second_standalone = source.rfind("CO").expect("second standalone CO");
+        assert_eq!(fragment_occurrence(source, first_standalone, "CO"), 0);
+        assert_eq!(fragment_occurrence(source, second_standalone, "CO"), 1);
+    }
 }

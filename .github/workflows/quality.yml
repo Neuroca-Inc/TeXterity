@@ -47,6 +47,8 @@ jobs:
         run: python3 tools/generate_builtin_content.py --check
       - name: Runtime dependency boundary
         run: python3 scripts/audit-runtime-boundaries.py
+      - name: Renderer pin and upgrade detector
+        run: python3 scripts/check-renderer-pin.py
       - name: Format
         run: |
           cargo fmt --all --check
@@ -61,8 +63,11 @@ jobs:
         run: cargo xtask verify --release
       - name: Compile all libFuzzer targets
         run: cargo check --manifest-path fuzz/Cargo.toml --bins --locked
-      - name: Compile benchmark targets
-        run: cargo bench --workspace --all-features --no-run --locked
+      - name: Execute performance budgets
+        run: |
+          cargo bench -p tutor_renderer_ratex --bench native_pipeline --locked
+          cargo bench -p tutor_content --bench curriculum_load --locked
+          cargo bench -p tutor_core --bench adaptive_selection --locked
 
   supply-chain:
     name: licenses and advisories (${{ matrix.manifest }})

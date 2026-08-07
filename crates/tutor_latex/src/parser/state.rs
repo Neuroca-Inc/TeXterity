@@ -191,6 +191,40 @@ impl ParserState {
             let Some(token) = self.tokens.get(self.position).cloned() else {
                 break;
             };
+            if matches!(token.kind, TokenKind::Character('\'')) {
+                let prime_start = token.span.start;
+                let mut prime_end = token.span.end;
+                while let Some(Token {
+                    kind: TokenKind::Character('\''),
+                    span,
+                }) = self.tokens.get(self.position)
+                {
+                    prime_end = span.end;
+                    self.position += 1;
+                }
+                let prime_span = SourceSpan::new(prime_start, prime_end);
+                let spelling = prime_span
+                    .checked_slice(&self.expanded.expanded)
+                    .unwrap_or_default()
+                    .to_owned();
+                let prime = self.add_node(
+                    MathNodeKind::Text(spelling),
+                    prime_span,
+                    Vec::new(),
+                    None,
+                    PedagogicalGrouping::PreferSelf,
+                );
+                let wrapper = self.add_node(
+                    MathNodeKind::Group(prime),
+                    prime_span,
+                    vec![prime],
+                    None,
+                    PedagogicalGrouping::PreferSelf,
+                );
+                end = prime_end;
+                sup = Some(wrapper);
+                continue;
+            }
             let is_sup = matches!(token.kind, TokenKind::Superscript);
             if !is_sup && !matches!(token.kind, TokenKind::Subscript) {
                 break;

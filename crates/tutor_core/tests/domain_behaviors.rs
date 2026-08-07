@@ -287,3 +287,62 @@ fn selection_enforces_skill_novelty_prerequisite_and_failure_constraints() {
         assert!(state.skill_count(&SkillId::from(skill)) <= 40);
     }
 }
+
+#[test]
+fn continuing_selection_extends_cumulative_mix_quotas() {
+    let mut pool = candidates(60);
+    for candidate in pool.iter_mut().take(24) {
+        candidate.is_new = true;
+    }
+    let selector = Selector::default();
+    let unlocked = BTreeSet::new();
+    let mut rng = SeededRng::new(91);
+    let mut state = SelectionState::new(16).expect("first endless buffer");
+    let mut selected_new = 0;
+    for _ in 0..16 {
+        let chosen = selector
+            .select_next(&mut rng, &pool, &unlocked, &mut state)
+            .expect("selection")
+            .expect("candidate");
+        selected_new += usize::from(chosen.is_new);
+    }
+    assert!(selected_new <= 4);
+    for skill in ["skill.0", "skill.1", "skill.2"] {
+        assert!(state.skill_count(&SkillId::from(skill)) <= 6);
+    }
+
+    state
+        .extend_planned_length(32)
+        .expect("second endless buffer");
+    for _ in 0..16 {
+        let chosen = selector
+            .select_next(&mut rng, &pool, &unlocked, &mut state)
+            .expect("selection")
+            .expect("candidate");
+        selected_new += usize::from(chosen.is_new);
+    }
+    assert!(selected_new <= 9);
+    for skill in ["skill.0", "skill.1", "skill.2"] {
+        assert!(state.skill_count(&SkillId::from(skill)) <= 12);
+    }
+}
+
+#[test]
+fn cold_start_relaxes_only_unavoidable_mix_caps() {
+    let mut pool = candidates(20);
+    for candidate in &mut pool {
+        candidate.is_new = true;
+        candidate.skill_ids = vec!["only.skill".into()];
+    }
+    let selector = Selector::default();
+    let mut rng = SeededRng::new(17);
+    let mut state = SelectionState::new(16).expect("buffer");
+    for _ in 0..16 {
+        assert!(
+            selector
+                .select_next(&mut rng, &pool, &BTreeSet::new(), &mut state)
+                .expect("selection")
+                .is_some()
+        );
+    }
+}

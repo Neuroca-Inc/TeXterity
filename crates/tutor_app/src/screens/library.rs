@@ -6,7 +6,7 @@ use tutor_core::{CommandId, MasteryConfig, TimestampMillis, builtin_achievements
 use tutor_storage::ResetScope;
 
 use crate::TutorApp;
-use crate::screens::page_title;
+use crate::screens::{page_title, responsive_columns};
 use crate::widgets::{formula_viewport, status_pill};
 
 pub(crate) fn progress(app: &mut TutorApp, ui: &mut Ui) {
@@ -35,44 +35,48 @@ pub(crate) fn progress(app: &mut TutorApp, ui: &mut Ui) {
     });
 
     ui.heading("Skill mastery");
-    egui::Grid::new("skill-progress-table")
-        .striped(true)
-        .num_columns(5)
+    egui::ScrollArea::horizontal()
+        .id_salt("skill-progress-scroll")
         .show(ui, |ui| {
-            ui.strong("Skill");
-            ui.strong("Mastery");
-            ui.strong("Evidence");
-            ui.strong("Review");
-            ui.strong("State");
-            ui.end_row();
-            let config = MasteryConfig::default();
-            for progress in app.runtime.skills().values() {
-                let title = app.runtime.catalog().skill(&progress.skill_id).map_or_else(
-                    || progress.skill_id.to_string(),
-                    |skill| skill.title.clone(),
-                );
-                ui.label(title);
-                ui.add(
-                    egui::ProgressBar::new(progress.mastery as f32)
-                        .text(format!("{:.0}%", progress.mastery * 100.0)),
-                );
-                ui.label(format!(
-                    "{} independent · {} assisted · {} incorrect",
-                    progress.independent_correct_attempts,
-                    progress.assisted_correct_attempts,
-                    progress.incorrect_attempts
-                ));
-                ui.label(review_label(progress.next_review_at));
-                let (label, color) = if progress.is_stable(&config) {
-                    ("✓ Stable", app.tokens.success)
-                } else if progress.is_due(now()) {
-                    ("! Due", app.tokens.accent_warm)
-                } else {
-                    ("◐ Learning", app.tokens.accent)
-                };
-                status_pill(ui, label, color);
-                ui.end_row();
-            }
+            egui::Grid::new("skill-progress-table")
+                .striped(true)
+                .num_columns(5)
+                .show(ui, |ui| {
+                    ui.strong("Skill");
+                    ui.strong("Mastery");
+                    ui.strong("Evidence");
+                    ui.strong("Review");
+                    ui.strong("State");
+                    ui.end_row();
+                    let config = MasteryConfig::default();
+                    for progress in app.runtime.skills().values() {
+                        let title = app.runtime.catalog().skill(&progress.skill_id).map_or_else(
+                            || progress.skill_id.to_string(),
+                            |skill| skill.title.clone(),
+                        );
+                        ui.label(title);
+                        ui.add(
+                            egui::ProgressBar::new(progress.mastery as f32)
+                                .text(format!("{:.0}%", progress.mastery * 100.0)),
+                        );
+                        ui.label(format!(
+                            "{} independent · {} assisted · {} incorrect",
+                            progress.independent_correct_attempts,
+                            progress.assisted_correct_attempts,
+                            progress.incorrect_attempts
+                        ));
+                        ui.label(review_label(progress.next_review_at));
+                        let (label, color) = if progress.is_stable(&config) {
+                            ("✓ Stable", app.tokens.success)
+                        } else if progress.is_due(now()) {
+                            ("! Due", app.tokens.accent_warm)
+                        } else {
+                            ("◐ Learning", app.tokens.accent)
+                        };
+                        status_pill(ui, label, color);
+                        ui.end_row();
+                    }
+                });
         });
     if app.runtime.skills().is_empty() {
         ui.label("Complete an exercise to begin tracking mastery.");
@@ -81,7 +85,7 @@ pub(crate) fn progress(app: &mut TutorApp, ui: &mut Ui) {
     ui.heading("Lesson completion");
     for lesson in app.runtime.catalog().lessons() {
         let progress = app.runtime.lessons().get(&lesson.id);
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(&lesson.title);
             let (text, color) = match progress {
                 Some(item) if item.completed => ("✓ Complete".to_owned(), app.tokens.success),
@@ -125,7 +129,7 @@ pub(crate) fn progress(app: &mut TutorApp, ui: &mut Ui) {
         }
         Ok(attempts) => {
             for attempt in attempts {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label(if attempt.correct { "✓" } else { "✕" });
                     ui.monospace(attempt.exercise_id.to_string());
                     ui.label(format_duration(attempt.response_ms));
@@ -201,73 +205,23 @@ pub(crate) fn reference(app: &mut TutorApp, ui: &mut Ui, command_id: Option<&Com
         .or_else(|| matches.first())
         .cloned();
 
-    ui.columns(2, |columns| {
-        columns[0].set_min_width(280.0);
-        for command in &matches {
-            if columns[0]
-                .selectable_label(
-                    selected
-                        .as_ref()
-                        .is_some_and(|item| item.canonical == command.canonical),
-                    format!("{}  {}", command.canonical, command.display_name),
-                )
-                .clicked()
-            {
-                app.navigate(tutor_core::AppRoute::CommandReference(Some(
-                    CommandId::from(command.canonical.clone()),
-                )));
-            }
-        }
-        columns[1].separator();
-        if let Some(command) = &selected {
-            columns[1].heading(&command.display_name);
-            columns[1].monospace(&command.canonical);
-            columns[1].label(&command.explanation);
-            columns[1].horizontal_wrapped(|ui| {
-                status_pill(ui, &command.category, app.tokens.accent);
-                status_pill(
-                    ui,
-                    &format!("{:?}", command.capability_status),
-                    app.tokens.success,
-                );
+    if responsive_columns(ui.available_width(), 760.0, 1, 2) == 1 {
+        ui.strong(format!("{} matching commands", matches.len()));
+        egui::ScrollArea::vertical()
+            .id_salt("reference-compact-list")
+            .max_height(180.0)
+            .show(ui, |ui| {
+                reference_list(app, ui, &matches, selected.as_ref())
             });
-            if !command.arguments.is_empty() {
-                columns[1].strong("Arguments");
-                for argument in &command.arguments {
-                    columns[1].label(format!("{} — {}", argument.name, argument.kind));
-                }
-            }
-            if let Some(example) = command.examples.first() {
-                columns[1].strong("Rendered example");
-                let result =
-                    app.prepare_reference(&example.source, command.macro_profile.as_deref());
-                app.report(result);
-                if let Some(preview) = &app.reference_preview {
-                    let result = formula_viewport(
-                        &mut columns[1],
-                        &mut app.runtime.renderer,
-                        &preview.layout,
-                        &mut app.reference_interaction,
-                        app.tokens,
-                        app.runtime.settings.formula_scale * 0.8,
-                        0,
-                        true,
-                        &app.runtime.settings.shortcuts.previous_region,
-                        &app.runtime.settings.shortcuts.next_region,
-                        &app.runtime.settings.shortcuts.reference,
-                    );
-                    if let Err(error) = result {
-                        app.runtime.user_error = Some(error.to_string());
-                    }
-                }
-                columns[1].monospace(&example.source);
-                columns[1].small(&example.description);
-            }
-            related_reference(app, &mut columns[1], command);
-        } else {
-            columns[1].label("No reference entry matches this search.");
-        }
-    });
+        ui.separator();
+        reference_detail(app, ui, selected.as_ref());
+    } else {
+        ui.columns(2, |columns| {
+            reference_list(app, &mut columns[0], &matches, selected.as_ref());
+            columns[1].separator();
+            reference_detail(app, &mut columns[1], selected.as_ref());
+        });
+    }
 }
 
 pub(crate) fn achievements(app: &mut TutorApp, ui: &mut Ui) {
@@ -285,7 +239,7 @@ pub(crate) fn achievements(app: &mut TutorApp, ui: &mut Ui) {
     for definition in builtin_achievements() {
         let earned = unlocked.contains(&definition.id);
         egui::Frame::group(ui.style()).show(ui, |ui| {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 status_pill(
                     ui,
                     if earned {
@@ -299,15 +253,88 @@ pub(crate) fn achievements(app: &mut TutorApp, ui: &mut Ui) {
                         app.tokens.muted_text
                     },
                 );
-                ui.vertical(|ui| {
-                    ui.strong(definition.title);
-                    ui.label(definition.description);
-                    ui.small(format!("Rule: {:?}", definition.rule));
-                });
+                ui.strong(definition.title);
             });
+            ui.add(egui::Label::new(definition.description).wrap());
+            ui.small(format!("Rule: {:?}", definition.rule));
         });
         ui.add_space(8.0);
     }
+}
+
+fn reference_list(
+    app: &mut TutorApp,
+    ui: &mut Ui,
+    matches: &[tutor_content::CommandAsset],
+    selected: Option<&tutor_content::CommandAsset>,
+) {
+    for command in matches {
+        if ui
+            .selectable_label(
+                selected.is_some_and(|item| item.canonical == command.canonical),
+                format!("{}  {}", command.canonical, command.display_name),
+            )
+            .clicked()
+        {
+            app.navigate(tutor_core::AppRoute::CommandReference(Some(
+                CommandId::from(command.canonical.clone()),
+            )));
+        }
+    }
+}
+
+fn reference_detail(
+    app: &mut TutorApp,
+    ui: &mut Ui,
+    command: Option<&tutor_content::CommandAsset>,
+) {
+    let Some(command) = command else {
+        ui.label("No reference entry matches this search.");
+        return;
+    };
+    ui.heading(&command.display_name);
+    ui.monospace(&command.canonical);
+    ui.add(egui::Label::new(&command.explanation).wrap());
+    ui.horizontal_wrapped(|ui| {
+        status_pill(ui, &command.category, app.tokens.accent);
+        status_pill(
+            ui,
+            &format!("{:?}", command.capability_status),
+            app.tokens.success,
+        );
+    });
+    if !command.arguments.is_empty() {
+        ui.strong("Arguments");
+        for argument in &command.arguments {
+            ui.label(format!("{} — {}", argument.name, argument.kind));
+        }
+    }
+    if let Some(example) = command.examples.first() {
+        ui.strong("Rendered example");
+        let result = app.prepare_reference(&example.source, command.macro_profile.as_deref());
+        app.report(result);
+        if let Some(preview) = &app.reference_preview {
+            let result = formula_viewport(
+                ui,
+                &mut app.runtime.renderer,
+                &preview.layout,
+                &mut app.reference_interaction,
+                app.tokens,
+                app.runtime.settings.formula_scale * 0.8,
+                0,
+                true,
+                &app.runtime.settings.shortcuts.previous_region,
+                &app.runtime.settings.shortcuts.next_region,
+                &app.runtime.settings.shortcuts.reference,
+            );
+            if let Err(error) = result {
+                app.runtime.user_error = Some(error.to_string());
+            }
+        }
+        ui.monospace(&example.source);
+        ui.small(&example.description);
+    }
+    related_reference(app, ui, command);
 }
 
 fn related_reference(app: &TutorApp, ui: &mut Ui, command: &tutor_content::CommandAsset) {
@@ -363,7 +390,7 @@ fn reset_confirmation(app: &mut TutorApp, ui: &Ui) {
                 "This will delete {label}. Other scopes are preserved."
             ));
             ui.label("Export first if you may want to restore this progress.");
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if ui.button("Cancel — keep everything").clicked() {
                     app.reset_confirmation = None;
                 }

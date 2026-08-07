@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 import sys
 
+from authored_formulas import EXTENSIONS
+
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATED = ROOT / "content" / "generated"
@@ -68,6 +70,20 @@ LESSONS = [
     ("advanced-physics.units", "advanced-physics", "Units and Astrophysics", "Format physical values, units, and orbital relations.", "units.physical", [r"\pu{1.5e-3 mol//L}", r"\pu{@n@ m s-1}", r"\pu{9.81 m//s2}", r"F=\frac{GMm}{r^{2}}", r"L=4\pi R^{2}\sigma T^{4}"], ["advanced-physics", "units", "astrophysics"]),
 ]
 
+_defined_slugs = {lesson[0] for lesson in LESSONS}
+if _defined_slugs != set(EXTENSIONS):
+    raise RuntimeError(
+        "authored extension families differ from lesson families: "
+        f"missing={sorted(_defined_slugs - set(EXTENSIONS))}, "
+        f"extra={sorted(set(EXTENSIONS) - _defined_slugs)}"
+    )
+LESSONS = [
+    (slug, track, title, description, capability, formulas + EXTENSIONS[slug], tags)
+    for slug, track, title, description, capability, formulas, tags in LESSONS
+]
+if any(len(lesson[5]) != 14 for lesson in LESSONS):
+    raise RuntimeError("each lesson must provide exactly fourteen reviewed formula structures")
+
 
 CAPABILITIES = [
     ("symbol.literal", "native"), ("syntax.group", "native"),
@@ -89,6 +105,7 @@ CAPABILITIES = [
     ("quantum.operator", "native"), ("qft.notation", "native"),
     ("physics.classical", "native"), ("physics.continuum", "native"),
     ("chemistry.mhchem", "native"), ("units.physical", "native"),
+    ("proof.tree", "native"),
 ]
 
 TRACK_ENTRY_PREREQUISITE = {
@@ -112,13 +129,13 @@ STANDARD_COMMANDS = r"""
 \leq \geq \neq \equiv \sim \simeq \cong \approx \propto \in \notin \ni \subset \supset \subseteq \supseteq
 \to \mapsto \rightarrow \leftarrow \leftrightarrow \Rightarrow \Leftarrow \Leftrightarrow \Longrightarrow \longrightarrow
 \xrightarrow \hookrightarrow \twoheadrightarrow \uparrow \downarrow \upharpoonright \rightharpoonup \leftharpoonup
-\hat \widehat \bar \overline \tilde \widetilde \dot \ddot \vec \overrightarrow \overbrace \underbrace \overset \underset
-\mathrm \mathbf \mathit \mathbb \mathcal \mathfrak \mathsf \mathtt \boldsymbol \text \operatorname
+\hat \widehat \bar \overline \underline \tilde \widetilde \dot \ddot \vec \overrightarrow \overbrace \underbrace \cancel \overset \underset
+\mathrm \mathbf \mathit \mathbb \mathcal \mathfrak \mathsf \mathtt \boldsymbol \displaystyle \textstyle \text \operatorname
 \, \; \! \quad \qquad \phantom \vphantom \hphantom \smash
-\times \cdot \div \pm \mp \ast \star \circ \bullet \oplus \ominus \otimes \oslash \odot \wedge \vee
+\times \cdot \div \pm \mp \ast \star \circ \bullet \oplus \bigoplus \ominus \otimes \oslash \odot \wedge \vee \cup \setminus
 \partial \nabla \Delta \Box \infty \hbar \ell \Re \Im \angle \perp \parallel
 \forall \exists \nexists \neg \land \lor \implies \iff \vdash \dashv \models \top \bot
-\ker \gcd \hom \arg \det \dim \exp \log \ln \sin \cos \tan \sinh \cosh \min \max
+\ker \gcd \hom \arg \det \dim \exp \log \ln \sin \cos \tan \sinh \cosh \min \max \liminf \limsup \bmod \cdots \dagger
 \alpha \beta \gamma \delta \epsilon \varepsilon \zeta \eta \theta \vartheta \iota \kappa \lambda \mu \nu \xi \pi \rho \sigma \tau \phi \varphi \chi \psi \omega
 \Gamma \Delta \Theta \Lambda \Xi \Pi \Sigma \Upsilon \Phi \Psi \Omega
 \begin \end \matrix \pmatrix \bmatrix \Bmatrix \vmatrix \Vmatrix \smallmatrix \array \cases \aligned \gathered
@@ -133,12 +150,55 @@ def substitute(source: str, index: int) -> str:
     return (source.replace("@v@", first).replace("@w@", second).replace("@n@", str(index % 7 + 2)))
 
 
+def exercise_source(formulas: list[str], exercise_index: int, seed: int) -> str:
+    """Use every authored structure, then finish with seven mixed reviews."""
+    if exercise_index < len(formulas):
+        return substitute(formulas[exercise_index], seed)
+    review_index = exercise_index - len(formulas)
+    left = substitute(formulas[review_index], seed)
+    right = substitute(formulas[(review_index + 5) % len(formulas)], seed + 17)
+    return left + r"\qquad " + right
+
+
+def tutorial_fragment(source: str) -> tuple[str, str]:
+    """Select one load-bearing source fragment for guided completion."""
+    for marker in ("^{", "_{"):
+        start = source.find(marker)
+        if start >= 0:
+            depth = 0
+            for index in range(start + 1, len(source)):
+                if source[index] == "{":
+                    depth += 1
+                elif source[index] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        end = index + 1
+                        return (f"span:{start}..{end}", source[start:end])
+    start = source.find("\\")
+    if start >= 0:
+        end = start + 1
+        while end < len(source) and source[end].isalpha():
+            end += 1
+        if end > start + 1:
+            command = source[start:end]
+            composite = command in ONE_ARGUMENT_COMMANDS or command in TWO_ARGUMENT_COMMANDS
+            composite |= command in {
+                r"\sqrt", r"\left", r"\begin", r"\overset", r"\underset",
+                r"\braket", r"\tag", r"\pmod", r"\xrightarrow", r"\xleftarrow",
+            }
+            if not composite:
+                return (f"span:{start}..{end}", command)
+    return (f"span:0..{len(source)}", source)
+
+
 ONE_ARGUMENT_COMMANDS = {
     r"\hat", r"\widehat", r"\bar", r"\overline", r"\tilde", r"\widetilde",
-    r"\dot", r"\ddot", r"\vec", r"\overrightarrow", r"\mathrm", r"\mathbf",
+    r"\dot", r"\ddot", r"\vec", r"\overrightarrow", r"\underline", r"\cancel",
+    r"\mathrm", r"\mathbf",
     r"\mathit", r"\mathbb", r"\mathcal", r"\mathfrak", r"\mathsf", r"\mathtt",
     r"\boldsymbol", r"\text", r"\operatorname", r"\phantom", r"\vphantom",
-    r"\hphantom", r"\smash", r"\bra", r"\ket", r"\ce", r"\pu",
+    r"\hphantom", r"\smash", r"\displaystyle", r"\textstyle", r"\bra", r"\ket",
+    r"\ce", r"\pu",
 }
 
 TWO_ARGUMENT_COMMANDS = {
@@ -221,7 +281,7 @@ def build_catalog() -> str:
         previous_by_track[track] = skill_id
 
     for capability, status in CAPABILITIES:
-        out.extend(["[[capabilities]]", f"id = {q(capability)}", f"status = {q(status)}", f"description = {q('Reviewed live tutor path for ' + capability.replace('.', ' ') + '.')} ", ""])
+        out.extend(["[[capabilities]]", f"id = {q(capability)}", f"status = {q(status)}", f"description = {q('Reviewed live tutor path for ' + capability.replace('.', ' ') + '.')}", ""])
 
     for lesson_index, (slug, track, title, description, capability, formulas, tags) in enumerate(LESSONS):
         skill_id = skill_for(slug)
@@ -230,6 +290,7 @@ def build_catalog() -> str:
             if slug == "foundation.superscript"
             else substitute(formulas[0], lesson_index)
         )
+        missing_selector, expected_fragment = tutorial_fragment(demonstration)
         notation_profile = "physics.quantum" if "quantum" in tags else "math.default"
         prerequisites = []
         if lesson_index > 0 and LESSONS[lesson_index - 1][1] == track:
@@ -245,8 +306,8 @@ def build_catalog() -> str:
             f"introduces = {array([skill_id, 'math.symbols'] if slug == 'foundation.grouping' else [skill_id])}",
             "mastery_threshold = 0.80", f"challenge_id = {q('challenge.' + str(lesson_index % 20 + 1).zfill(2))}", "",
             "[[lessons.tutorial_steps]]", "kind = \"explain\"", f"command = {q(capability)}", f"text = {q(description)}", "",
-            "[[lessons.tutorial_steps]]", "kind = \"demonstrate\"", f"latex = {q(demonstration)}", f"text = {q('Read the complete structure, then reproduce it from its source.')} ", "",
-            "[[lessons.tutorial_steps]]", "kind = \"complete_fragment\"", f"latex = {q(demonstration)}", "missing_selector = \"path:\"", f"expected_fragment = {q(demonstration)}", "",
+            "[[lessons.tutorial_steps]]", "kind = \"demonstrate\"", f"latex = {q(demonstration)}", f"text = {q('Read the complete structure, then reproduce it from its source.')}", "",
+            "[[lessons.tutorial_steps]]", "kind = \"complete_fragment\"", f"latex = {q(demonstration)}", f"missing_selector = {q(missing_selector)}", f"expected_fragment = {q(expected_fragment)}", "",
             "[[lessons.tutorial_steps]]", "kind = \"produce_with_hover\"", f"exercise_id = {q(slug + '.001')}", "",
             "[[lessons.tutorial_steps]]", "kind = \"produce_without_hover\"", f"exercise_id = {q(slug + '.002')}", "",
             "[[lessons.tutorial_steps]]", "kind = \"mix\"", f"exercise_ids = {array([slug + '.003', slug + '.004', slug + '.005'])}", "",
@@ -254,7 +315,11 @@ def build_catalog() -> str:
         ])
         lesson_exercises = []
         for exercise_index in range(21):
-            source = substitute(formulas[exercise_index % len(formulas)], lesson_index * 23 + exercise_index)
+            source = exercise_source(
+                formulas,
+                exercise_index,
+                lesson_index * 23 + exercise_index,
+            )
             exercise_id = f"{slug}.{exercise_index + 1:03d}"
             if exercise_id == "foundation.superscript.001":
                 source = "x^{2}"
@@ -264,6 +329,8 @@ def build_catalog() -> str:
             if source.endswith("^{2}") and "{" in source:
                 alternatives = [source[:-4] + "^2"]
             required_capabilities = [capability]
+            if r"\begin{prooftree}" in source:
+                required_capabilities.append("proof.tree")
             if exercise_id == "foundation.superscript.001":
                 required_capabilities = [
                     "symbol.literal",
@@ -297,8 +364,15 @@ def build_catalog() -> str:
     for slug, _, title, _, _, _, _ in LESSONS:
         command_entries.append((f"notation:{slug}", title))
     while len(command_entries) < 250:
-        index = len(command_entries) + 1
-        command_entries.append((f"notation:family:{index:03d}", f"Notation family {index:03d}"))
+        index = len(command_entries)
+        lesson = LESSONS[index % len(LESSONS)]
+        round_number = index // len(LESSONS) + 1
+        command_entries.append(
+            (
+                f"notation:{lesson[0]}:pattern:{round_number}",
+                f"{lesson[2]} pattern {round_number}",
+            )
+        )
     for index, (canonical, label) in enumerate(command_entries[:250]):
         lesson = LESSONS[index % len(LESSONS)]
         example = substitute(lesson[5][index % len(lesson[5])], index)
@@ -336,11 +410,11 @@ def build_catalog() -> str:
         out.extend([
             "[[commands]]", f"canonical = {q(canonical)}", "aliases = []",
             f"display_name = {q(label.replace('\\\\', '').replace('\\', '') or 'Grouping')}",
-            f"category = {q(category)}", f"explanation = {q('Reference entry for ' + label + ' in the native tutor path.')} ",
+            f"category = {q(category)}", f"explanation = {q('Reference entry for ' + label + ' in the native tutor path.')}",
             f"skills = {array([command_skill])}", "capability_status = \"native\"",
             *([f"macro_profile = {q(reference_profile)}"] if reference_profile else []), "",
             *argument_lines,
-            "[[commands.examples]]", f"source = {q(example)}", f"description = {q('A reviewed ' + category + ' example.')} ", "",
+            "[[commands.examples]]", f"source = {q(example)}", f"description = {q('A reviewed ' + category + ' example.')}", "",
         ])
 
     exercise_ids = [item[0] for item in all_exercises]
@@ -349,7 +423,7 @@ def build_catalog() -> str:
         out.extend([
             "[[challenges]]", f"id = {q('challenge.' + str(challenge_index + 1).zfill(2))}", "version = 1",
             f"title = {q('Fluency Circuit ' + str(challenge_index + 1))}",
-            f"description = {q('A fixed reviewed sequence spanning the current curriculum band.')} ",
+            f"description = {q('A fixed reviewed sequence spanning the current curriculum band.')}",
             f"exercise_ids = {array(sequence)}", "clean_best_time = true", "",
         ])
 
@@ -365,7 +439,7 @@ def build_catalog() -> str:
         selected = [item[0] for item in all_exercises if predicate(item)]
         out.extend([
             "[[pools]]", f"id = {q(pool_id)}", f"title = {q(title)}",
-            f"description = {q('Deterministic mixed practice for ' + title.lower() + '.')} ",
+            f"description = {q('Deterministic mixed practice for ' + title.lower() + '.')}",
             f"exercise_ids = {array(selected)}", f"tags = {array([pool_id])}", "",
         ])
     return "\n".join(out)
@@ -373,35 +447,36 @@ def build_catalog() -> str:
 
 def build_negative_controls() -> str:
     pairs = [
-        (r"x^{2}", r"x_{2}", "superscript is not a subscript"),
-        (r"\frac{x}{y}", r"\frac{y}{x}", "fraction arguments are ordered"),
-        (r"x\cdot y", r"x\times y", "multiplication glyphs are not implicit aliases"),
-        (r"\sum_{i=1}^{n}i", r"\prod_{i=1}^{n}i", "sum is not product"),
-        (r"x\leq y", r"x\geq y", "relation direction matters"),
-        (r"\sqrt{x}", r"x^{2}", "root is not power"),
-        (r"\int_0^1 x\,dx", r"\int_1^0 x\,dx", "integral bounds are ordered"),
-        (r"A\subseteq B", r"B\subseteq A", "set inclusion direction matters"),
-        (r"[x,p]=i\hbar", r"\{x,p\}=i\hbar", "commutator is not anticommutator"),
-        (r"T^{\mu}{}_{\nu}", r"T_{\mu}{}^{\nu}", "tensor index variance matters"),
+        (r"x^{2}", r"x_{2}", "superscript is not a subscript", "core-structural"),
+        (r"\frac{x}{y}", r"\frac{y}{x}", "fraction arguments are ordered", "core-structural"),
+        (r"x\cdot y", r"x\times y", "multiplication glyphs are not implicit aliases", "core-structural"),
+        (r"\sum_{i=1}^{n}i", r"\prod_{i=1}^{n}i", "sum is not product", "core-structural"),
+        (r"x\leq y", r"x\geq y", "relation direction matters", "core-structural"),
+        (r"\sqrt{x}", r"x^{2}", "root is not power", "core-structural"),
+        (r"\int_0^1 x\,dx", r"\int_1^0 x\,dx", "integral bounds are ordered", "core-structural"),
+        (r"A\subseteq B", r"B\subseteq A", "set inclusion direction matters", "core-structural"),
+        (r"[x,p]=i\hbar", r"\{x,p\}=i\hbar", "commutator is not anticommutator", "core-structural"),
+        (r"T^{\mu}{}_{\nu}", r"T_{\mu}{}^{\nu}", "tensor index variance matters", "core-structural"),
     ]
     for lesson_index, lesson in enumerate(LESSONS):
-        pairs.append(
-            (
-                substitute(lesson[5][0], lesson_index + 41),
-                substitute(lesson[5][1], lesson_index + 42),
-                f"{lesson[0]} uses a different authored structure",
+        for pair_index in range(3):
+            pairs.append(
+                (
+                    lesson[5][pair_index],
+                    lesson[5][pair_index + 5],
+                    f"{lesson[0]} uses a different authored structure",
+                    lesson[0],
+                )
             )
-        )
     out = ["format_version = 1", ""]
-    for index in range(100):
-        canonical, rejected, reason = pairs[index % len(pairs)]
-        suffix = str(index // len(pairs) + 1)
-        family = LESSONS[(index - 10) % len(LESSONS)][0] if index >= 10 else "core-structural"
+    for index, (canonical, rejected, reason, family) in enumerate(pairs[:100]):
+        canonical = substitute(canonical, index + 41)
+        rejected = substitute(rejected, index + 41)
         out.extend([
             "[[controls]]", f"id = {q('negative.' + str(index + 1).zfill(3))}",
             f"family = {q(family)}",
-            f"canonical = {q(canonical + r'\quad ' + suffix)}",
-            f"rejected = {q(rejected + r'\quad ' + suffix)}", f"reason = {q(reason)}",
+            f"canonical = {q(canonical)}",
+            f"rejected = {q(rejected)}", f"reason = {q(reason)}",
             "strictness = \"learning\"", "",
         ])
     return "\n".join(out)
@@ -409,13 +484,19 @@ def build_negative_controls() -> str:
 
 def build_corpus() -> str:
     out = ["format_version = 1", "renderer_version = \"ratex-0.1.14\"", "font_version = \"ratex-katex-fonts-0.1.14\"", ""]
-    for index in range(500):
-        lesson = LESSONS[index % len(LESSONS)]
-        source = substitute(lesson[5][(index // len(LESSONS)) % len(lesson[5])], index + 101)
-        source = source + r"\qquad " + str(index % 19 + 1)
+    reviewed = [
+        (lesson, formula)
+        for lesson in LESSONS
+        for formula in lesson[5]
+    ]
+    if len(reviewed) < 500:
+        raise RuntimeError("renderer corpus requires at least 500 explicit authored formulas")
+    for index, (lesson, formula) in enumerate(reviewed[:500]):
+        source = substitute(formula, index + 101)
         out.extend([
             "[[formulas]]", f"id = {q('corpus.' + str(index + 1).zfill(3))}",
             f"family = {q(lesson[0])}", f"source = {q(source)}", "reviewed = true",
+            *([f"profile = {q('physics.quantum')}"] if "quantum" in lesson[6] else []),
             f"expected_capability = {q(lesson[4])}", "mapping_required = true", "",
         ])
     return "\n".join(out)

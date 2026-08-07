@@ -284,7 +284,7 @@ fn tutorial_requires_the_guided_prelude_before_production_input() {
         Some(TutorialStage::CompleteFragment)
     );
     runtime
-        .tutorial_fragment_changed("x^{2}".to_owned())
+        .tutorial_fragment_changed("^{2}".to_owned())
         .expect("correct fragment input");
     assert!(
         runtime
@@ -329,6 +329,32 @@ fn challenge_hint_opt_in_is_reset_for_each_new_run() {
     runtime.abandon_session().expect("abandon first run");
     runtime.start_challenge(second).expect("second challenge");
     assert!(!runtime.challenge_hints_enabled());
+}
+
+#[test]
+fn clean_challenge_achievement_unlocks_on_the_completing_attempt() {
+    let mut runtime = TutorRuntime::ephemeral().expect("runtime");
+    let challenge_id = runtime.catalog().challenges()[0].id.clone();
+    runtime
+        .start_challenge(challenge_id.clone())
+        .expect("challenge");
+    while matches!(runtime.model().route, tutor_core::AppRoute::Session(_)) {
+        let answer = runtime
+            .current_exercise()
+            .expect("current challenge exercise")
+            .canonical_latex
+            .clone();
+        runtime.answer_changed(answer).expect("answer");
+        runtime
+            .submit_with_response_ms(500, true)
+            .expect("complete challenge prompt");
+    }
+    assert!(
+        runtime
+            .achievements()
+            .iter()
+            .any(|record| { record.achievement_id.as_str() == "achievement.clean_challenge_one" })
+    );
 }
 
 #[test]

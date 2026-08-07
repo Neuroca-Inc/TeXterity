@@ -43,3 +43,16 @@ identifier. Reset actions always name their scope and require confirmation.
 If a database is corrupt, TeXterity preserves it with a `.corrupt-*` suffix,
 creates a fresh database, and reports both the preserved path and the next
 action.
+
+## Accessibility and diagnostics
+
+Settings provides light, dark, system, and high-contrast themes; independent
+UI and formula scaling; reduced motion; configurable shortcuts; and optional
+correct/incorrect sound cues with independent mute and volume. Sound is off by
+default, opens the system audio device only when first used, and never blocks a
+lesson if audio is unavailable.
+
+The diagnostics export contains app, platform, content, and pinned-renderer
+versions plus a bounded list of recent errors. Aggregate progress counts are
+included only after selecting the explicit opt-in checkbox. Raw answers and
+machine identifiers are never included.

@@ -148,6 +148,7 @@ fn parse_list<T: DeserializeOwned>(path: &Path, source: &str, key: &str) -> Cont
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ScanFormulaValidator;
 
     #[cfg(unix)]
     #[test]
@@ -160,5 +161,46 @@ mod tests {
         let error = load_custom_pack(directory.path(), ContentLimits::default())
             .expect_err("symlink should fail");
         assert!(matches!(error, ContentError::UnsafePath(_)));
+    }
+
+    #[test]
+    fn cyclic_custom_pack_is_rejected_without_affecting_built_ins() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let skills = directory.path().join("skills");
+        std::fs::create_dir(&skills).expect("skills directory");
+        std::fs::write(
+            skills.join("cycle.toml"),
+            r#"
+[[skills]]
+id = "cycle.a"
+title = "A"
+description = "First cycle node"
+prerequisites = ["cycle.b"]
+
+[[skills]]
+id = "cycle.b"
+title = "B"
+description = "Second cycle node"
+prerequisites = ["cycle.a"]
+"#,
+        )
+        .expect("cycle fixture");
+
+        let custom = load_custom_pack(directory.path(), ContentLimits::default())
+            .expect("bounded pack loading is separate from validation");
+        let report = custom
+            .validate(&ScanFormulaValidator)
+            .expect_err("cycle must fail validation");
+        let cycle = report
+            .issues
+            .iter()
+            .find(|issue| issue.code == "skill.cycle")
+            .expect("cycle issue");
+        assert!(cycle.message.contains("cycle.a -> cycle.b -> cycle.a"));
+
+        crate::ContentCatalog::built_in()
+            .expect("embedded catalog")
+            .validate(&ScanFormulaValidator)
+            .expect("invalid custom data cannot contaminate built-ins");
     }
 }

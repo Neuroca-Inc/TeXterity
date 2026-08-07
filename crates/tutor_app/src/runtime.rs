@@ -13,6 +13,7 @@ use tutor_storage::{Database, ProgressSummary, ResetScope};
 use crate::clock::{PromptClock, wall_clock_now};
 use crate::planner::{self, EndlessPlanner, PlanContext};
 use crate::settings::AppSettings;
+use crate::sound::SoundCue;
 use crate::tutorial::TutorialState;
 use crate::{AppError, AppPaths, AppResult, PreparedFormula};
 
@@ -30,16 +31,6 @@ pub enum Feedback {
         learner_span: Option<(usize, usize)>,
     },
     Information(String),
-}
-
-/// Small state projection used by integration tests and diagnostics.
-#[derive(Clone, Debug, PartialEq)]
-pub struct RuntimeSnapshot {
-    pub route: AppRoute,
-    pub summary: ProgressSummary,
-    pub tracked_skills: usize,
-    pub completed_lessons: usize,
-    pub current_exercise: Option<ExerciseId>,
 }
 
 /// Stateful native boundary around the pure reducer and synchronous local I/O.
@@ -75,22 +66,13 @@ pub struct TutorRuntime {
     pub(crate) challenge_hints_enabled: bool,
     pub(crate) hinted_regions: BTreeSet<NodeId>,
     pub(crate) pending_attempt: Option<tutor_core::AttemptRecord>,
+    pub(crate) pending_sound: Option<SoundCue>,
     pub(crate) prompt_clock: PromptClock,
     pub(crate) id_counter: u64,
     pub(crate) longest_clean_streak: u32,
 }
 
 impl TutorRuntime {
-    pub fn snapshot(&self) -> RuntimeSnapshot {
-        RuntimeSnapshot {
-            route: self.model.route.clone(),
-            summary: self.summary,
-            tracked_skills: self.skills.len(),
-            completed_lessons: self.lessons.values().filter(|item| item.completed).count(),
-            current_exercise: self.current_exercise_id().cloned(),
-        }
-    }
-
     pub fn model(&self) -> &AppModel {
         &self.model
     }

@@ -4,7 +4,7 @@ use egui::Ui;
 use tutor_core::{AppRoute, MasteryConfig, Mode, SkillId};
 
 use crate::TutorApp;
-use crate::screens::page_title;
+use crate::screens::{page_title, responsive_columns};
 use crate::widgets::status_pill;
 
 pub(crate) fn results(app: &mut TutorApp, ui: &mut Ui) {
@@ -26,24 +26,23 @@ pub(crate) fn results(app: &mut TutorApp, ui: &mut Ui) {
     } else {
         result.first_try_correct_exercises as f32 / result.prompts_reached as f32
     };
-    ui.columns(4, |columns| {
-        metric(
-            &mut columns[0],
-            "Correct",
-            result.correct_exercises.to_string(),
-        );
-        metric(
-            &mut columns[1],
-            "First-try accuracy",
-            format!("{:.0}%", accuracy * 100.0),
-        );
-        metric(
-            &mut columns[2],
+    let metrics = [
+        ("Correct", result.correct_exercises.to_string()),
+        ("First-try accuracy", format!("{:.0}%", accuracy * 100.0)),
+        (
             "Active response time",
             format_duration(result.active_response_ms),
-        );
-        metric(&mut columns[3], "Score", result.score.to_string());
-    });
+        ),
+        ("Score", result.score.to_string()),
+    ];
+    let cards_per_row = responsive_columns(ui.available_width(), 700.0, 2, 4);
+    for row in metrics.chunks(cards_per_row) {
+        ui.columns(cards_per_row, |columns| {
+            for (column, (label, value)) in columns.iter_mut().zip(row) {
+                metric(column, label, value.clone());
+            }
+        });
+    }
     ui.add_space(16.0);
     ui.horizontal_wrapped(|ui| {
         status_pill(
@@ -72,7 +71,7 @@ pub(crate) fn results(app: &mut TutorApp, ui: &mut Ui) {
 
     skill_outcomes(app, ui, result.mode);
     ui.add_space(18.0);
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         if ui.button("Practice another mode").clicked() {
             app.navigate(AppRoute::ModeSelect);
         }

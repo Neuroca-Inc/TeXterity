@@ -1,9 +1,12 @@
+use std::collections::VecDeque;
+
 use eframe::egui;
 use tutor_core::{AppRoute, CommandId, SessionId};
 use tutor_renderer_ratex::FormulaLayout;
 use tutor_storage::ResetScope;
 
 use crate::screens;
+use crate::sound::SoundPlayer;
 use crate::theme::{self, ThemeTokens};
 use crate::{AppResult, FormulaInteraction, TutorRuntime};
 
@@ -26,6 +29,9 @@ pub struct TutorApp {
     pub(crate) reset_confirmation: Option<ResetScope>,
     pub(crate) leave_confirmation: bool,
     pub(crate) session_return: Option<SessionId>,
+    pub(crate) recent_errors: VecDeque<String>,
+    pub(crate) include_progress_in_diagnostics: bool,
+    pub(crate) sound_player: SoundPlayer,
     pub(crate) tokens: ThemeTokens,
 }
 
@@ -33,6 +39,7 @@ impl TutorApp {
     pub fn open(_context: &eframe::CreationContext<'_>) -> AppResult<Self> {
         let paths = crate::AppPaths::discover()?;
         let runtime = TutorRuntime::open(paths)?;
+        let recent_errors = runtime.recovery_notice.clone().into_iter().collect();
         Ok(Self {
             runtime,
             formula_interaction: FormulaInteraction::default(),
@@ -43,14 +50,23 @@ impl TutorApp {
             reset_confirmation: None,
             leave_confirmation: false,
             session_return: None,
+            recent_errors,
+            include_progress_in_diagnostics: false,
+            sound_player: SoundPlayer::default(),
             tokens: ThemeTokens::dark(false),
         })
     }
 
     pub(crate) fn report(&mut self, result: AppResult<()>) {
-        if let Err(error) = result {
-            tracing::error!(error = %error, "application action failed");
-            self.runtime.user_error = Some(error.user_message());
+        match result {
+            Ok(()) => self.play_pending_sound(),
+            Err(error) => {
+                self.runtime.pending_sound = None;
+                tracing::error!(error = %error, "application action failed");
+                let message = error.user_message();
+                self.record_error(message.clone());
+                self.runtime.user_error = Some(message);
+            }
         }
     }
 
@@ -149,58 +165,55 @@ impl TutorApp {
             (!session.phase.is_terminal()).then_some(session.plan.session_id.clone())
         });
         let in_session = active_session.is_some();
-        egui::Panel::top("primary-navigation")
-            .exact_size(58.0)
-            .show(root, |ui| {
-                ui.horizontal_centered(|ui| {
-                    ui.add_space(8.0);
-                    if ui
-                        .selectable_label(route == AppRoute::Home, "TeXterity")
-                        .on_hover_text("Home")
-                        .clicked()
-                    {
-                        if in_session {
-                            self.leave_confirmation = true;
-                        } else {
-                            self.navigate(AppRoute::Home);
-                        }
+        egui::Panel::top("primary-navigation").show(root, |ui| {
+            ui.add_space(8.0);
+            ui.horizontal_wrapped(|ui| {
+                if ui
+                    .selectable_label(route == AppRoute::Home, "TeXterity")
+                    .on_hover_text("Home")
+                    .clicked()
+                {
+                    if in_session {
+                        self.leave_confirmation = true;
+                    } else {
+                        self.navigate(AppRoute::Home);
                     }
-                    ui.separator();
-                    if !in_session {
-                        nav_button(self, ui, "Learn", AppRoute::Curriculum, &route);
-                        nav_button(self, ui, "Modes", AppRoute::ModeSelect, &route);
-                        nav_button(self, ui, "Progress", AppRoute::Progress, &route);
-                        nav_button(
-                            self,
-                            ui,
-                            "Reference",
-                            AppRoute::CommandReference(None),
-                            &route,
-                        );
-                        nav_button(self, ui, "Achievements", AppRoute::Achievements, &route);
-                    } else if active_session.is_some() {
-                        if matches!(route, AppRoute::CommandReference(_) | AppRoute::Settings) {
-                            if ui.button("← Return to session").clicked() {
-                                self.return_to_session();
-                            }
-                        } else {
-                            ui.label(egui::RichText::new("Learning session").strong());
+                }
+                ui.separator();
+                if !in_session {
+                    nav_button(self, ui, "Learn", AppRoute::Curriculum, &route);
+                    nav_button(self, ui, "Modes", AppRoute::ModeSelect, &route);
+                    nav_button(self, ui, "Progress", AppRoute::Progress, &route);
+                    nav_button(
+                        self,
+                        ui,
+                        "Reference",
+                        AppRoute::CommandReference(None),
+                        &route,
+                    );
+                    nav_button(self, ui, "Achievements", AppRoute::Achievements, &route);
+                } else if active_session.is_some() {
+                    if matches!(route, AppRoute::CommandReference(_) | AppRoute::Settings) {
+                        if ui.button("← Return to session").clicked() {
+                            self.return_to_session();
                         }
+                    } else {
+                        ui.label(egui::RichText::new("Learning session").strong());
                     }
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button("⚙ Settings").clicked() {
-                            if in_session {
-                                self.open_auxiliary(AppRoute::Settings);
-                            } else {
-                                self.navigate(AppRoute::Settings);
-                            }
-                        }
-                        if !in_session && ui.button("About").clicked() {
-                            self.navigate(AppRoute::About);
-                        }
-                    });
-                });
+                }
+                if !in_session && ui.button("About").clicked() {
+                    self.navigate(AppRoute::About);
+                }
+                if ui.button("⚙ Settings").clicked() {
+                    if in_session {
+                        self.open_auxiliary(AppRoute::Settings);
+                    } else {
+                        self.navigate(AppRoute::Settings);
+                    }
+                }
             });
+            ui.add_space(8.0);
+        });
     }
 
     fn notices(&mut self, root: &mut egui::Ui) {

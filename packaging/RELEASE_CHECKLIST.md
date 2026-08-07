@@ -2,7 +2,7 @@
 
 Automated CI establishes reproducibility, content/corpus completeness, native
 runtime boundaries, license/advisory policy, cross-platform compilation and
-tests, benchmark compilation, package construction, checksums, and each staged
+tests, benchmark execution, package construction, checksums, and each staged
 binary's `--self-check`.
 
 Before publishing a release candidate, a release operator must also record the

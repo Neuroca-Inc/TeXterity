@@ -331,7 +331,15 @@ fn requires_direct_teaching_region(tree: &MathTree, node: &MathNode) -> bool {
         MathNodeKind::Text(text) => !text.trim().is_empty(),
         MathNodeKind::Command(command) if node.children.is_empty() => !matches!(
             command.name.as_str(),
-            "\\," | "\\;" | "\\!" | "\\quad" | "\\qquad" | "\\notag" | "\\nonumber"
+            "\\,"
+                | "\\;"
+                | "\\!"
+                | "\\quad"
+                | "\\qquad"
+                | "\\middle"
+                | "\\notag"
+                | "\\nonumber"
+                | "\\dashedLine"
         ),
         _ => false,
     }

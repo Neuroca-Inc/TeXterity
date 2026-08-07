@@ -25,3 +25,16 @@ pub enum StorageError {
     #[error("progress import was rejected: {0}")]
     Validation(String),
 }
+
+impl StorageError {
+    pub(crate) fn indicates_corruption(&self) -> bool {
+        match self {
+            Self::Corrupt(_) => true,
+            Self::Sqlite(rusqlite::Error::SqliteFailure(error, _)) => matches!(
+                error.code,
+                rusqlite::ErrorCode::DatabaseCorrupt | rusqlite::ErrorCode::NotADatabase
+            ),
+            _ => false,
+        }
+    }
+}

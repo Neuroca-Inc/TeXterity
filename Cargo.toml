@@ -15,7 +15,7 @@ default-members = ["crates/tutor_app"]
 version = "1.0.0"
 edition = "2024"
 rust-version = "1.95"
-authors = ["TeXterity contributors"]
+authors = ["Justin K. Lietz"]
 license = "MIT"
 
 [workspace.dependencies]
@@ -24,6 +24,7 @@ directories = "6.0"
 eframe = { version = "=0.36.0", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
 egui = "=0.36.0"
 proptest = "1.7"
+rodio = { version = "=0.22.2", default-features = false, features = ["playback", "tracing"] }
 ratex-font = "=0.1.14"
 ratex-font-loader = { version = "=0.1.14", features = ["embed-fonts"] }
 ratex-katex-fonts = "=0.1.14"

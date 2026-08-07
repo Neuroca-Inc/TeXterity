@@ -43,7 +43,7 @@ impl Database {
                 database,
                 recovery: None,
             }),
-            Err(error) if path.exists() => {
+            Err(error) if path.exists() && error.indicates_corruption() => {
                 let preserved_path = corrupt_copy_path(&path);
                 std::fs::rename(&path, &preserved_path)?;
                 let database = Self::open_checked(&path)?;
@@ -127,7 +127,7 @@ impl Database {
             return Ok(());
         }
 
-        if current > 0 {
+        if current > 0 || self.has_existing_schema()? {
             self.backup_before_migration(current)?;
         }
 
@@ -207,6 +207,15 @@ impl Database {
         )?;
         Ok(())
     }
+
+    fn has_existing_schema(&self) -> StorageResult<bool> {
+        let count: u32 = self.connection.query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+            [],
+            |row| row.get(0),
+        )?;
+        Ok(count > 0)
+    }
 }
 
 pub(crate) fn now_millis() -> i64 {
@@ -225,6 +234,10 @@ fn corrupt_copy_path(path: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tutor_core::{
+        AttemptId, AttemptRecord, ExerciseId, HintLevel, Mode, ProfileId, SessionId,
+        TimestampMillis,
+    };
 
     #[test]
     fn in_memory_database_migrates_and_is_healthy() {
@@ -253,5 +266,82 @@ mod tests {
             .database
             .integrity_check()
             .expect("replacement should be healthy");
+    }
+
+    #[test]
+    fn version_zero_attempt_survives_migration_and_gets_a_backup() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let path = directory.path().join("progress.db");
+        let attempt = AttemptRecord {
+            id: AttemptId::from("attempt.pre-v1"),
+            session_id: SessionId::from("session.pre-v1"),
+            profile_id: ProfileId::from("profile.pre-v1"),
+            exercise_id: ExerciseId::from("foundation.superscript.001"),
+            content_version: 1,
+            mode: Mode::Learning,
+            started_at: TimestampMillis::new(1_000),
+            response_ms: 900,
+            correct: true,
+            hint_level: HintLevel::None,
+            submissions: 1,
+            diagnostic_category: None,
+        };
+        let fixture = Connection::open(&path).expect("fixture database");
+        fixture
+            .execute_batch(
+                "CREATE TABLE exercise_attempts (\n\
+                     id_json TEXT PRIMARY KEY,\n\
+                     profile_id_json TEXT NOT NULL,\n\
+                     exercise_id_json TEXT NOT NULL,\n\
+                     payload_json TEXT NOT NULL\n\
+                 );\n\
+                 PRAGMA user_version = 0;",
+            )
+            .expect("pre-v1 schema");
+        fixture
+            .execute(
+                "INSERT INTO exercise_attempts VALUES (?1, ?2, ?3, ?4)",
+                (
+                    serde_json::to_string(&attempt.id).expect("attempt id"),
+                    serde_json::to_string(&attempt.profile_id).expect("profile id"),
+                    serde_json::to_string(&attempt.exercise_id).expect("exercise id"),
+                    serde_json::to_string(&attempt).expect("attempt payload"),
+                ),
+            )
+            .expect("pre-v1 attempt");
+        drop(fixture);
+
+        let outcome = Database::open(&path).expect("migration");
+        assert!(outcome.recovery.is_none());
+        assert_eq!(
+            outcome
+                .database
+                .recent_attempts(&attempt.profile_id, 10)
+                .expect("migrated attempts"),
+            vec![attempt]
+        );
+        assert!(path.with_extension("v0.bak").exists());
+    }
+
+    #[test]
+    fn newer_schema_is_reported_without_renaming_the_database() {
+        let directory = tempfile::tempdir().expect("temporary directory");
+        let path = directory.path().join("progress.db");
+        let fixture = Connection::open(&path).expect("fixture database");
+        fixture
+            .pragma_update(None, "user_version", LATEST_SCHEMA_VERSION + 1)
+            .expect("newer version fixture");
+        drop(fixture);
+
+        let error = Database::open(&path).expect_err("newer schema must be rejected");
+        assert!(matches!(error, StorageError::Validation(_)));
+        assert!(path.exists(), "unsupported data must remain in place");
+        assert_eq!(
+            std::fs::read_dir(directory.path())
+                .expect("fixture directory")
+                .count(),
+            1,
+            "unsupported schema must not be mislabeled as corruption"
+        );
     }
 }

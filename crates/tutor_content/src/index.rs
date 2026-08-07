@@ -8,7 +8,6 @@ use crate::{ContentError, ContentResult, FormulaValidator, ValidationReport};
 
 #[derive(Deserialize)]
 struct BuiltInCatalog {
-    #[allow(dead_code)]
     content_version: u32,
     #[allow(dead_code)]
     renderer_version: String,
@@ -25,6 +24,7 @@ struct BuiltInCatalog {
 /// Fully indexed immutable runtime content.
 #[derive(Debug, Clone, Default)]
 pub struct ContentCatalog {
+    content_version: u32,
     pub(crate) skills: Vec<Skill>,
     pub(crate) lessons: Vec<Lesson>,
     pub(crate) commands: Vec<CommandAsset>,
@@ -45,6 +45,7 @@ impl ContentCatalog {
             include_str!("../../../content/generated/catalog.toml"),
         )?;
         let mut catalog = Self {
+            content_version: source.content_version,
             skills: source.skills,
             lessons: source.lessons,
             commands: source.commands,
@@ -123,6 +124,11 @@ impl ContentCatalog {
             self.challenges.len(),
             self.pools.len(),
         )
+    }
+
+    /// Version of the embedded catalog, or zero for an unversioned custom pack.
+    pub const fn content_version(&self) -> u32 {
+        self.content_version
     }
 
     pub(crate) fn rebuild_indexes(&mut self) {

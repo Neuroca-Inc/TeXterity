@@ -14,7 +14,7 @@ pub(crate) fn settings(app: &mut TutorApp, ui: &mut Ui) {
     );
     let settings = app.runtime.settings_mut();
     ui.heading("Appearance and accessibility");
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label("Theme");
         ui.radio_value(&mut settings.theme, ThemeChoice::System, "System");
         ui.radio_value(&mut settings.theme, ThemeChoice::Light, "Light");
@@ -66,6 +66,18 @@ pub(crate) fn settings(app: &mut TutorApp, ui: &mut Ui) {
     );
     ui.label("Raw answers are not stored in progress records and debug logging is off by default.");
     ui.label("TeXterity has no account, telemetry, or network requirement for normal use.");
+    ui.checkbox(
+        &mut app.include_progress_in_diagnostics,
+        "Include aggregate progress counts in diagnostics export",
+    );
+    ui.label(format!(
+        "Diagnostics export: {}",
+        app.runtime.paths().default_diagnostics.display()
+    ));
+    if ui.button("Export Diagnostics").clicked() {
+        let result = app.export_diagnostics();
+        app.report(result);
+    }
     ui.add_space(10.0);
     if ui.button("Save settings locally").clicked() {
         let result = app.runtime.save_settings();
@@ -145,7 +157,7 @@ fn confirm_all_reset(app: &mut TutorApp, ui: &Ui) {
         .show(ui.ctx(), |ui| {
             ui.label("This deletes attempts, mastery, lesson progress, challenge records, achievements, and settings for the local profile.");
             ui.label("Cancel preserves every record. Export first if you may need recovery.");
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if ui.button("Cancel — preserve profile").clicked() {
                     app.reset_confirmation = None;
                 }

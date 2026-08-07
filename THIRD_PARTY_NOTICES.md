@@ -1,5 +1,9 @@
 # Third-party notices
 
+TeXterity uses Rodio `0.22.2` and its CPAL audio backend for optional native
+feedback tones. Rodio is licensed under MIT or Apache-2.0; CPAL is licensed
+under Apache-2.0.
+
 TeXterity uses RaTeX `0.1.14` parser, layout, font, renderer, and SVG crates
 under the MIT license. The executable embeds `KaTeX_*.ttf` files distributed by
 the `ratex-katex-fonts` crate. Those font binaries come from the KaTeX project

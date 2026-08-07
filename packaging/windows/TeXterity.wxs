@@ -26,6 +26,7 @@
         <Directory Id="DOCUMENTATIONFOLDER" Name="documentation">
           <Component Id="DocumentationFiles" Guid="1A2384EF-564A-49A5-972B-1F4885512700">
             <File Id="Readme" Source="$(StageDir)\share\README.md" />
+            <File Id="Changelog" Source="$(StageDir)\share\CHANGELOG.md" />
             <File Id="License" Source="$(StageDir)\share\LICENSE" />
             <File Id="ThirdPartyNotices" Source="$(StageDir)\share\THIRD_PARTY_NOTICES.md" />
             <File Id="ApplicationIcon" Source="$(StageDir)\share\texterity.svg" KeyPath="yes" />

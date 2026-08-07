@@ -7,12 +7,18 @@ use crate::mapping::parse_layout;
 use crate::mhchem_transport;
 use crate::model::{MathStyle, PedagogicalRegion, RenderError};
 
-const GEOMETRY_EPSILON: f64 = 1.0e-9;
+mod literal;
+mod parity;
+#[cfg(test)]
+mod tests;
+
+use parity::ensure as geometry_parity;
 
 #[derive(Clone, Copy)]
 enum TagWrapper {
     HtmlStyle,
     HtmlStyleAtomGroup,
+    ColorSwitch,
     MhchemColorGroup,
 }
 
@@ -69,7 +75,11 @@ pub(crate) fn map_display_items(
             if mhchem_transport::is_argument_span(source, region.render_span) {
                 &[TagWrapper::MhchemColorGroup]
             } else {
-                &[TagWrapper::HtmlStyle, TagWrapper::HtmlStyleAtomGroup]
+                &[
+                    TagWrapper::HtmlStyle,
+                    TagWrapper::HtmlStyleAtomGroup,
+                    TagWrapper::ColorSwitch,
+                ]
             };
         for wrapper in wrappers {
             let (tagged_source, tags) =
@@ -93,7 +103,11 @@ pub(crate) fn map_display_items(
         // the original script attachment while leaving the base as the only
         // ink that inherits the requested identity.
         if !owners.contains(&Some(region.node_id)) && !has_owned_descendant {
-            for wrapper in [TagWrapper::HtmlStyle, TagWrapper::HtmlStyleAtomGroup] {
+            for wrapper in [
+                TagWrapper::HtmlStyle,
+                TagWrapper::HtmlStyleAtomGroup,
+                TagWrapper::ColorSwitch,
+            ] {
                 let Some((tagged_source, tags)) =
                     instrument_through_parent(source, region, regions, wrapper)
                 else {
@@ -126,6 +140,7 @@ pub(crate) fn map_display_items(
             apply_tags(canonical, &tagged, &tags, &mut owners, true);
         }
     }
+    literal::map_unambiguous_glyphs(source, canonical, regions, &mut owners);
     Ok(owners)
 }
 
@@ -199,11 +214,16 @@ fn instrument_source_with(
     {
         if let Some(values) = closes.get(&boundary) {
             for span in values {
-                output.push('}');
-                if matches!(wrapper, TagWrapper::HtmlStyleAtomGroup)
-                    || (matches!(wrapper, TagWrapper::HtmlStyle) && span.script_atom)
-                {
-                    output.push('}');
+                match wrapper {
+                    TagWrapper::ColorSwitch => output.push_str("\\color{#000000}"),
+                    _ => {
+                        output.push('}');
+                        if matches!(wrapper, TagWrapper::HtmlStyleAtomGroup)
+                            || (matches!(wrapper, TagWrapper::HtmlStyle) && span.script_atom)
+                        {
+                            output.push('}');
+                        }
+                    }
                 }
             }
         }
@@ -219,6 +239,9 @@ fn instrument_source_with(
                     }
                     TagWrapper::MhchemColorGroup => {
                         write!(output, "\\color{{#{:06X}}}{{", span.tag)
+                    }
+                    TagWrapper::ColorSwitch => {
+                        write!(output, "\\color{{#{:06X}}}", span.tag)
                     }
                 }
                 .map_err(|error| RenderError::InvalidRegion(error.to_string()))?;
@@ -380,165 +403,5 @@ fn apply_target_tag(
         {
             *owner = Some(target);
         }
-    }
-}
-
-fn geometry_parity(canonical: &DisplayList, tagged: &DisplayList) -> Result<(), RenderError> {
-    for (name, left, right) in [
-        ("width", canonical.width, tagged.width),
-        ("height", canonical.height, tagged.height),
-        ("depth", canonical.depth, tagged.depth),
-    ] {
-        if !near(left, right) {
-            return Err(RenderError::GeometryParity(format!(
-                "formula {name} changed from {left:.12} to {right:.12}"
-            )));
-        }
-    }
-    if canonical.items.len() != tagged.items.len() {
-        return Err(RenderError::GeometryParity(format!(
-            "display item count changed from {} to {}",
-            canonical.items.len(),
-            tagged.items.len()
-        )));
-    }
-    for (index, (left, right)) in canonical.items.iter().zip(&tagged.items).enumerate() {
-        if !item_geometry_equal(left, right) {
-            return Err(RenderError::GeometryParity(format!(
-                "display item {index} changed geometry or kind"
-            )));
-        }
-    }
-    Ok(())
-}
-
-fn item_geometry_equal(left: &DisplayItem, right: &DisplayItem) -> bool {
-    match (left, right) {
-        (
-            DisplayItem::GlyphPath {
-                x: ax,
-                y: ay,
-                scale: ascale,
-                font: afont,
-                char_code: achar,
-                ..
-            },
-            DisplayItem::GlyphPath {
-                x: bx,
-                y: by,
-                scale: bscale,
-                font: bfont,
-                char_code: bchar,
-                ..
-            },
-        ) => {
-            near(*ax, *bx)
-                && near(*ay, *by)
-                && near(*ascale, *bscale)
-                && afont == bfont
-                && achar == bchar
-        }
-        (
-            DisplayItem::Line {
-                x: ax,
-                y: ay,
-                width: aw,
-                thickness: at,
-                dashed: ad,
-                ..
-            },
-            DisplayItem::Line {
-                x: bx,
-                y: by,
-                width: bw,
-                thickness: bt,
-                dashed: bd,
-                ..
-            },
-        ) => near(*ax, *bx) && near(*ay, *by) && near(*aw, *bw) && near(*at, *bt) && ad == bd,
-        (
-            DisplayItem::Rect {
-                x: ax,
-                y: ay,
-                width: aw,
-                height: ah,
-                ..
-            },
-            DisplayItem::Rect {
-                x: bx,
-                y: by,
-                width: bw,
-                height: bh,
-                ..
-            },
-        ) => near(*ax, *bx) && near(*ay, *by) && near(*aw, *bw) && near(*ah, *bh),
-        (
-            DisplayItem::Path {
-                x: ax,
-                y: ay,
-                commands: ac,
-                fill: af,
-                ..
-            },
-            DisplayItem::Path {
-                x: bx,
-                y: by,
-                commands: bc,
-                fill: bf,
-                ..
-            },
-        ) => near(*ax, *bx) && near(*ay, *by) && ac == bc && af == bf,
-        _ => false,
-    }
-}
-
-fn near(left: f64, right: f64) -> bool {
-    (left - right).abs() <= GEOMETRY_EPSILON
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use tutor_latex::SourceSpan;
-
-    #[test]
-    fn html_style_tag_is_geometry_transparent_for_large_operator() {
-        let source = r"\sum_{n=1}^{10} n";
-        let canonical = parse_layout(source, MathStyle::Display).unwrap();
-        let region = PedagogicalRegion {
-            node_id: NodeId(1),
-            source_span: SourceSpan::new(0, source.len()),
-            render_span: SourceSpan::new(0, source.len()),
-            expanded_span: Some(SourceSpan::new(0, source.len())),
-            parent: None,
-            depth: 0,
-            pedagogical_priority: 0,
-            keyboard_focusable: true,
-            tooltip: tutor_latex::TooltipMetadata::default(),
-        };
-        let (instrumented, _) = instrument_source(source, &[region]).unwrap();
-        let tagged = parse_layout(&instrumented, MathStyle::Display).unwrap();
-        geometry_parity(&canonical, &tagged).unwrap();
-    }
-
-    #[test]
-    fn physical_unit_base_and_power_transport_separately() {
-        let source = r"\pu{6 m s-1}";
-        let make = |node_id, start, end| PedagogicalRegion {
-            node_id: NodeId(node_id),
-            source_span: SourceSpan::new(start, end),
-            render_span: SourceSpan::new(start, end),
-            expanded_span: Some(SourceSpan::new(start, end)),
-            parent: None,
-            depth: 1,
-            pedagogical_priority: 0,
-            keyboard_focusable: true,
-            tooltip: tutor_latex::TooltipMetadata::default(),
-        };
-        let regions = [make(1, 8, 9), make(2, 9, 11)];
-        let canonical = parse_layout(source, MathStyle::Display).unwrap();
-        let owners = map_display_items(source, MathStyle::Display, &canonical, &regions).unwrap();
-        assert!(owners.contains(&Some(NodeId(1))), "unit base: {owners:?}");
-        assert!(owners.contains(&Some(NodeId(2))), "unit power: {owners:?}");
     }
 }

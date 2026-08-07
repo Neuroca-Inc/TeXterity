@@ -33,9 +33,11 @@ python3 scripts/audit-runtime-boundaries.py
 cargo xtask verify --release
 ```
 
-CI also compiles every benchmark and all six libFuzzer targets. See
+CI executes every benchmark budget and compiles all six libFuzzer targets. See
 [performance verification](docs/PERFORMANCE.md), [fuzzing](fuzz/README.md), and
 [release packaging](packaging/README.md) for the corresponding local commands.
+The [acceptance matrix](docs/ACCEPTANCE_STATUS.md) traces every normative
+`AT-001` through `AT-026` contract to its automated and packaged-host evidence.
 
 See [the architecture walkthrough](docs/architecture/WALKTHROUGH.md) to trace a learner
 answer from the native input widget through scanning, structural grading, the state
