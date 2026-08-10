@@ -288,13 +288,12 @@ pub(crate) fn formula_font_size(
 }
 
 pub(crate) fn feedback_panel(ui: &mut Ui, feedback: Option<&crate::Feedback>, tokens: ThemeTokens) {
-    ui.separator();
-    ui.add_space(6.0);
     match feedback {
         Some(crate::Feedback::Correct { detail }) => {
             ui.horizontal_wrapped(|ui| {
                 ui.label(
                     egui::RichText::new("Correct")
+                        .size(16.0)
                         .strong()
                         .color(tokens.success),
                 );
@@ -311,6 +310,7 @@ pub(crate) fn feedback_panel(ui: &mut Ui, feedback: Option<&crate::Feedback>, to
                 .horizontal_wrapped(|ui| {
                     let response = ui.label(
                         egui::RichText::new("Needs revision")
+                            .size(16.0)
                             .strong()
                             .color(tokens.error),
                     );
@@ -324,7 +324,12 @@ pub(crate) fn feedback_panel(ui: &mut Ui, feedback: Option<&crate::Feedback>, to
         }
         Some(crate::Feedback::Information(message)) => {
             ui.horizontal_wrapped(|ui| {
-                ui.label(egui::RichText::new("Update").strong().color(tokens.accent));
+                ui.label(
+                    egui::RichText::new("Update")
+                        .size(16.0)
+                        .strong()
+                        .color(tokens.accent),
+                );
                 ui.label(message);
             });
         }

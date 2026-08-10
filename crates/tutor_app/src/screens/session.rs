@@ -107,14 +107,6 @@ fn session_header(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::Session
             if hint.clicked() {
                 app.hint_panel_open = !app.hint_panel_open;
             }
-            if !guide_available && session.plan.mode != Mode::Challenge {
-                ui.label(
-                    egui::RichText::new("Hints off")
-                        .size(12.0)
-                        .color(app.tokens.muted_text),
-                )
-                .on_hover_text("This exercise is independent production.");
-            }
             ui.label(format!("{current} / {total}"));
             if session.plan.mode.is_scored() {
                 ui.label(format!("{} pts", session.score.total));
@@ -163,9 +155,10 @@ fn session_header(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::Session
 }
 
 fn production_workbench(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionModel) {
-    const ACTION_HEIGHT: f32 = 52.0;
-    const FEEDBACK_HEIGHT: f32 = 48.0;
-    const EDITOR_HEIGHT: f32 = 148.0;
+    const EDITOR_HEIGHT: f32 = 142.0;
+    const FEEDBACK_HEIGHT: f32 = 50.0;
+    const ACTION_HEIGHT: f32 = 46.0;
+    const SECTION_GAP: f32 = 8.0;
 
     let hints_enabled = hints_enabled(app, session) && app.runtime.tutorial_hover_allowed();
     let exercise_id = session
@@ -177,50 +170,55 @@ fn production_workbench(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::S
     }
 
     let exercise = app.runtime.current_exercise().cloned();
-    let available_size = ui.available_size();
-    let (workbench_rect, _) = ui.allocate_exact_size(available_size, egui::Sense::hover());
-    let action_rect = egui::Rect::from_min_max(
-        egui::pos2(
-            workbench_rect.left(),
-            workbench_rect.bottom() - ACTION_HEIGHT,
-        ),
-        workbench_rect.right_bottom(),
-    );
-    let feedback_rect = egui::Rect::from_min_max(
-        egui::pos2(workbench_rect.left(), action_rect.top() - FEEDBACK_HEIGHT),
-        egui::pos2(workbench_rect.right(), action_rect.top()),
-    );
-    let editor_rect = egui::Rect::from_min_max(
-        egui::pos2(workbench_rect.left(), feedback_rect.top() - EDITOR_HEIGHT),
-        egui::pos2(workbench_rect.right(), feedback_rect.top()),
-    );
-    let prompt_rect = egui::Rect::from_min_max(
-        workbench_rect.left_top(),
-        egui::pos2(workbench_rect.right(), editor_rect.top()),
+
+    if let Some(exercise) = exercise.as_ref() {
+        objective_panel(app, ui, exercise);
+        if !matches!(exercise.prompt_contract, ExerciseContract::VisualReconstruction) {
+            ui.add_space(6.0);
+        }
+    }
+
+    let reserved = EDITOR_HEIGHT + FEEDBACK_HEIGHT + ACTION_HEIGHT + SECTION_GAP * 2.0;
+    let formula_height = (ui.available_height() - reserved).max(120.0);
+    let width = ui.available_width();
+
+    ui.allocate_ui_with_layout(
+        egui::vec2(width, formula_height),
+        Layout::top_down(Align::Min),
+        |ui| {
+            let _ = prompt_surface(app, ui, exercise.as_ref(), hints_enabled);
+        },
     );
 
-    let button_action = fixed_region(ui, action_rect, |ui| action_panel(app, ui, session));
-    fixed_region(ui, feedback_rect, |ui| feedback_region(app, ui));
-    let shortcut_action = fixed_region(ui, editor_rect, |ui| answer_region(app, ui, session));
-    fixed_region(ui, prompt_rect, |ui| {
-        let _ = prompt_surface(app, ui, exercise.as_ref(), hints_enabled);
-    });
+    ui.add_space(SECTION_GAP);
+    let shortcut_action = ui
+        .allocate_ui_with_layout(
+            egui::vec2(width, EDITOR_HEIGHT),
+            Layout::top_down(Align::Min),
+            |ui| answer_region(app, ui, session),
+        )
+        .inner;
+
+    let feedback_width = ui.available_width();
+    ui.allocate_ui_with_layout(
+        egui::vec2(feedback_width, FEEDBACK_HEIGHT),
+        Layout::top_down(Align::Min),
+        |ui| feedback_region(app, ui),
+    );
+
+    ui.add_space(SECTION_GAP);
+    let action_width = ui.available_width();
+    let button_action = ui
+        .allocate_ui_with_layout(
+            egui::vec2(action_width, ACTION_HEIGHT),
+            Layout::top_down(Align::Min),
+            |ui| action_panel(app, ui, session),
+        )
+        .inner;
+
     if let Some(action) = button_action.or(shortcut_action) {
         run_editor_action(app, action);
     }
-}
-
-fn fixed_region<R>(ui: &mut Ui, rect: egui::Rect, add: impl FnOnce(&mut Ui) -> R) -> R {
-    ui.scope_builder(
-        egui::UiBuilder::new()
-            .max_rect(rect)
-            .layout(Layout::top_down(Align::Min)),
-        |ui| {
-            ui.set_clip_rect(rect);
-            add(ui)
-        },
-    )
-    .inner
 }
 
 fn action_panel(
@@ -228,45 +226,41 @@ fn action_panel(
     ui: &mut Ui,
     session: &tutor_core::SessionModel,
 ) -> Option<EditorAction> {
+    let (label, enabled, requested, shortcut_help) = match session.phase {
+        SessionPhase::Submitted => ("Checking…", false, None, None),
+        SessionPhase::FeedbackShown => (
+            "Continue",
+            true,
+            Some(EditorAction::Advance),
+            Some(format!(
+                "{} continues",
+                app.runtime.settings().shortcuts.submit_and_advance
+            )),
+        ),
+        _ => (
+            "Check answer",
+            answer_enabled(session),
+            Some(EditorAction::Submit),
+            Some(format!(
+                "{} checks · {} checks and advances",
+                app.runtime.settings().shortcuts.submit,
+                app.runtime.settings().shortcuts.submit_and_advance
+            )),
+        ),
+    };
+
     let mut action = None;
-    egui::Frame::new()
-        .inner_margin(egui::Margin::symmetric(0, 6))
-        .show(ui, |ui| {
-            ui.horizontal(|ui| {
-                let shortcut = match session.phase {
-                    SessionPhase::FeedbackShown => format!(
-                        "{} continues",
-                        app.runtime.settings().shortcuts.submit_and_advance
-                    ),
-                    _ => format!(
-                        "{} checks  ·  {} checks and advances",
-                        app.runtime.settings().shortcuts.submit,
-                        app.runtime.settings().shortcuts.submit_and_advance
-                    ),
-                };
-                ui.label(
-                    egui::RichText::new(shortcut)
-                        .size(13.0)
-                        .color(app.tokens.muted_text),
-                );
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    let (label, enabled, requested) = match session.phase {
-                        SessionPhase::Submitted => ("Checking structure", false, None),
-                        SessionPhase::FeedbackShown => {
-                            ("Continue", true, Some(EditorAction::Advance))
-                        }
-                        _ => (
-                            "Check answer",
-                            answer_enabled(session),
-                            Some(EditorAction::Submit),
-                        ),
-                    };
-                    if primary_button(ui, label, 154.0, enabled, app.tokens).clicked() {
-                        action = requested;
-                    }
-                });
-            });
-        });
+    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        let response = primary_button(ui, label, 154.0, enabled, app.tokens);
+        let response = if let Some(help) = shortcut_help {
+            response.on_hover_text(help)
+        } else {
+            response
+        };
+        if response.clicked() {
+            action = requested;
+        }
+    });
     action
 }
 
@@ -298,16 +292,6 @@ fn prompt_surface(
     exercise: Option<&Exercise>,
     hints_enabled: bool,
 ) -> Option<()> {
-    if let Some(exercise) = exercise.as_ref() {
-        objective_panel(app, ui, exercise);
-        if !matches!(
-            exercise.prompt_contract,
-            ExerciseContract::VisualReconstruction
-        ) {
-            ui.add_space(4.0);
-        }
-    }
-
     let output = {
         let runtime = &mut app.runtime;
         match runtime.formula.as_ref() {
