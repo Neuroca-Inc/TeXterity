@@ -440,6 +440,7 @@ fn reference_detail(
                 app.runtime.settings.formula_scale * 0.8,
                 0,
                 true,
+                &[],
                 &app.runtime.settings.shortcuts.previous_region,
                 &app.runtime.settings.shortcuts.next_region,
                 &app.runtime.settings.shortcuts.reference,

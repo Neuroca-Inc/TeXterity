@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 
 from authored_formulas import EXTENSIONS
@@ -67,7 +68,7 @@ LESSONS = [
     ("advanced-physics.classical", "advanced-physics", "Classical Fields", "Write mechanics and electromagnetic systems.", "physics.classical", [r"\frac{d}{dt}\frac{\partial L}{\partial \dot{@v@}}-\frac{\partial L}{\partial @v@}=0", r"\nabla\cdot\mathbf{E}=\frac{\rho}{\varepsilon_0}", r"\nabla\times\mathbf{B}=\mu_0\mathbf{J}", r"H=\sum_i p_i\dot{q}_i-L", r"\Box\phi=0"], ["advanced-physics", "classical-physics"]),
     ("advanced-physics.continuum", "advanced-physics", "Continuum and Statistical Physics", "Express stress, flow, and ensembles.", "physics.continuum", [r"\rho\left(\frac{\partial\mathbf{v}}{\partial t}+\mathbf{v}\cdot\nabla\mathbf{v}\right)=-\nabla p", r"\sigma_{ij}=C_{ijkl}\varepsilon_{kl}", r"Z=\sum_s e^{-\beta E_s}", r"S=-k_B\sum_i p_i\ln p_i", r"dU=T\,dS-p\,dV"], ["advanced-physics", "continuum"]),
     ("advanced-physics.chemistry", "advanced-physics", "Chemical Equations", "Use native mhchem reaction notation.", "chemistry.mhchem", [r"\ce{Fe^{2+} + 2e- -> Fe}", r"\ce{2H2 + O2 -> 2H2O}", r"\ce{N2 + 3H2 <=> 2NH3}", r"\ce{^{14}_{6}C -> ^{14}_{7}N + e-}", r"\ce{A ->[k_1] B}"], ["advanced-physics", "chemistry"]),
-    ("advanced-physics.units", "advanced-physics", "Units and Astrophysics", "Format physical values, units, and orbital relations.", "units.physical", [r"\pu{1.5e-3 mol//L}", r"\pu{@n@ m s-1}", r"\pu{9.81 m//s2}", r"F=\frac{GMm}{r^{2}}", r"L=4\pi R^{2}\sigma T^{4}"], ["advanced-physics", "units", "astrophysics"]),
+    ("advanced-physics.units", "advanced-physics", "Units and Astrophysics", "Format physical values, units, and astrophysical constants.", "units.physical", [r"\pu{1.5e-3 mol//L}", r"\pu{@n@ m s-1}", r"\pu{9.81 m//s2}", r"G=\pu{6.674e-11 m3//kg s2}", r"c=\pu{2.998e8 m//s}"], ["advanced-physics", "units", "astrophysics"]),
 ]
 
 _defined_slugs = {lesson[0] for lesson in LESSONS}
@@ -113,6 +114,266 @@ TRACK_ENTRY_PREREQUISITE = {
     "advanced-math": "skill.intermediate.optimization",
     "advanced-physics": "skill.advanced-math.special",
 }
+
+
+# These lesson skills are source-production skills: their exact construct is
+# not always recoverable from pixels alone. Their exercises therefore carry an
+# explicit prompt contract instead of relying on the rendered formula to imply
+# hidden braces, spacing commands, or environment names.
+SOURCE_OBJECTIVE_FAMILIES = {
+    "foundation.grouping",
+    "foundation.delimiters",
+    "intermediate.text-spacing",
+    "intermediate.matrices",
+    "intermediate.cases",
+    "intermediate.aligned",
+    "advanced-physics.chemistry",
+    "advanced-physics.units",
+}
+
+EXACT_SOURCE_EXERCISE_INDEX = 13
+
+TEXT_SPACING_COMMANDS = {
+    r"\text",
+    r"\operatorname",
+    r"\,",
+    r"\:",
+    r"\;",
+    r"\!",
+    r"\quad",
+    r"\qquad",
+    r"\displaystyle",
+    r"\textstyle",
+    r"\phantom",
+    r"\vphantom",
+    r"\hphantom",
+    r"\smash",
+    r"\mathrm",
+    r"\mathbf",
+    r"\mathit",
+    r"\mathbb",
+    r"\mathcal",
+    r"\mathfrak",
+    r"\mathsf",
+    r"\mathtt",
+    r"\boldsymbol",
+}
+
+ARRAY_ENVIRONMENTS = {
+    "array",
+    "matrix",
+    "pmatrix",
+    "bmatrix",
+    "Bmatrix",
+    "vmatrix",
+    "Vmatrix",
+    "smallmatrix",
+    "cases",
+}
+
+
+def source_commands(source: str) -> list[str]:
+    """Return control words/symbols in authored order, without expanding them."""
+    return re.findall(r"\\[A-Za-z]+|\\[^A-Za-z\s]", source)
+
+
+def inline_requirement(
+    kind: str,
+    skill: str,
+    selector: str,
+    label: str,
+    **values: str | int,
+) -> str:
+    fields = [
+        f"kind = {q(kind)}",
+        f"skill = {q(skill)}",
+        f"selector = {q(selector)}",
+        f"label = {q(label)}",
+    ]
+    fields.extend(
+        f"{name} = {q(value) if isinstance(value, str) else value}"
+        for name, value in values.items()
+    )
+    return "{ " + ", ".join(fields) + " }"
+
+
+def occurrence_label(label: str, occurrence: int, total: int) -> str:
+    if total == 1:
+        return label
+    return f"{label} ({occurrence + 1} of {total})"
+
+
+def source_requirements(slug: str, source: str, skill: str) -> list[str]:
+    if slug == "foundation.grouping":
+        return [
+            inline_requirement(
+                "explicit_group",
+                skill,
+                "kind:group#0",
+                "group the highlighted expression with {...}",
+            )
+        ]
+    if slug == "foundation.delimiters":
+        commands = source_commands(source)
+        pair_count = commands.count(r"\left")
+        if pair_count != commands.count(r"\right"):
+            raise RuntimeError(f"unbalanced scalable delimiters in source: {source}")
+        return [
+            inline_requirement(
+                "command",
+                skill,
+                # A scalable delimiter is represented by one Delimited tutor
+                # node linked to \left; \right is verified within that scope.
+                f"command:left#{occurrence}",
+                occurrence_label(
+                    f"use {command} for scalable delimiters", occurrence, pair_count
+                ),
+                command=command,
+                minimum=1,
+            )
+            for occurrence in range(pair_count)
+            for command in (r"\left", r"\right")
+        ]
+    if slug == "intermediate.text-spacing":
+        commands = [
+            command
+            for command in dict.fromkeys(source_commands(source))
+            if command in TEXT_SPACING_COMMANDS
+        ]
+        return [
+            inline_requirement(
+                "command",
+                skill,
+                f"command:{command}#{occurrence}",
+                occurrence_label(
+                    f"use the source construct {command}",
+                    occurrence,
+                    source_commands(source).count(command),
+                ),
+                command=command,
+                minimum=1,
+            )
+            for command in commands
+            for occurrence in range(source_commands(source).count(command))
+        ]
+    if slug in {"intermediate.matrices", "intermediate.cases", "intermediate.aligned"}:
+        environments = re.findall(r"\\begin\{([^}]+)\}", source)
+        # Environment nodes are appended to the tutor tree when their closing
+        # tag is parsed. Use that post-order, not source-opening order, when
+        # assigning kind occurrences (notably equation + split nesting).
+        closed_environments = re.findall(r"\\end\{([^}]+)\}", source)
+        if sorted(environments) != sorted(closed_environments):
+            raise RuntimeError(f"unbalanced environment source: {source}")
+
+        def environment_kind(environment: str) -> str:
+            return "array" if environment in ARRAY_ENVIRONMENTS else "equation_group"
+
+        def environment_selector(environment: str, closing_index: int) -> str:
+            kind = environment_kind(environment)
+            occurrence = sum(
+                environment_kind(closed) == kind
+                for closed in closed_environments[:closing_index]
+            )
+            return f"kind:{kind}#{occurrence}"
+
+        return [
+            inline_requirement(
+                "environment",
+                skill,
+                environment_selector(environment, closing_index),
+                occurrence_label(
+                    f"use the {environment} environment",
+                    closed_environments[:closing_index].count(environment),
+                    closed_environments.count(environment),
+                ),
+                environment=environment,
+                minimum=1,
+            )
+            for closing_index, environment in enumerate(closed_environments)
+        ]
+    if slug == "advanced-physics.chemistry":
+        return [
+            inline_requirement(
+                "command",
+                skill,
+                f"command:ce#{occurrence}",
+                occurrence_label(
+                    r"use \ce for chemistry syntax",
+                    occurrence,
+                    source_commands(source).count(r"\ce"),
+                ),
+                command=r"\ce",
+                minimum=1,
+            )
+            for occurrence in range(source_commands(source).count(r"\ce"))
+        ]
+    if slug == "advanced-physics.units":
+        return [
+            inline_requirement(
+                "command",
+                skill,
+                f"command:pu#{occurrence}",
+                occurrence_label(
+                    r"use \pu for physical-unit syntax",
+                    occurrence,
+                    source_commands(source).count(r"\pu"),
+                ),
+                command=r"\pu",
+                minimum=1,
+            )
+            for occurrence in range(source_commands(source).count(r"\pu"))
+        ]
+    return []
+
+
+def source_objective_instruction(slug: str, source: str) -> str:
+    if slug == "foundation.grouping":
+        objective = "group the highlighted expression using {...}"
+    elif slug == "foundation.delimiters":
+        objective = r"use \left and \right for the scalable delimiters"
+    elif slug == "intermediate.text-spacing":
+        commands = [
+            command
+            for command in dict.fromkeys(source_commands(source))
+            if command in TEXT_SPACING_COMMANDS
+        ]
+        objective = "use " + ", ".join(commands) + " exactly as named"
+    elif slug in {"intermediate.matrices", "intermediate.cases", "intermediate.aligned"}:
+        environments = list(dict.fromkeys(re.findall(r"\\begin\{([^}]+)\}", source)))
+        objective = "use the " + " and ".join(environments) + " environment syntax"
+    elif slug == "advanced-physics.chemistry":
+        objective = r"use \ce for the chemistry source"
+    elif slug == "advanced-physics.units":
+        objective = r"use \pu for the physical-unit source"
+    else:
+        raise RuntimeError(f"no source-objective instruction for {slug}")
+    return f"{objective}."
+
+
+def prompt_contract(slug: str, source: str, skill: str, exercise_index: int) -> tuple[str, str | None]:
+    if slug not in SOURCE_OBJECTIVE_FAMILIES:
+        return ('{ kind = "visual_reconstruction" }', None)
+    if exercise_index == EXACT_SOURCE_EXERCISE_INDEX:
+        instruction = (
+            "Exact-source transcription: reproduce the displayed canonical source exactly; "
+            "every command and grouping mark is part of this drill."
+        )
+        return (
+            "{ kind = \"exact_source\", instruction = " + q(instruction) + " }",
+            "exact_source",
+        )
+    requirements = source_requirements(slug, source, skill)
+    if not requirements:
+        raise RuntimeError(f"{slug} source-objective formula has no requirement: {source}")
+    instruction = source_objective_instruction(slug, source)
+    return (
+        "{ kind = \"syntax_objective\", instruction = "
+        + q(instruction)
+        + ", requirements = ["
+        + ", ".join(requirements)
+        + "] }",
+        None,
+    )
 
 
 def skill_for(lesson_slug: str) -> str:
@@ -267,17 +528,18 @@ def reference_arguments(canonical: str) -> list[tuple[str, str]]:
 
 
 def build_catalog() -> str:
-    out = ["content_version = 1", "renderer_version = \"ratex-0.1.14\"", "font_version = \"ratex-katex-fonts-0.1.14\"", ""]
-    out.extend(["[[skills]]", "id = \"math.symbols\"", "title = \"Mathematical Symbols\"", "description = \"Recognize literal letters, numerals, and common mathematical symbols.\"", "prerequisites = []", ""])
+    out = ["content_version = 2", "renderer_version = \"ratex-0.1.14\"", "font_version = \"ratex-katex-fonts-0.1.14\"", ""]
+    out.extend(["[[skills]]", "id = \"math.symbols\"", "title = \"Mathematical Symbols\"", "description = \"Recognize literal letters, numerals, and common mathematical symbols.\"", "prerequisites = []", "evidence = \"visible_structure\"", ""])
     previous_by_track: dict[str, str] = {}
-    all_exercises: list[tuple[str, str, list[str]]] = []
+    all_exercises: list[tuple[str, str, list[str], bool]] = []
     for slug, track, title, description, capability, formulas, tags in LESSONS:
         prerequisite = previous_by_track.get(track) or TRACK_ENTRY_PREREQUISITE.get(track)
         prerequisites = [prerequisite] if prerequisite else []
         skill_id = skill_for(slug)
         if slug == "foundation.superscript":
             prerequisites.append("math.symbols")
-        out.extend(["[[skills]]", f"id = {q(skill_id)}", f"title = {q(title)}", f"description = {q(description)}", f"prerequisites = {array(prerequisites)}", ""])
+        evidence = "source_objective" if slug in SOURCE_OBJECTIVE_FAMILIES else "visible_structure"
+        out.extend(["[[skills]]", f"id = {q(skill_id)}", f"title = {q(title)}", f"description = {q(description)}", f"prerequisites = {array(prerequisites)}", f"evidence = {q(evidence)}", ""])
         previous_by_track[track] = skill_id
 
     for capability, status in CAPABILITIES:
@@ -300,7 +562,7 @@ def build_catalog() -> str:
         if slug == "foundation.superscript":
             prerequisites.append("math.symbols")
         out.extend([
-            "[[lessons]]", f"id = {q(slug)}", "version = 1", f"track = {q(track)}",
+            "[[lessons]]", f"id = {q(slug)}", "version = 2", f"track = {q(track)}",
             f"title = {q(title)}", f"description = {q(description)}",
             f"prerequisites = {array(prerequisites)}",
             f"introduces = {array([skill_id, 'math.symbols'] if slug == 'foundation.grouping' else [skill_id])}",
@@ -323,10 +585,12 @@ def build_catalog() -> str:
             exercise_id = f"{slug}.{exercise_index + 1:03d}"
             if exercise_id == "foundation.superscript.001":
                 source = "x^{2}"
+            contract, strictness = prompt_contract(slug, source, skill_id, exercise_index)
+            exact_source = strictness == "exact_source"
             lesson_exercises.append(exercise_id)
-            all_exercises.append((exercise_id, track, tags))
+            all_exercises.append((exercise_id, track, tags, not exact_source))
             alternatives = []
-            if source.endswith("^{2}") and "{" in source:
+            if not exact_source and source.endswith("^{2}") and "{" in source:
                 alternatives = [source[:-4] + "^2"]
             required_capabilities = [capability]
             if r"\begin{prooftree}" in source:
@@ -338,12 +602,14 @@ def build_catalog() -> str:
                     "scripts.superscript",
                 ]
             out.extend([
-                "[[lessons.exercises]]", f"id = {q(exercise_id)}", "version = 1",
+                "[[lessons.exercises]]", f"id = {q(exercise_id)}", "version = 2",
                 f"canonical_latex = {q(source)}", f"accepted_alternatives = {array(alternatives)}",
                 f"skills = {array([skill_id, 'math.symbols'] if slug == 'foundation.grouping' else [skill_id])}",
                 f"difficulty = {min(10, 1 + lesson_index // 4 + exercise_index // 8)}",
                 f"target_time_ms = {7000 + min(lesson_index, 20) * 800 + (exercise_index % 5) * 1000}",
-                f"explanation = {q(description)}", "allowed_modes = [\"tutorial\", \"learning\", \"challenge\", \"endless\", \"focus\"]",
+                f"explanation = {q(description)}", f"prompt_contract = {contract}",
+                *(["strictness_override = \"exact_source\""] if exact_source else []),
+                "allowed_modes = [\"tutorial\", \"learning\", \"focus\"]" if exact_source else "allowed_modes = [\"tutorial\", \"learning\", \"challenge\", \"endless\", \"focus\"]",
                 f"tags = {array(tags)}", f"notation_profile = {q(notation_profile)}",
                 f"required_capabilities = {array(required_capabilities)}", "render_surface = \"math_display\"", "",
             ])
@@ -417,7 +683,7 @@ def build_catalog() -> str:
             "[[commands.examples]]", f"source = {q(example)}", f"description = {q('A reviewed ' + category + ' example.')}", "",
         ])
 
-    exercise_ids = [item[0] for item in all_exercises]
+    exercise_ids = [item[0] for item in all_exercises if item[3]]
     for challenge_index in range(20):
         sequence = [exercise_ids[(challenge_index * 31 + offset * 17) % len(exercise_ids)] for offset in range(12)]
         out.extend([
@@ -436,7 +702,7 @@ def build_catalog() -> str:
         ("general-advanced", "General Advanced", lambda item: item[1].startswith("advanced")),
     ]
     for pool_id, title, predicate in pool_rules:
-        selected = [item[0] for item in all_exercises if predicate(item)]
+        selected = [item[0] for item in all_exercises if item[3] and predicate(item)]
         out.extend([
             "[[pools]]", f"id = {q(pool_id)}", f"title = {q(title)}",
             f"description = {q('Deterministic mixed practice for ' + title.lower() + '.')}",
@@ -446,17 +712,76 @@ def build_catalog() -> str:
 
 
 def build_negative_controls() -> str:
+    objective_pairs = [
+        (
+            "foundation.grouping",
+            r"{x+z}",
+            r"x+z",
+            "explicit grouping is source evidence even when the math is equivalent",
+        ),
+        (
+            "foundation.delimiters",
+            r"\left(x+1\right)",
+            r"(x+1)",
+            "scalable delimiters require the named source commands",
+        ),
+        (
+            "intermediate.text-spacing",
+            r"x\quad y",
+            r"x y",
+            "the spacing objective requires the named source command",
+        ),
+        (
+            "intermediate.matrices",
+            r"\begin{pmatrix}x&y\\1&2\end{pmatrix}",
+            r"\begin{matrix}x&y\\1&2\end{matrix}",
+            "the matrix objective requires the named environment",
+        ),
+        (
+            "intermediate.cases",
+            r"f(x)=\begin{cases}x,&x>0\\0,&x\leq0\end{cases}",
+            r"f(x)=\left\{\begin{array}{ll}x,&x>0\\0,&x\leq0\end{array}\right.",
+            "the cases objective requires the cases environment",
+        ),
+        (
+            "intermediate.aligned",
+            r"\begin{aligned}x+y&=2\\x-y&=0\end{aligned}",
+            r"\begin{array}{rcl}x+y&=&2\\x-y&=&0\end{array}",
+            "the alignment objective requires the aligned environment",
+        ),
+        (
+            "advanced-physics.chemistry",
+            r"\ce{2H2 + O2 -> 2H2O}",
+            r"2H_2+O_2\to2H_2O",
+            "chemistry source evidence requires the chemistry command",
+        ),
+        (
+            "advanced-physics.units",
+            r"\pu{9.81 m//s2}",
+            r"9.81\,\mathrm{m}/\mathrm{s}^{2}",
+            "unit source evidence requires the physical-unit command",
+        ),
+    ]
     pairs = [
-        (r"x^{2}", r"x_{2}", "superscript is not a subscript", "core-structural"),
-        (r"\frac{x}{y}", r"\frac{y}{x}", "fraction arguments are ordered", "core-structural"),
-        (r"x\cdot y", r"x\times y", "multiplication glyphs are not implicit aliases", "core-structural"),
-        (r"\sum_{i=1}^{n}i", r"\prod_{i=1}^{n}i", "sum is not product", "core-structural"),
-        (r"x\leq y", r"x\geq y", "relation direction matters", "core-structural"),
-        (r"\sqrt{x}", r"x^{2}", "root is not power", "core-structural"),
-        (r"\int_0^1 x\,dx", r"\int_1^0 x\,dx", "integral bounds are ordered", "core-structural"),
-        (r"A\subseteq B", r"B\subseteq A", "set inclusion direction matters", "core-structural"),
-        (r"[x,p]=i\hbar", r"\{x,p\}=i\hbar", "commutator is not anticommutator", "core-structural"),
-        (r"T^{\mu}{}_{\nu}", r"T_{\mu}{}^{\nu}", "tensor index variance matters", "core-structural"),
+        (
+            canonical,
+            rejected,
+            reason,
+            family,
+            source_requirements(family, canonical, skill_for(family)),
+        )
+        for family, canonical, rejected, reason in objective_pairs
+    ] + [
+        (r"x^{2}", r"x_{2}", "superscript is not a subscript", "core-structural", []),
+        (r"\frac{x}{y}", r"\frac{y}{x}", "fraction arguments are ordered", "core-structural", []),
+        (r"x\cdot y", r"x\times y", "multiplication glyphs are not implicit aliases", "core-structural", []),
+        (r"\sum_{i=1}^{n}i", r"\prod_{i=1}^{n}i", "sum is not product", "core-structural", []),
+        (r"x\leq y", r"x\geq y", "relation direction matters", "core-structural", []),
+        (r"\sqrt{x}", r"x^{2}", "root is not power", "core-structural", []),
+        (r"\int_0^1 x\,dx", r"\int_1^0 x\,dx", "integral bounds are ordered", "core-structural", []),
+        (r"A\subseteq B", r"B\subseteq A", "set inclusion direction matters", "core-structural", []),
+        (r"[x,p]=i\hbar", r"\{x,p\}=i\hbar", "commutator is not anticommutator", "core-structural", []),
+        (r"T^{\mu}{}_{\nu}", r"T_{\mu}{}^{\nu}", "tensor index variance matters", "core-structural", []),
     ]
     for lesson_index, lesson in enumerate(LESSONS):
         for pair_index in range(3):
@@ -466,10 +791,11 @@ def build_negative_controls() -> str:
                     lesson[5][pair_index + 5],
                     f"{lesson[0]} uses a different authored structure",
                     lesson[0],
+                    [],
                 )
             )
     out = ["format_version = 1", ""]
-    for index, (canonical, rejected, reason, family) in enumerate(pairs[:100]):
+    for index, (canonical, rejected, reason, family, requirements) in enumerate(pairs[:100]):
         canonical = substitute(canonical, index + 41)
         rejected = substitute(rejected, index + 41)
         out.extend([
@@ -477,6 +803,7 @@ def build_negative_controls() -> str:
             f"family = {q(family)}",
             f"canonical = {q(canonical)}",
             f"rejected = {q(rejected)}", f"reason = {q(reason)}",
+            *(["source_requirements = [" + ", ".join(requirements) + "]"] if requirements else []),
             "strictness = \"learning\"", "",
         ])
     return "\n".join(out)

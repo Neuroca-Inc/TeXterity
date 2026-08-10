@@ -194,22 +194,22 @@ fn remove_insignificant_whitespace(source: &str) -> String {
     output
 }
 
-fn structural_key_for(tree: &MathTree, id: NodeId, options: &NormalizationOptions) -> String {
+pub(crate) fn structural_key_for(
+    tree: &MathTree,
+    id: NodeId,
+    options: &NormalizationOptions,
+) -> String {
     let node = tree
         .node(id)
         .expect("normalization only traverses IDs owned by the tree");
     match &node.kind {
         MathNodeKind::Row(children) => {
-            if children.len() == 1 {
-                structural_key_for(tree, children[0], options)
-            } else {
-                composite_key(
-                    "row",
-                    children
-                        .iter()
-                        .map(|child| structural_key_for(tree, *child, options)),
-                )
-            }
+            let meaningful_children: Vec<_> = children
+                .iter()
+                .copied()
+                .filter(|child| !is_ignored_spacing_node(tree, *child, options))
+                .collect();
+            structural_key_for_sequence(tree, &meaningful_children, options)
         }
         MathNodeKind::Group(body) => structural_key_for(tree, *body, options),
         MathNodeKind::Symbol(symbol) => atom_key("symbol", &symbol.source),
@@ -283,9 +283,10 @@ fn structural_key_for(tree: &MathTree, id: NodeId, options: &NormalizationOption
                 |node| structural_key_for(tree, node, options)
             )
         ),
-        MathNodeKind::Delimited { left, body, right } => composite_key(
-            &format!("delimited:{}:{}", left.0, right.0),
-            [structural_key_for(tree, *body, options)],
+        MathNodeKind::Delimited { left, body, right } => delimiter_key(
+            &normalized_delimiter(&left.0),
+            &normalized_delimiter(&right.0),
+            structural_key_for(tree, *body, options),
         ),
         MathNodeKind::Accent { kind, body } => composite_key(
             &format!("accent:{}", accent_name(kind)),
@@ -348,6 +349,154 @@ fn structural_key_for(tree: &MathTree, id: NodeId, options: &NormalizationOption
     }
 }
 
+fn structural_key_for_sequence(
+    tree: &MathTree,
+    children: &[NodeId],
+    options: &NormalizationOptions,
+) -> String {
+    let mut parts = Vec::new();
+    let mut index = 0;
+    while index < children.len() {
+        if let Some((closing, right)) = fixed_delimiter_end(tree, children, index, options) {
+            let body = structural_key_for_sequence(tree, &children[index + 1..closing], options);
+            let left = delimiter_atom(tree, children[index], options)
+                .expect("fixed delimiter search starts on an opening delimiter");
+            parts.push(delimiter_key(&left, &right, body));
+            index = closing + 1;
+        } else {
+            parts.push(structural_key_for(tree, children[index], options));
+            index += 1;
+        }
+    }
+    if parts.len() == 1 {
+        parts.pop().expect("one structural part")
+    } else {
+        composite_key("row", parts)
+    }
+}
+
+fn fixed_delimiter_end(
+    tree: &MathTree,
+    children: &[NodeId],
+    start: usize,
+    options: &NormalizationOptions,
+) -> Option<(usize, String)> {
+    let opening = delimiter_atom(tree, *children.get(start)?, options)?;
+    let expected = matching_right_delimiter(&opening)?.to_owned();
+    let mut stack = vec![expected];
+    for (index, child) in children.iter().copied().enumerate().skip(start + 1) {
+        let Some(delimiter) = delimiter_atom(tree, child, options) else {
+            continue;
+        };
+        if stack.last().is_some_and(|right| *right == delimiter) {
+            stack.pop();
+            if stack.is_empty() {
+                return Some((index, delimiter));
+            }
+        } else if let Some(right) = matching_right_delimiter(&delimiter) {
+            stack.push(right.to_owned());
+        }
+    }
+    None
+}
+
+fn delimiter_atom(tree: &MathTree, id: NodeId, options: &NormalizationOptions) -> Option<String> {
+    let node = tree.node(id)?;
+    let source = match &node.kind {
+        MathNodeKind::Symbol(symbol) => symbol.source.as_str(),
+        MathNodeKind::Command(call)
+            if call.arguments.is_empty() && call.optional_arguments.is_empty() =>
+        {
+            canonical_command(&call.name, options)
+        }
+        _ => return None,
+    };
+    let delimiter = normalized_delimiter(source);
+    (matching_right_delimiter(&delimiter).is_some() || is_right_delimiter(&delimiter))
+        .then_some(delimiter)
+}
+
+fn normalized_delimiter(delimiter: &str) -> String {
+    match delimiter {
+        "\\vert" => "|".to_owned(),
+        "\\lVert" | "\\rVert" | "\\Vert" | "\\|" => "\\Vert".to_owned(),
+        other => other.to_owned(),
+    }
+}
+
+fn matching_right_delimiter(left: &str) -> Option<&'static str> {
+    match left {
+        "(" => Some(")"),
+        "[" => Some("]"),
+        "<" => Some(">"),
+        "\\{" => Some("\\}"),
+        "\\langle" => Some("\\rangle"),
+        "\\lfloor" => Some("\\rfloor"),
+        "\\lceil" => Some("\\rceil"),
+        "|" => Some("|"),
+        "\\Vert" => Some("\\Vert"),
+        _ => None,
+    }
+}
+
+fn is_right_delimiter(delimiter: &str) -> bool {
+    matches!(
+        delimiter,
+        ")" | "]" | ">" | "\\}" | "\\rangle" | "\\rfloor" | "\\rceil" | "|" | "\\Vert"
+    )
+}
+
+fn delimiter_key(left: &str, right: &str, body: String) -> String {
+    composite_key(&format!("delimited:{left}:{right}"), [body])
+}
+
+pub(crate) fn is_ignored_spacing_node(
+    tree: &MathTree,
+    id: NodeId,
+    options: &NormalizationOptions,
+) -> bool {
+    if options.spacing_is_essential {
+        return false;
+    }
+    tree.node(id).is_some_and(|node| match &node.kind {
+        MathNodeKind::Command(call) => is_explicit_spacing_command(&call.name),
+        _ => false,
+    })
+}
+
+/// Fixed-width and named math-space commands whose spelling is pedagogical
+/// only when an exercise explicitly makes spacing essential. Commands whose
+/// width is supplied by an argument (for example `\hspace{...}`) are excluded:
+/// their argument remains part of the parsed structure and cannot be erased as
+/// a single atom by this normalizer.
+pub(crate) fn is_explicit_spacing_command(name: &str) -> bool {
+    matches!(
+        name,
+        "\\ "
+            | "\\,"
+            | "\\:"
+            | "\\>"
+            | "\\;"
+            | "\\!"
+            | "\\/"
+            | "\\quad"
+            | "\\qquad"
+            | "\\enspace"
+            | "\\enskip"
+            | "\\thinspace"
+            | "\\negthinspace"
+            | "\\medspace"
+            | "\\negmedspace"
+            | "\\thickspace"
+            | "\\negthickspace"
+            | "\\space"
+            | "\\nobreakspace"
+            | "\\hfil"
+            | "\\hfill"
+            | "\\hss"
+    )
+}
+
 fn canonical_command<'a>(name: &'a str, options: &'a NormalizationOptions) -> &'a str {
     if options.strictness == Strictness::Learning {
         options
@@ -404,5 +553,45 @@ mod tests {
         let normalized = normalize("x + \\text{two  words}", &NormalizationOptions::default())
             .expect("normalized");
         assert!(normalized.source.contains("two  words"));
+    }
+
+    #[test]
+    fn nonessential_explicit_spacing_is_absent_from_structural_keys() {
+        let options = NormalizationOptions::default();
+        let compact = normalize("xy", &options).expect("compact source");
+        for spaced in [
+            r"x\,y",
+            r"x\:y",
+            r"x\;y",
+            r"x\!y",
+            r"x\quad y",
+            r"x\qquad y",
+            r"x\thinspace y",
+            r"x\negmedspace y",
+        ] {
+            assert_eq!(
+                normalize(spaced, &options)
+                    .expect("spaced source")
+                    .structural_key,
+                compact.structural_key,
+                "{spaced} should be structurally spacing-insensitive"
+            );
+        }
+    }
+
+    #[test]
+    fn essential_spacing_remains_source_significant() {
+        let options = NormalizationOptions {
+            spacing_is_essential: true,
+            ..NormalizationOptions::default()
+        };
+        assert_ne!(
+            normalize(r"x\,y", &options)
+                .expect("spaced source")
+                .structural_key,
+            normalize("xy", &options)
+                .expect("compact source")
+                .structural_key
+        );
     }
 }

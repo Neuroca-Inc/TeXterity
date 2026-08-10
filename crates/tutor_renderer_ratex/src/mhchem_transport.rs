@@ -22,10 +22,8 @@ pub(crate) fn is_unit_power_fragment(source: &str, span: SourceSpan) -> bool {
         return false;
     };
     (fragment.starts_with(['+', '-']) || fragment.chars().all(|ch| ch.is_ascii_digit()))
-        && source
-            .get(argument.opening + 1..span.start)
-            .and_then(|prefix| prefix.chars().next_back())
-            .is_some_and(char::is_alphabetic)
+        && span.start > argument.opening + 1
+        && has_unit_name_before(source, span.start)
 }
 
 /// Reproduce RaTeX's public mhchem lowering and locate the lowered TeX owned
@@ -46,8 +44,12 @@ pub(crate) fn lower_target(source: &str, region: &PedagogicalRegion) -> Option<L
     let relative_start = exact_span.start.checked_sub(argument.opening + 1)?;
     let relative_end = exact_span.end.checked_sub(argument.opening + 1)?;
     let raw_prefix = raw_argument.get(..relative_start)?;
-    let occurrence = fragment_occurrence(raw_argument, relative_start, fragment);
     let unit_power = is_unit_power_fragment(source, exact_span);
+    let occurrence = if unit_power {
+        unit_power_occurrence(raw_argument, relative_start, fragment)
+    } else {
+        fragment_occurrence(raw_argument, relative_start, fragment)
+    };
     let attached_unit_power_end = (argument.mode == "pu"
         && fragment.chars().all(char::is_alphabetic))
     .then(|| unit_power_end(raw_argument, relative_end))
@@ -194,6 +196,34 @@ fn fragment_occurrence(source: &str, before: usize, fragment: &str) -> usize {
         .count()
 }
 
+fn unit_power_occurrence(source: &str, before: usize, fragment: &str) -> usize {
+    let Some(prefix) = source.get(..before) else {
+        return 0;
+    };
+    prefix
+        .match_indices(fragment)
+        .filter(|(start, _)| has_unit_name_before(source, *start))
+        .count()
+}
+
+fn has_unit_name_before(source: &str, power_start: usize) -> bool {
+    let Some(prefix) = source.get(..power_start) else {
+        return false;
+    };
+    let mut unit_start = power_start;
+    for (index, character) in prefix.char_indices().rev() {
+        if !character.is_alphabetic() {
+            break;
+        }
+        unit_start = index;
+    }
+    unit_start < power_start
+        && source
+            .get(..unit_start)
+            .and_then(|value| value.chars().next_back())
+            .is_none_or(|character| !character.is_alphanumeric() && character != '.')
+}
+
 fn unit_power_end(source: &str, start: usize) -> Option<usize> {
     let suffix = source.get(start..)?;
     let mut characters = suffix.char_indices();
@@ -230,7 +260,7 @@ fn matching_brace(source: &str, opening: usize) -> Option<usize> {
 
 #[cfg(test)]
 mod tests {
-    use super::fragment_occurrence;
+    use super::{fragment_occurrence, unit_power_occurrence};
 
     #[test]
     fn alphabetic_occurrences_respect_species_boundaries() {
@@ -239,5 +269,14 @@ mod tests {
         let second_standalone = source.rfind("CO").expect("second standalone CO");
         assert_eq!(fragment_occurrence(source, first_standalone, "CO"), 0);
         assert_eq!(fragment_occurrence(source, second_standalone, "CO"), 1);
+    }
+
+    #[test]
+    fn unit_power_occurrences_ignore_scientific_notation_exponents() {
+        let source = "6.674e-11 m3 kg-1 s-1";
+        let kilogram_power = source.find("kg-1").expect("kilogram power") + 2;
+        let second_power = source.find("s-1").expect("second power") + 1;
+        assert_eq!(unit_power_occurrence(source, kilogram_power, "-1"), 0);
+        assert_eq!(unit_power_occurrence(source, second_power, "-1"), 1);
     }
 }

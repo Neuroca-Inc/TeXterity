@@ -1,17 +1,113 @@
+# -----------------------------------------------------------------------------
+# TeXterity repository ignore rules
+#
+# Keep source-controlled generated assets that are part of verification:
+#   - content/generated/**
+#   - crates/tutor_app/tests/snapshots/*.png
+#   - tests/golden/renderer/**
+#
+# Those files are intentionally NOT ignored because clean-checkout verification
+# and release gates depend on them.
+# -----------------------------------------------------------------------------
+
+# Rust / Cargo build output
 /target/
-/.idea/
-/.vscode/
+/fuzz/target/
+**/*.rs.bk
+*.pdb
+**/mutants.out*/
+
+# Cargo fuzz runtime output
+/fuzz/artifacts/
+/fuzz/corpus/
+
+# Local application state / databases
 *.db
 *.db-shm
 *.db-wal
-*.bak
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+
+# Local release / analysis output outside Cargo target
 /dist/
 /artifacts/
 /coverage/
-/fuzz/artifacts/
-/fuzz/corpus/
+htmlcov/
+
+# Coverage / profiling output
+.coverage
+.coverage.*
+coverage.xml
+*.profraw
+*.profdata
+*.lcov
+lcov.info
+
+# Python helper-tool caches and local environments
 __pycache__/
 *.py[cod]
-tests/golden/renderer/*
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.pyre/
+.hypothesis/
+.venv/
+venv/
+env/
+
+# Local environment / secrets
+.env
+.env.local
+.env.*.local
+
+# Editor / IDE state
+/.idea/
+/.vscode/
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# Logs / temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# Test-generated snapshot review artifacts.
+# Approved snapshot PNGs remain tracked; only transient diffs/new captures are ignored.
 **/tests/snapshots/**/*.diff.png
 **/tests/snapshots/**/*.new.png
+
+# Jupyter / notebook scratch state if helper notebooks are used locally
+.ipynb_checkpoints/
+
+# Rust documentation output if explicitly redirected outside target
+/docs/target/
+
+# -----------------------------------------------------------------------------
+# DO NOT IGNORE
+# -----------------------------------------------------------------------------
+# tests/golden/renderer/**
+#   Reviewed renderer goldens are release verification inputs and must be tracked.
+#
+# content/generated/**
+#   Generated curriculum/catalog assets are checked by generator --check and must
+#   remain present in clean clones.
+#
+# crates/tutor_app/tests/snapshots/*.png
+#   Approved UI snapshots are regression baselines and must be tracked.
+#
+# Cargo.lock
+#   TeXterity is an application; the lockfile is part of reproducible builds.
+# -----------------------------------------------------------------------------

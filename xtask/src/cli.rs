@@ -116,6 +116,7 @@ Commands:\n\
   check-architecture Enforce native/offline crate and source boundaries\n\
   render-goldens     Write SVG, PNG, and hit-overlay fixtures (--check compares)\n\
   fuzz-smoke         Run bounded deterministic arbitrary-UTF-8 pipeline probes\n\
+  release-version    Print Cargo's version after validating package metadata\n\
   verify             Run architecture, content, and corpus gates\n\
   quality            Run verify plus fmt, Clippy, tests, and rustdoc\n\
 \n\

@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use tutor_core::{ChallengeId, ExerciseId, LessonId, Mode, SkillId};
+use tutor_latex::SourceRequirement;
 
 fn default_version() -> u32 {
     1
@@ -22,6 +23,19 @@ pub struct Skill {
     pub description: String,
     #[serde(default)]
     pub prerequisites: Vec<SkillId>,
+    #[serde(default)]
+    pub evidence: SkillEvidence,
+}
+
+/// Information that a prompt must expose before an exercise may credit a skill.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SkillEvidence {
+    /// The rendered mathematical structure sufficiently determines the skill.
+    #[default]
+    VisibleStructure,
+    /// The learner must be told which source construct to demonstrate.
+    SourceObjective,
 }
 
 /// Content spelling for the five runtime modes.
@@ -69,6 +83,25 @@ pub enum ExerciseStrictness {
     ExactSource,
 }
 
+/// What information the learner receives and what kind of production is graded.
+///
+/// This is intentionally separate from [`ExerciseStrictness`]. Observability is
+/// a prompt contract; strictness controls how otherwise valid answers compare.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum ExerciseContract {
+    /// Reconstruct the mathematical structure visible in the rendered prompt.
+    #[default]
+    VisualReconstruction,
+    /// Demonstrate source syntax that the rendering alone cannot identify.
+    SyntaxObjective {
+        instruction: String,
+        requirements: Vec<SourceRequirement>,
+    },
+    /// Transcribe the explicitly shown canonical source spelling.
+    ExactSource { instruction: String },
+}
+
 /// Per-node content customization resolved against a parsed canonical tree.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -99,6 +132,8 @@ pub struct Exercise {
     pub target_time_ms: u64,
     #[serde(default)]
     pub explanation: String,
+    #[serde(default)]
+    pub prompt_contract: ExerciseContract,
     pub allowed_modes: Vec<ContentMode>,
     #[serde(default)]
     pub tags: Vec<String>,

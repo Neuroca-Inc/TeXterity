@@ -1,8 +1,10 @@
 use egui::{Align, Layout, Stroke, Ui};
+use tutor_content::{Exercise, ExerciseContract};
 use tutor_core::{AppRoute, EndlessVariant, Mode, SessionPhase};
 
 use crate::TutorApp;
 use crate::assets::{self, LucideIcon};
+use crate::formula::objective_overlay_rects;
 use crate::planner::mode_name;
 use crate::screens::page_title;
 use crate::settings::consume_shortcut;
@@ -31,16 +33,16 @@ pub(crate) fn session(app: &mut TutorApp, ui: &mut Ui) {
         hint_drawer(app, ui.ctx(), &session);
     }
 
-    egui::ScrollArea::vertical()
-        .id_salt(("session-workbench", session.plan.session_id.as_str()))
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
-            if !app.runtime.tutorial_ready() {
+    if !app.runtime.tutorial_ready() {
+        egui::ScrollArea::vertical()
+            .id_salt(("tutorial-workbench", session.plan.session_id.as_str()))
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
                 super::tutorial_session::prelude(app, ui);
-            } else {
-                production_workbench(app, ui, &session);
-            }
-        });
+            });
+    } else {
+        production_workbench(app, ui, &session);
+    }
 }
 
 fn session_header(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionModel) {
@@ -166,28 +168,112 @@ fn production_workbench(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::S
         app.interaction_exercise = exercise_id;
     }
 
+    let exercise = app.runtime.current_exercise().cloned();
+    if ui.available_height() < 480.0 {
+        egui::ScrollArea::vertical()
+            .id_salt(("compact-session", session.plan.session_id.as_str()))
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                if let Some(inspector) = prompt_surface(app, ui, exercise.as_ref(), hints_enabled) {
+                    inspector_panel(app, ui, inspector.as_ref(), hints_enabled);
+                    ui.add_space(8.0);
+                    response_and_editor(app, ui, session);
+                }
+            });
+        return;
+    }
+
+    const RESPONSE_AND_EDITOR_HEIGHT: f32 = 300.0;
+    const FIXED_INSPECTOR_HEIGHT: f32 = 78.0;
+    let fixed_inspector = ui.ctx().content_rect().height() < 800.0;
+    let reserved_height = RESPONSE_AND_EDITOR_HEIGHT
+        + if fixed_inspector {
+            FIXED_INSPECTOR_HEIGHT
+        } else {
+            0.0
+        };
+    let prompt_height = (ui.available_height() - reserved_height).max(154.0);
+    let outcome = egui::ScrollArea::vertical()
+        .id_salt(("session-prompt", session.plan.session_id.as_str()))
+        .max_height(prompt_height)
+        .min_scrolled_height(prompt_height)
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+            let inspector = prompt_surface(app, ui, exercise.as_ref(), hints_enabled)?;
+            if !fixed_inspector {
+                inspector_panel(app, ui, inspector.as_ref(), hints_enabled);
+            }
+            Some(inspector)
+        })
+        .inner;
+    let Some(inspector) = outcome else {
+        return;
+    };
+    if fixed_inspector {
+        ui.add_space(4.0);
+        inspector_panel(app, ui, inspector.as_ref(), hints_enabled);
+    }
+    ui.add_space(4.0);
+    response_and_editor(app, ui, session);
+}
+
+fn prompt_surface(
+    app: &mut TutorApp,
+    ui: &mut Ui,
+    exercise: Option<&Exercise>,
+    hints_enabled: bool,
+) -> Option<Option<FormulaInspector>> {
+    if let Some(exercise) = exercise.as_ref() {
+        objective_panel(app, ui, exercise);
+        if !matches!(
+            exercise.prompt_contract,
+            ExerciseContract::VisualReconstruction
+        ) {
+            ui.add_space(4.0);
+        }
+    }
+
     let output = {
         let runtime = &mut app.runtime;
         match runtime.formula.as_ref() {
-            Some(formula) => formula_viewport(
-                ui,
-                &mut runtime.renderer,
-                &formula.layout,
-                &mut app.formula_interaction,
-                app.tokens,
-                runtime.settings.formula_scale,
-                runtime.settings.tooltip_delay_ms,
-                hints_enabled,
-                &runtime.settings.shortcuts.previous_region,
-                &runtime.settings.shortcuts.next_region,
-                &runtime.settings.shortcuts.reference,
-            ),
+            Some(formula) => {
+                let objective_nodes = exercise
+                    .as_ref()
+                    .and_then(|exercise| match &exercise.prompt_contract {
+                        ExerciseContract::SyntaxObjective { requirements, .. } => Some(
+                            requirements
+                                .iter()
+                                .filter_map(|requirement| {
+                                    requirement.selector().resolve(&formula.tree).ok()
+                                })
+                                .collect::<Vec<_>>(),
+                        ),
+                        _ => None,
+                    })
+                    .unwrap_or_default();
+                let objective_overlays =
+                    objective_overlay_rects(&formula.tree, &formula.layout, &objective_nodes);
+                formula_viewport(
+                    ui,
+                    &mut runtime.renderer,
+                    &formula.layout,
+                    &mut app.formula_interaction,
+                    app.tokens,
+                    runtime.settings.formula_scale,
+                    runtime.settings.tooltip_delay_ms,
+                    hints_enabled,
+                    &objective_overlays,
+                    &runtime.settings.shortcuts.previous_region,
+                    &runtime.settings.shortcuts.next_region,
+                    &runtime.settings.shortcuts.reference,
+                )
+            }
             None => {
                 ui.colored_label(
                     app.tokens.error,
                     "The native renderer did not produce this exercise. No fallback was substituted.",
                 );
-                return;
+                return None;
             }
         }
     };
@@ -203,25 +289,110 @@ fn production_workbench(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::S
                     .as_ref()
                     .map(|item| item.original_fragment.clone());
                 app.open_reference(fragment);
-                return;
+                return None;
             }
             output.inspector
         }
         Err(error) => {
             app.runtime.user_error = Some(error.to_string());
-            return;
+            return None;
         }
     };
 
-    inspector_panel(app, ui, inspector.as_ref(), hints_enabled);
-    ui.add_space(8.0);
+    Some(inspector)
+}
 
+fn response_and_editor(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionModel) {
     let feedback_rect = ui.allocate_space(egui::vec2(ui.available_width(), 86.0)).1;
     ui.scope_builder(egui::UiBuilder::new().max_rect(feedback_rect), |ui| {
         feedback_panel(ui, app.runtime.feedback(), app.tokens);
     });
     ui.add_space(8.0);
     answer_editor(app, ui, session);
+}
+
+pub(super) fn objective_panel(app: &TutorApp, ui: &mut Ui, exercise: &Exercise) {
+    match &exercise.prompt_contract {
+        ExerciseContract::VisualReconstruction => {}
+        ExerciseContract::SyntaxObjective {
+            instruction,
+            requirements,
+        } => {
+            egui::Frame::new()
+                .fill(app.tokens.panel)
+                .stroke(Stroke::new(1.0, app.tokens.border))
+                .corner_radius(5.0)
+                .inner_margin(egui::Margin::symmetric(14, 10))
+                .show(ui, |ui| {
+                    ui.spacing_mut().interact_size.y = 20.0;
+                    ui.spacing_mut().item_spacing.y = 4.0;
+                    ui.set_min_width(ui.available_width());
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(
+                            egui::RichText::new("SOURCE OBJECTIVE")
+                                .size(12.0)
+                                .strong()
+                                .color(app.tokens.accent_warm),
+                        );
+                        ui.label(instruction);
+                    });
+                    let requirements = requirements
+                        .iter()
+                        .map(|requirement| requirement.label())
+                        .collect::<Vec<_>>()
+                        .join("; ");
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(
+                            egui::RichText::new(format!("Required here: {requirements}"))
+                                .size(14.0),
+                        );
+                        ui.label(
+                            egui::RichText::new(
+                                "· Amber outline = teaching overlay, not rendered notation.",
+                            )
+                            .size(13.0)
+                            .color(app.tokens.muted_text),
+                        );
+                    });
+                });
+        }
+        ExerciseContract::ExactSource { instruction } => {
+            egui::Frame::new()
+                .fill(app.tokens.panel)
+                .stroke(Stroke::new(1.0, app.tokens.border))
+                .corner_radius(5.0)
+                .inner_margin(egui::Margin::symmetric(14, 10))
+                .show(ui, |ui| {
+                    ui.spacing_mut().interact_size.y = 20.0;
+                    ui.spacing_mut().item_spacing.y = 4.0;
+                    ui.set_min_width(ui.available_width());
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(
+                            egui::RichText::new("EXACT-SOURCE DRILL")
+                                .size(12.0)
+                                .strong()
+                                .color(app.tokens.accent_warm),
+                        );
+                        ui.label(instruction);
+                    });
+                    ui.label(
+                        egui::RichText::new("Canonical source to transcribe")
+                            .size(13.0)
+                            .color(app.tokens.muted_text),
+                    );
+                    egui::ScrollArea::horizontal()
+                        .id_salt(("exact-source", exercise.id.as_str()))
+                        .max_height(34.0)
+                        .show(ui, |ui| {
+                            ui.label(
+                                egui::RichText::new(&exercise.canonical_latex)
+                                    .monospace()
+                                    .size(15.0),
+                            );
+                        });
+                });
+        }
+    }
 }
 
 pub(super) fn inspector_panel(

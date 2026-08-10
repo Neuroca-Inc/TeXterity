@@ -2,7 +2,13 @@ $ErrorActionPreference = "Stop"
 $Workspace = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $Workspace
 
-$Version = if ($env:TEXTERITY_VERSION) { $env:TEXTERITY_VERSION } else { "1.0.0" }
+$VersionOutput = @(& cargo xtask release-version)
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$VersionLines = @($VersionOutput | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ -ne "" })
+if ($VersionLines.Count -ne 1) {
+  throw "cargo xtask release-version must print exactly one non-empty line"
+}
+$Version = $VersionLines[0]
 $PackageRoot = "target/package"
 $Stage = "$PackageRoot/texterity-$Version"
 if (Test-Path $Stage) { throw "Refusing to overwrite existing stage directory: $Stage" }

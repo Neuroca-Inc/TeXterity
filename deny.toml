@@ -1,17 +1,29 @@
 [advisories]
 version = 2
 yanked = "deny"
+# RaTeX 0.1.14 and resvg 0.45.1 currently pin these font-stack crates.
+# Both advisories report maintenance status, not a vulnerability, and state
+# that no safe upgrade is available. Keep the exceptions narrow and remove
+# them when the audited renderer/logo stack can move to maintained successors.
+ignore = [
+    "RUSTSEC-2026-0192", # ttf-parser via RaTeX and resvg
+    "RUSTSEC-2026-0206", # rustybuzz via resvg
+]
 
 [licenses]
 version = 2
 allow = [
     "Apache-2.0",
+    "BSL-1.0",
     "BSD-2-Clause",
     "BSD-3-Clause",
     "CC0-1.0",
     "ISC",
     "MIT",
     "MPL-2.0",
+    "NCSA",
+    "OFL-1.1",
+    "Ubuntu-font-1.0",
     "Unicode-3.0",
     "Zlib",
 ]
@@ -19,8 +31,10 @@ allow = [
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+# Private workspace/fuzz crates intentionally use local path dependencies;
+# continue denying wildcard versions for every registry dependency.
+allow-wildcard-paths = true
 
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-

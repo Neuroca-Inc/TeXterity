@@ -154,11 +154,14 @@ impl CapabilityRegistry {
     }
 
     pub fn canonical_name<'a>(&'a self, command_or_alias: &'a str) -> Option<&'a str> {
-        if self.commands.contains_key(command_or_alias) {
-            Some(command_or_alias)
-        } else {
-            self.aliases.get(command_or_alias).map(String::as_str)
-        }
+        self.aliases
+            .get(command_or_alias)
+            .map(String::as_str)
+            .or_else(|| {
+                self.commands
+                    .contains_key(command_or_alias)
+                    .then_some(command_or_alias)
+            })
     }
 
     pub fn iter(&self) -> impl Iterator<Item = (&str, &CommandCapability)> {
@@ -392,5 +395,27 @@ mod tests {
             assert!(registry.get(command).is_some(), "missing command {command}");
         }
         assert!(registry.iter().count() >= 180);
+    }
+
+    #[test]
+    fn builtins_publish_only_reviewed_visual_learning_aliases() {
+        let registry = CapabilityRegistry::builtin();
+        let aliases = registry.learning_aliases();
+        for (alias, canonical) in [
+            ("\\le", "\\leq"),
+            ("\\ge", "\\geq"),
+            ("\\ne", "\\neq"),
+            ("\\rightarrow", "\\to"),
+            ("\\wedge", "\\land"),
+            ("\\vee", "\\lor"),
+            ("\\lVert", "\\Vert"),
+            ("\\rVert", "\\Vert"),
+            ("\\nonumber", "\\notag"),
+        ] {
+            assert_eq!(aliases.get(alias).map(String::as_str), Some(canonical));
+            assert_eq!(registry.canonical_name(alias), Some(canonical));
+        }
+        assert!(!aliases.contains_key("\\times"));
+        assert!(!aliases.contains_key("\\cdot"));
     }
 }

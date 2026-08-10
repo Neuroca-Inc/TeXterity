@@ -29,7 +29,7 @@ pub use capability::{
 pub use diagnostic::{
     AnswerDiagnostic, DiagnosticCategory, DiagnosticCode, DiagnosticSet, Severity,
 };
-pub use grading::{GradeMatch, GradeResult, Grader, GradingRequest, grade};
+pub use grading::{GradeMatch, GradeResult, Grader, GradingRequest, SourceRequirement, grade};
 pub use macro_profile::{
     BuiltinProfile, ExpandedSource, ExpansionMappingKind, ExpansionProvenance, ExpansionSegment,
     MacroDefinition, MacroExpansionError, MacroLimits, MacroProfile, MacroProfileError,

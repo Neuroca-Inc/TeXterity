@@ -1,12 +1,14 @@
 use std::collections::VecDeque;
 
-use tutor_content::ExerciseStrictness;
+use tutor_content::{ExerciseContract, ExerciseStrictness};
 use tutor_core::{
     AchievementMetrics, AppAction, AppEffect, ChallengeRecord, GradeOutcome, LessonProgress,
     MasteryConfig, SkillProgress, TimestampMillis, builtin_achievements, evaluate_achievements,
     reduce,
 };
-use tutor_latex::{DiagnosticCategory, GradeMatch, Grader, GradingRequest, Strictness};
+use tutor_latex::{
+    CapabilityRegistry, DiagnosticCategory, GradeMatch, Grader, GradingRequest, Strictness,
+};
 
 use crate::clock::wall_clock_now;
 use crate::formula::notation_profile;
@@ -128,8 +130,12 @@ impl TutorRuntime {
         };
         let mut request = GradingRequest::new(&exercise.canonical_latex, answer);
         request.accepted_alternatives = exercise.accepted_alternatives.clone();
+        if let ExerciseContract::SyntaxObjective { requirements, .. } = &exercise.prompt_contract {
+            request.source_requirements.clone_from(requirements);
+        }
         request.strictness = strictness;
         request.spacing_is_essential = exercise.spacing_is_essential;
+        request.command_aliases = CapabilityRegistry::builtin().learning_aliases();
         request.macro_profile = Some(notation_profile(&exercise.notation_profile)?);
         let result = Grader.grade(&request);
         self.pending_sound = Some(if result.accepted {

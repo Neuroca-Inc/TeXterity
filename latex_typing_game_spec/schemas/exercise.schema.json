@@ -11,6 +11,7 @@
     "skills",
     "difficulty",
     "target_time_ms",
+    "prompt_contract",
     "allowed_modes"
   ],
   "properties": {
@@ -59,6 +60,66 @@
     "explanation": {
       "type": "string",
       "maxLength": 2000
+    },
+    "prompt_contract": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "visual_reconstruction"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "instruction",
+            "requirements"
+          ],
+          "properties": {
+            "kind": {
+              "const": "syntax_objective"
+            },
+            "instruction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "requirements": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/source_requirement"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "instruction"
+          ],
+          "properties": {
+            "kind": {
+              "const": "exact_source"
+            },
+            "instruction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          }
+        }
+      ]
     },
     "allowed_modes": {
       "type": "array",
@@ -153,6 +214,118 @@
         "document_preview"
       ],
       "default": "math_display"
+    }
+  },
+  "$defs": {
+    "source_requirement": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "skill",
+            "selector",
+            "label"
+          ],
+          "properties": {
+            "kind": {
+              "const": "explicit_group"
+            },
+            "skill": {
+              "$ref": "#/$defs/skill_id"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "label": {
+              "$ref": "#/$defs/requirement_label"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "skill",
+            "selector",
+            "command",
+            "label",
+            "minimum"
+          ],
+          "properties": {
+            "kind": {
+              "const": "command"
+            },
+            "skill": {
+              "$ref": "#/$defs/skill_id"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "command": {
+              "type": "string",
+              "pattern": "^\\\\\\S+$"
+            },
+            "label": {
+              "$ref": "#/$defs/requirement_label"
+            },
+            "minimum": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "skill",
+            "selector",
+            "environment",
+            "label",
+            "minimum"
+          ],
+          "properties": {
+            "kind": {
+              "const": "environment"
+            },
+            "skill": {
+              "$ref": "#/$defs/skill_id"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "environment": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9*_-]*$"
+            },
+            "label": {
+              "$ref": "#/$defs/requirement_label"
+            },
+            "minimum": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      ]
+    },
+    "skill_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$"
+    },
+    "selector": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "requirement_label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
     }
   }
 }

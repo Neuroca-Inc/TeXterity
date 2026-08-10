@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use egui::{Color32, Pos2, Response, Sense, Stroke, StrokeKind, Ui, Vec2};
 use tutor_latex::NodeId;
-use tutor_renderer_ratex::{FormulaLayout, RatexEguiRenderer};
+use tutor_renderer_ratex::{FormulaLayout, RatexEguiRenderer, RegionRect};
 
 use crate::FormulaInteraction;
 use crate::settings::consume_shortcut;
@@ -34,20 +34,31 @@ pub(crate) fn formula_viewport(
     formula_scale: f32,
     tooltip_delay_ms: u64,
     hints_enabled: bool,
+    objective_overlays: &[RegionRect],
     previous_shortcut: &str,
     next_shortcut: &str,
     reference_shortcut: &str,
 ) -> Result<FormulaWidgetOutput, tutor_renderer_ratex::RenderError> {
-    let font_size = 48.0 * formula_scale;
+    let content_height = ui.ctx().content_rect().height();
+    let font_size = formula_font_size(layout, ui.available_width(), formula_scale);
+    let font_size = if content_height < 800.0 {
+        font_size.min(120.0 * formula_scale)
+    } else {
+        font_size
+    };
     let formula_size = Vec2::new(
         layout.metrics.width_em * font_size,
         layout.metrics.total_height_em() * font_size,
     );
+    let maximum_height = if content_height < 800.0 {
+        132.0
+    } else {
+        (content_height * 0.28).clamp(236.0, 300.0)
+    };
     let desired = Vec2::new(
         ui.available_width().max(formula_size.x + 64.0),
-        (formula_size.y + 64.0).max(184.0),
+        (formula_size.y + 48.0).max(maximum_height),
     );
-    let maximum_height = (ui.ctx().content_rect().height() * 0.25).clamp(152.0, 284.0);
     let mut output = FormulaWidgetOutput::default();
     egui::ScrollArea::both()
         .id_salt("formula-scroll")
@@ -78,6 +89,22 @@ pub(crate) fn formula_viewport(
                 font_size,
                 tokens.formula_foreground,
             )?;
+
+            for overlay in objective_overlays {
+                let overlay = overlay
+                    .to_points(origin, font_size)
+                    .intersect(rect)
+                    .expand(3.0);
+                if overlay.is_positive() {
+                    painter.rect_filled(overlay, 3.0, tokens.accent_warm.gamma_multiply(0.10));
+                    painter.rect_stroke(
+                        overlay,
+                        3.0,
+                        Stroke::new(1.5, tokens.accent_warm),
+                        StrokeKind::Outside,
+                    );
+                }
+            }
 
             if response.has_focus() {
                 painter.rect_stroke(
@@ -150,6 +177,22 @@ pub(crate) fn formula_viewport(
         })
         .inner?;
     Ok(output)
+}
+
+/// Choose a formula-first presentation size while fitting dense expressions
+/// into the available workbench width. Short prompts receive more visual
+/// emphasis; long advanced formulas shrink only as far as needed before the
+/// existing two-axis scroll surface takes over.
+pub(crate) fn formula_font_size(
+    layout: &FormulaLayout,
+    available_width: f32,
+    formula_scale: f32,
+) -> f32 {
+    let width_em = layout.metrics.width_em.max(0.5);
+    let usable_width = (available_width - 72.0).max(160.0);
+    let fit_size = (usable_width / width_em).max(32.0);
+    let emphasis_size = ((available_width * 0.36) / width_em).clamp(56.0, 184.0);
+    emphasis_size.min(fit_size) * formula_scale
 }
 
 pub(crate) fn feedback_panel(ui: &mut Ui, feedback: Option<&crate::Feedback>, tokens: ThemeTokens) {

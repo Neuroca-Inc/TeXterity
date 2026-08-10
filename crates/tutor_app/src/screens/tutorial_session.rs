@@ -61,6 +61,16 @@ fn lesson_brief(app: &mut TutorApp, ui: &mut Ui) {
         });
     ui.add_space(8.0);
 
+    if let Some(exercise) = app.runtime.current_exercise() {
+        super::session::objective_panel(app, ui, exercise);
+        if !matches!(
+            exercise.prompt_contract,
+            tutor_content::ExerciseContract::VisualReconstruction
+        ) {
+            ui.add_space(8.0);
+        }
+    }
+
     let inspector = demonstration
         .as_ref()
         .and_then(|(latex, _)| tutorial_formula(app, ui, latex));
@@ -232,6 +242,7 @@ fn tutorial_formula(app: &mut TutorApp, ui: &mut Ui, source: &str) -> Option<For
         app.runtime.settings.formula_scale,
         0,
         true,
+        &[],
         &app.runtime.settings.shortcuts.previous_region,
         &app.runtime.settings.shortcuts.next_region,
         &app.runtime.settings.shortcuts.reference,
