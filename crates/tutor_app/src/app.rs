@@ -466,11 +466,53 @@ impl TutorApp {
         })
     }
 
-    fn notices(&mut self, root: &mut egui::Ui) {
+    fn notices(&mut self, root: &mut egui::Ui, workbench: bool) {
         let recovery = self.runtime.recovery_notice.clone();
         let error = self.runtime.user_error.clone();
         let notification = self.runtime.notification.clone();
         if recovery.is_none() && error.is_none() && notification.is_none() {
+            return;
+        }
+        if workbench {
+            if recovery.is_none() && error.is_none() {
+                return;
+            }
+            let screen = root.ctx().content_rect();
+            let width = 480.0_f32.min(screen.width() - 24.0);
+            egui::Area::new("application-notice-overlay".into())
+                .order(egui::Order::Foreground)
+                .fixed_pos(egui::pos2(
+                    screen.center().x - width * 0.5,
+                    screen.top() + 12.0,
+                ))
+                .show(root.ctx(), |ui| {
+                    egui::Frame::new()
+                        .fill(self.tokens.surface)
+                        .stroke(egui::Stroke::new(1.0, self.tokens.border))
+                        .corner_radius(5.0)
+                        .inner_margin(egui::Margin::symmetric(14, 8))
+                        .show(ui, |ui| {
+                            ui.set_width(width - 28.0);
+                            if let Some(message) = recovery {
+                                notice_row(
+                                    ui,
+                                    "Recovery",
+                                    &message,
+                                    self.tokens.accent_warm,
+                                    || self.runtime.recovery_notice = None,
+                                );
+                            }
+                            if let Some(message) = error {
+                                notice_row(
+                                    ui,
+                                    "Action needed",
+                                    &message,
+                                    self.tokens.error,
+                                    || self.runtime.user_error = None,
+                                );
+                            }
+                        });
+                });
             return;
         }
         egui::Panel::top("application-notices")
@@ -548,10 +590,12 @@ impl eframe::App for TutorApp {
         let context = ui.ctx().clone();
         self.tokens = theme::apply(&context, self.runtime.settings());
         self.sync_route_state();
-        self.rail(ui);
-        self.notices(ui);
         let route = self.runtime.model().route.clone();
         let workbench = matches!(route, AppRoute::Session(_));
+        if !workbench {
+            self.rail(ui);
+        }
+        self.notices(ui, workbench);
         let owns_scroll = matches!(
             route,
             AppRoute::Progress | AppRoute::CommandReference(_) | AppRoute::Settings

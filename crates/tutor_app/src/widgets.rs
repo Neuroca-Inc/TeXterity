@@ -13,6 +13,9 @@ pub(crate) struct FormulaWidgetOutput {
     pub hint_node: Option<NodeId>,
     pub open_reference: bool,
     pub inspector: Option<FormulaInspector>,
+    pub inspector_anchor: Option<egui::Rect>,
+    pub formula_bounds: Option<egui::Rect>,
+    pub surface_bounds: Option<egui::Rect>,
     pub has_focus: bool,
 }
 
@@ -27,10 +30,12 @@ pub(crate) struct FormulaInspector {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn formula_viewport(
     ui: &mut Ui,
+    surface_id: egui::Id,
     renderer: &mut RatexEguiRenderer,
     layout: &FormulaLayout,
     interaction: &mut FormulaInteraction,
     tokens: ThemeTokens,
+    viewport_height: f32,
     formula_scale: f32,
     tooltip_delay_ms: u64,
     hints_enabled: bool,
@@ -39,33 +44,31 @@ pub(crate) fn formula_viewport(
     next_shortcut: &str,
     reference_shortcut: &str,
 ) -> Result<FormulaWidgetOutput, tutor_renderer_ratex::RenderError> {
-    let content_height = ui.ctx().content_rect().height();
-    let font_size = formula_font_size(layout, ui.available_width(), formula_scale);
-    let font_size = if content_height < 800.0 {
-        font_size.min(120.0 * formula_scale)
-    } else {
-        font_size
-    };
+    const VERTICAL_PADDING: f32 = 28.0;
+    const SCROLLBAR_ALLOWANCE: f32 = 14.0;
+    let viewport_height = viewport_height.max(96.0);
+    let canvas_height = (viewport_height - SCROLLBAR_ALLOWANCE).max(72.0);
+    let vertical_fit =
+        ((canvas_height - VERTICAL_PADDING) / layout.metrics.total_height_em().max(0.25)).max(1.0);
+    let font_size =
+        formula_font_size(layout, ui.available_width(), formula_scale).min(vertical_fit);
     let formula_size = Vec2::new(
         layout.metrics.width_em * font_size,
         layout.metrics.total_height_em() * font_size,
     );
-    let maximum_height = if content_height < 800.0 {
-        132.0
-    } else {
-        (content_height * 0.28).clamp(236.0, 300.0)
-    };
     let desired = Vec2::new(
-        ui.available_width().max(formula_size.x + 64.0),
-        (formula_size.y + 48.0).max(maximum_height),
+        ui.available_width().max(formula_size.x + 48.0),
+        canvas_height,
     );
     let mut output = FormulaWidgetOutput::default();
-    egui::ScrollArea::both()
-        .id_salt("formula-scroll")
-        .max_height(maximum_height)
+    egui::ScrollArea::horizontal()
+        .id_salt(surface_id)
+        .max_height(viewport_height)
+        .min_scrolled_height(canvas_height)
         .auto_shrink([false, false])
         .show(ui, |ui| {
             let (rect, response) = ui.allocate_exact_size(desired, Sense::click());
+            output.surface_bounds = Some(rect);
             response.widget_info(|| {
                 egui::WidgetInfo::labeled(
                     egui::WidgetType::Image,
@@ -81,6 +84,7 @@ pub(crate) fn formula_viewport(
                 rect.center().x - formula_size.x / 2.0,
                 rect.center().y - formula_size.y / 2.0,
             );
+            output.formula_bounds = Some(egui::Rect::from_min_size(origin, formula_size));
             let painter = ui.painter_at(rect);
             renderer.paint_at_size_with_foreground(
                 &painter,
@@ -96,11 +100,10 @@ pub(crate) fn formula_viewport(
                     .intersect(rect)
                     .expand(3.0);
                 if overlay.is_positive() {
-                    painter.rect_filled(overlay, 3.0, tokens.accent_warm.gamma_multiply(0.10));
                     painter.rect_stroke(
                         overlay,
                         3.0,
-                        Stroke::new(1.5, tokens.accent_warm),
+                        Stroke::new(1.0, tokens.accent_warm.gamma_multiply(0.78)),
                         StrokeKind::Outside,
                     );
                 }
@@ -151,16 +154,21 @@ pub(crate) fn formula_viewport(
             }
 
             if let Some(region) = interaction.selected(layout) {
-                for highlight in interaction.highlighted_rects(layout, rect, origin, font_size) {
+                let highlights = interaction.highlighted_rects(layout, rect, origin, font_size);
+                output.inspector_anchor = highlights
+                    .iter()
+                    .copied()
+                    .reduce(|combined, rectangle| combined.union(rectangle));
+                for highlight in highlights {
                     painter.rect_filled(
                         highlight.expand(3.0),
                         4.0,
-                        tokens.focus.gamma_multiply(0.18),
+                        tokens.focus.gamma_multiply(0.10),
                     );
                     painter.rect_stroke(
                         highlight.expand(3.0),
                         4.0,
-                        Stroke::new(2.0, tokens.focus),
+                        Stroke::new(1.5, tokens.focus),
                         StrokeKind::Outside,
                     );
                 }
@@ -176,7 +184,91 @@ pub(crate) fn formula_viewport(
             Ok::<(), tutor_renderer_ratex::RenderError>(())
         })
         .inner?;
+    formula_hover_popover(ui.ctx(), surface_id, tokens, &output);
     Ok(output)
+}
+
+fn formula_hover_popover(
+    context: &egui::Context,
+    surface_id: egui::Id,
+    tokens: ThemeTokens,
+    output: &FormulaWidgetOutput,
+) {
+    let (Some(inspector), Some(anchor), Some(formula_bounds), Some(surface_bounds)) = (
+        &output.inspector,
+        output.inspector_anchor,
+        output.formula_bounds,
+        output.surface_bounds,
+    ) else {
+        return;
+    };
+    let screen = context.content_rect().shrink(12.0);
+    let surface = surface_bounds.intersect(screen);
+    let width = 288.0_f32.min(screen.width());
+    let estimated_height = if inspector.expanded_fragment.is_some() {
+        112.0
+    } else {
+        88.0
+    };
+    let gap = 12.0;
+    let centered_y = anchor.center().y - estimated_height * 0.5;
+    let candidates = [
+        egui::pos2(formula_bounds.right() + gap, centered_y),
+        egui::pos2(formula_bounds.left() - width - gap, centered_y),
+        egui::pos2(
+            anchor.center().x - width * 0.5,
+            formula_bounds.bottom() + gap,
+        ),
+        egui::pos2(
+            anchor.center().x - width * 0.5,
+            formula_bounds.top() - estimated_height - gap,
+        ),
+    ];
+    let position = candidates
+        .into_iter()
+        .find(|position| {
+            surface.contains_rect(egui::Rect::from_min_size(
+                *position,
+                egui::vec2(width, estimated_height),
+            ))
+        })
+        .unwrap_or_else(|| {
+            egui::pos2(
+                (surface.right() - width).max(surface.left()),
+                surface.top().max(screen.top()),
+            )
+        });
+    egui::Area::new(surface_id.with("formula-region-popover"))
+        .order(egui::Order::Foreground)
+        .fixed_pos(position)
+        .interactable(false)
+        .show(context, |ui| {
+            egui::Frame::new()
+                .fill(tokens.surface)
+                .stroke(Stroke::new(1.0, tokens.border))
+                .corner_radius(5.0)
+                .inner_margin(egui::Margin::symmetric(12, 10))
+                .show(ui, |ui| {
+                    ui.set_width(width - 24.0);
+                    ui.horizontal_wrapped(|ui| {
+                        ui.strong(&inspector.display_name);
+                        ui.monospace(&inspector.original_fragment);
+                    });
+                    ui.label(
+                        egui::RichText::new(&inspector.explanation)
+                            .size(14.0)
+                            .color(tokens.muted_text),
+                    );
+                    if let Some(expanded) = &inspector.expanded_fragment {
+                        ui.label(
+                            egui::RichText::new(format!("Primitive form: {expanded}"))
+                                .monospace()
+                                .size(13.0)
+                                .color(tokens.muted_text),
+                        );
+                    }
+                });
+        });
 }
 
 /// Choose a formula-first presentation size while fitting dense expressions
@@ -196,46 +288,48 @@ pub(crate) fn formula_font_size(
 }
 
 pub(crate) fn feedback_panel(ui: &mut Ui, feedback: Option<&crate::Feedback>, tokens: ThemeTokens) {
-    egui::Frame::new()
-        .fill(tokens.raised)
-        .stroke(Stroke::new(1.0, tokens.border))
-        .corner_radius(5.0)
-        .inner_margin(egui::Margin::symmetric(16, 12))
-        .show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
-            ui.set_min_height(68.0);
-            match feedback {
-                Some(crate::Feedback::Correct { detail }) => {
-                    ui.colored_label(tokens.success, "Correct");
-                    ui.label(detail);
-                }
-                Some(crate::Feedback::Incorrect {
-                    message,
-                    repair_hint,
-                    learner_span,
-                }) => {
-                    ui.colored_label(tokens.error, "Needs revision");
-                    ui.label(message);
-                    if let Some(hint) = repair_hint {
-                        ui.label(format!("Try this: {hint}"));
-                    }
-                    if let Some((start, end)) = learner_span {
-                        ui.small(format!("Check source characters {start}–{end}."));
-                    }
-                }
-                Some(crate::Feedback::Information(message)) => {
-                    ui.colored_label(tokens.accent, "Update");
-                    ui.label(message);
-                }
-                None => {
-                    ui.colored_label(
-                        tokens.muted_text,
-                        "Type the LaTeX source for the rendered expression.",
+    ui.separator();
+    ui.add_space(6.0);
+    match feedback {
+        Some(crate::Feedback::Correct { detail }) => {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(
+                    egui::RichText::new("Correct")
+                        .strong()
+                        .color(tokens.success),
+                );
+                ui.label(detail.strip_prefix("Correct — ").unwrap_or(detail));
+            });
+        }
+        Some(crate::Feedback::Incorrect {
+            message,
+            repair_hint,
+            learner_span,
+        }) => {
+            let detail = repair_hint.as_deref().unwrap_or(message);
+            let response = ui
+                .horizontal_wrapped(|ui| {
+                    let response = ui.label(
+                        egui::RichText::new("Needs revision")
+                            .strong()
+                            .color(tokens.error),
                     );
-                    ui.small("Feedback will appear here without moving the answer field.");
-                }
+                    ui.label(detail);
+                    response
+                })
+                .inner;
+            if let Some((start, end)) = learner_span {
+                response.on_hover_text(format!("Highlighted source range: {start}–{end}"));
             }
-        });
+        }
+        Some(crate::Feedback::Information(message)) => {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(egui::RichText::new("Update").strong().color(tokens.accent));
+                ui.label(message);
+            });
+        }
+        None => {}
+    }
 }
 
 /// A stable three-row source editor with a real line-number gutter and
@@ -301,7 +395,16 @@ pub(crate) fn latex_editor(
                 });
             });
     });
-    editor_response.expect("editor frame always renders its text edit")
+    let response = editor_response.expect("editor frame always renders its text edit");
+    if response.has_focus() {
+        ui.painter().rect_stroke(
+            editor_rect.shrink(1.0),
+            5.0,
+            Stroke::new(2.0, tokens.focus),
+            StrokeKind::Inside,
+        );
+    }
+    response
 }
 
 pub(crate) fn highlighted_source(source: &str, tokens: ThemeTokens) -> egui::text::LayoutJob {

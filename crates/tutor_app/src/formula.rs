@@ -215,10 +215,11 @@ impl FormulaInteraction {
             .and_then(|point| layout.hit_test_points(point, origin, font_size, shift))
             .map(|region| region.node_id);
         if candidate != self.hover_candidate {
-            let was_visible = self.visible_node.is_some();
             self.hover_candidate = candidate;
             self.hover_started = candidate.map(|_| Instant::now());
-            self.visible_node = was_visible.then_some(candidate).flatten();
+            if self.keyboard_index.is_none() {
+                self.visible_node = None;
+            }
         }
         if candidate.is_some()
             && self
