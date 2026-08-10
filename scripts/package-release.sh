@@ -4,7 +4,14 @@ set -eu
 workspace_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$workspace_dir"
 
-version=${TEXTERITY_VERSION:-1.0.0}
+version=$(cargo xtask release-version)
+case "$version" in
+  ''|*'
+'*)
+    echo "cargo xtask release-version must print exactly one non-empty line" >&2
+    exit 2
+    ;;
+esac
 package_root=target/package
 portable_root="$package_root/texterity-$version"
 
@@ -29,6 +36,8 @@ cp assets/texterity.svg \
   "$portable_root/share/icons/hicolor/scalable/apps/com.texterity.TeXterity.svg"
 cp packaging/linux/com.texterity.TeXterity.desktop "$portable_root/share/applications/"
 cp packaging/linux/com.texterity.TeXterity.metainfo.xml "$portable_root/share/metainfo/"
+chmod -R u=rwX,go=rX "$portable_root"
+chmod 0755 "$portable_root/bin/texterity"
 
 smoke_dir=$(mktemp -d "${TMPDIR:-/tmp}/texterity-smoke.XXXXXX")
 cleanup_smoke() {
@@ -52,6 +61,8 @@ if [ "$system_name" = Darwin ]; then
   cp packaging/macos/Info.plist "$app_dir/Contents/Info.plist"
   cp assets/texterity.svg "$app_dir/Contents/Resources/texterity.svg"
   cp CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md "$app_dir/Contents/Resources/"
+  chmod -R u=rwX,go=rX "$app_dir"
+  chmod 0755 "$app_dir/Contents/MacOS/texterity"
   TEXTERITY_DATA_DIR="$smoke_dir" "$app_dir/Contents/MacOS/texterity" --self-check
   if [ -n "${TEXTERITY_CODESIGN_IDENTITY:-}" ]; then
     codesign --force --deep --options runtime --sign "$TEXTERITY_CODESIGN_IDENTITY" "$app_dir"
@@ -91,6 +102,8 @@ else
   cp assets/texterity.svg \
     "$deb_root/usr/share/icons/hicolor/scalable/apps/com.texterity.TeXterity.svg"
   cp packaging/linux/com.texterity.TeXterity.metainfo.xml "$deb_root/usr/share/metainfo/"
+  chmod -R u=rwX,go=rX "$deb_root"
+  chmod 0755 "$deb_root/usr/bin/texterity"
   deb_artifact="$package_root/texterity_${version}_${deb_arch}.deb"
   dpkg-deb --root-owner-group --build "$deb_root" "$deb_artifact"
   artifacts="$artifacts $deb_artifact"

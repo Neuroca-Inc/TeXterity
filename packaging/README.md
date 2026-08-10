@@ -8,14 +8,17 @@ installation, CDN, or first-run download in its runtime dependency closure.
 Build packages only after the release gates pass. The scripts run those gates,
 perform a locked release build, execute the staged binary's display-free
 `--self-check` against a fresh temporary data directory, enforce the 60 MiB
-artifact target, and write `target/package/SHA256SUMS`.
+artifact target, normalize staged POSIX permissions, and write
+`target/package/SHA256SUMS`.
 
 Package names and installer versions are derived from the Cargo workspace
-version. Before building, `cargo xtask release-version` verifies that the
+version. Both package scripts first use `cargo xtask release-version` to obtain
+that value. The command verifies that the
 Linux AppStream release, macOS bundle versions, Windows assembly identity,
 Debian control template, and WiX product-version binding all match that Cargo
-version. `TEXTERITY_VERSION` may be set by release automation only as an
-assertion; a value that differs from Cargo metadata is rejected.
+version. `TEXTERITY_VERSION` is never a version source or fallback; release
+automation may set it only as an equality assertion, and any value that differs
+from Cargo metadata is rejected before verification or compilation begins.
 
 | Host | Command | Outputs |
 |---|---|---|

@@ -1445,7 +1445,7 @@ dependencies = [
 
 [[package]]
 name = "tutor_content"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde",
  "thiserror 2.0.19",
@@ -1458,7 +1458,7 @@ dependencies = [
 
 [[package]]
 name = "tutor_core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde",
  "thiserror 2.0.19",
@@ -1466,7 +1466,7 @@ dependencies = [
 
 [[package]]
 name = "tutor_latex"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde",
  "thiserror 2.0.19",
@@ -1474,7 +1474,7 @@ dependencies = [
 
 [[package]]
 name = "tutor_renderer_ratex"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "ab_glyph",
  "egui",

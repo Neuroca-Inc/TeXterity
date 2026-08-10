@@ -2,6 +2,78 @@ format_version = 1
 
 [[controls]]
 id = "negative.001"
+family = "foundation.grouping"
+canonical = "{x+z}"
+rejected = "x+z"
+reason = "explicit grouping is source evidence even when the math is equivalent"
+source_requirements = [{ kind = "explicit_group", skill = "syntax.braces", selector = "kind:group#0", label = "group the highlighted expression with {...}" }]
+strictness = "learning"
+
+[[controls]]
+id = "negative.002"
+family = "foundation.delimiters"
+canonical = "\\left(x+1\\right)"
+rejected = "(x+1)"
+reason = "scalable delimiters require the named source commands"
+source_requirements = [{ kind = "command", skill = "skill.foundation.delimiters", selector = "command:left#0", label = "use \\left for scalable delimiters", command = "\\left", minimum = 1 }, { kind = "command", skill = "skill.foundation.delimiters", selector = "command:left#0", label = "use \\right for scalable delimiters", command = "\\right", minimum = 1 }]
+strictness = "learning"
+
+[[controls]]
+id = "negative.003"
+family = "intermediate.text-spacing"
+canonical = "x\\quad y"
+rejected = "x y"
+reason = "the spacing objective requires the named source command"
+source_requirements = [{ kind = "command", skill = "skill.intermediate.text-spacing", selector = "command:\\quad#0", label = "use the source construct \\quad", command = "\\quad", minimum = 1 }]
+strictness = "learning"
+
+[[controls]]
+id = "negative.004"
+family = "intermediate.matrices"
+canonical = "\\begin{pmatrix}x&y\\\\1&2\\end{pmatrix}"
+rejected = "\\begin{matrix}x&y\\\\1&2\\end{matrix}"
+reason = "the matrix objective requires the named environment"
+source_requirements = [{ kind = "environment", skill = "skill.intermediate.matrices", selector = "kind:array#0", label = "use the pmatrix environment", environment = "pmatrix", minimum = 1 }]
+strictness = "learning"
+
+[[controls]]
+id = "negative.005"
+family = "intermediate.cases"
+canonical = "f(x)=\\begin{cases}x,&x>0\\\\0,&x\\leq0\\end{cases}"
+rejected = "f(x)=\\left\\{\\begin{array}{ll}x,&x>0\\\\0,&x\\leq0\\end{array}\\right."
+reason = "the cases objective requires the cases environment"
+source_requirements = [{ kind = "environment", skill = "skill.intermediate.cases", selector = "kind:array#0", label = "use the cases environment", environment = "cases", minimum = 1 }]
+strictness = "learning"
+
+[[controls]]
+id = "negative.006"
+family = "intermediate.aligned"
+canonical = "\\begin{aligned}x+y&=2\\\\x-y&=0\\end{aligned}"
+rejected = "\\begin{array}{rcl}x+y&=&2\\\\x-y&=&0\\end{array}"
+reason = "the alignment objective requires the aligned environment"
+source_requirements = [{ kind = "environment", skill = "skill.intermediate.aligned", selector = "kind:equation_group#0", label = "use the aligned environment", environment = "aligned", minimum = 1 }]
+strictness = "learning"
+
+[[controls]]
+id = "negative.007"
+family = "advanced-physics.chemistry"
+canonical = "\\ce{2H2 + O2 -> 2H2O}"
+rejected = "2H_2+O_2\\to2H_2O"
+reason = "chemistry source evidence requires the chemistry command"
+source_requirements = [{ kind = "command", skill = "skill.advanced-physics.chemistry", selector = "command:ce#0", label = "use \\ce for chemistry syntax", command = "\\ce", minimum = 1 }]
+strictness = "learning"
+
+[[controls]]
+id = "negative.008"
+family = "advanced-physics.units"
+canonical = "\\pu{9.81 m//s2}"
+rejected = "9.81\\,\\mathrm{m}/\\mathrm{s}^{2}"
+reason = "unit source evidence requires the physical-unit command"
+source_requirements = [{ kind = "command", skill = "skill.advanced-physics.units", selector = "command:pu#0", label = "use \\pu for physical-unit syntax", command = "\\pu", minimum = 1 }]
+strictness = "learning"
+
+[[controls]]
+id = "negative.009"
 family = "core-structural"
 canonical = "x^{2}"
 rejected = "x_{2}"
@@ -9,7 +81,7 @@ reason = "superscript is not a subscript"
 strictness = "learning"
 
 [[controls]]
-id = "negative.002"
+id = "negative.010"
 family = "core-structural"
 canonical = "\\frac{x}{y}"
 rejected = "\\frac{y}{x}"
@@ -17,7 +89,7 @@ reason = "fraction arguments are ordered"
 strictness = "learning"
 
 [[controls]]
-id = "negative.003"
+id = "negative.011"
 family = "core-structural"
 canonical = "x\\cdot y"
 rejected = "x\\times y"
@@ -25,7 +97,7 @@ reason = "multiplication glyphs are not implicit aliases"
 strictness = "learning"
 
 [[controls]]
-id = "negative.004"
+id = "negative.012"
 family = "core-structural"
 canonical = "\\sum_{i=1}^{n}i"
 rejected = "\\prod_{i=1}^{n}i"
@@ -33,7 +105,7 @@ reason = "sum is not product"
 strictness = "learning"
 
 [[controls]]
-id = "negative.005"
+id = "negative.013"
 family = "core-structural"
 canonical = "x\\leq y"
 rejected = "x\\geq y"
@@ -41,7 +113,7 @@ reason = "relation direction matters"
 strictness = "learning"
 
 [[controls]]
-id = "negative.006"
+id = "negative.014"
 family = "core-structural"
 canonical = "\\sqrt{x}"
 rejected = "x^{2}"
@@ -49,7 +121,7 @@ reason = "root is not power"
 strictness = "learning"
 
 [[controls]]
-id = "negative.007"
+id = "negative.015"
 family = "core-structural"
 canonical = "\\int_0^1 x\\,dx"
 rejected = "\\int_1^0 x\\,dx"
@@ -57,7 +129,7 @@ reason = "integral bounds are ordered"
 strictness = "learning"
 
 [[controls]]
-id = "negative.008"
+id = "negative.016"
 family = "core-structural"
 canonical = "A\\subseteq B"
 rejected = "B\\subseteq A"
@@ -65,7 +137,7 @@ reason = "set inclusion direction matters"
 strictness = "learning"
 
 [[controls]]
-id = "negative.009"
+id = "negative.017"
 family = "core-structural"
 canonical = "[x,p]=i\\hbar"
 rejected = "\\{x,p\\}=i\\hbar"
@@ -73,7 +145,7 @@ reason = "commutator is not anticommutator"
 strictness = "learning"
 
 [[controls]]
-id = "negative.010"
+id = "negative.018"
 family = "core-structural"
 canonical = "T^{\\mu}{}_{\\nu}"
 rejected = "T_{\\mu}{}^{\\nu}"
@@ -81,359 +153,359 @@ reason = "tensor index variance matters"
 strictness = "learning"
 
 [[controls]]
-id = "negative.011"
-family = "foundation.grouping"
-canonical = "{z+v}"
-rejected = "{z+{v+1}}"
-reason = "foundation.grouping uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.012"
-family = "foundation.grouping"
-canonical = "u^{{5+1}}"
-rejected = "(u+q)_{5}"
-reason = "foundation.grouping uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.013"
-family = "foundation.grouping"
-canonical = "\\mathrm{vr}"
-rejected = "{v^{2}+r^{2}}"
-reason = "foundation.grouping uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.014"
-family = "foundation.superscript"
-canonical = "q^{2}"
-rejected = "q^{-1}"
-reason = "foundation.superscript uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.015"
-family = "foundation.superscript"
-canonical = "r^{8}"
-rejected = "r^{1/8}"
-reason = "foundation.superscript uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.016"
-family = "foundation.superscript"
-canonical = "e^{x}"
-rejected = "x^{{z}^{2}}"
-reason = "foundation.superscript uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.017"
-family = "foundation.subscript"
-canonical = "y_{3}"
-rejected = "y_{0}"
-reason = "foundation.subscript uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.018"
-family = "foundation.subscript"
-canonical = "z_{v+1}"
-rejected = "z_{{4}+1}"
-reason = "foundation.subscript uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
 id = "negative.019"
+family = "foundation.grouping"
+canonical = "{u+q}"
+rejected = "{u+{q+1}}"
+reason = "foundation.grouping uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.020"
+family = "foundation.grouping"
+canonical = "v^{{6+1}}"
+rejected = "(v+r)_{6}"
+reason = "foundation.grouping uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.021"
+family = "foundation.grouping"
+canonical = "\\mathrm{qx}"
+rejected = "{q^{2}+x^{2}}"
+reason = "foundation.grouping uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.022"
+family = "foundation.superscript"
+canonical = "r^{2}"
+rejected = "r^{-1}"
+reason = "foundation.superscript uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.023"
+family = "foundation.superscript"
+canonical = "x^{2}"
+rejected = "x^{1/2}"
+reason = "foundation.superscript uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.024"
+family = "foundation.superscript"
+canonical = "e^{y}"
+rejected = "y^{{u}^{2}}"
+reason = "foundation.superscript uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.025"
 family = "foundation.subscript"
-canonical = "a_{uq}"
+canonical = "z_{4}"
+rejected = "z_{0}"
+reason = "foundation.subscript uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.026"
+family = "foundation.subscript"
+canonical = "u_{q+1}"
+rejected = "u_{{5}+1}"
+reason = "foundation.subscript uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.027"
+family = "foundation.subscript"
+canonical = "a_{vr}"
 rejected = "T_{\\mu\\nu}"
 reason = "foundation.subscript uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.020"
-family = "foundation.fractions"
-canonical = "\\frac{v}{r}"
-rejected = "\\frac{v+r}{v-r}"
-reason = "foundation.fractions uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.021"
-family = "foundation.fractions"
-canonical = "\\dfrac{1}{7}"
-rejected = "\\dfrac{7}{q^{2}+1}"
-reason = "foundation.fractions uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.022"
-family = "foundation.fractions"
-canonical = "\\tfrac{r+1}{2}"
-rejected = "\\tfrac12(r+y)"
-reason = "foundation.fractions uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.023"
-family = "foundation.roots"
-canonical = "\\sqrt{x}"
-rejected = "\\sqrt{x^{2}+z^{2}}"
-reason = "foundation.roots uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.024"
-family = "foundation.roots"
-canonical = "\\sqrt{y+u}"
-rejected = "\\sqrt[4]{y}"
-reason = "foundation.roots uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.025"
-family = "foundation.roots"
-canonical = "\\sqrt[3]{z}"
-rejected = "\\sqrt{4-z}"
-reason = "foundation.roots uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.026"
-family = "foundation.operators"
-canonical = "\\sum_{i=1}^{5} i"
-rejected = "\\inf_{u\\in S}f(u)"
-reason = "foundation.operators uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.027"
-family = "foundation.operators"
-canonical = "\\prod_{i=1}^{6} a_i"
-rejected = "\\sum_{i=0}^{\\infty}v_i"
-reason = "foundation.operators uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
 id = "negative.028"
-family = "foundation.operators"
-canonical = "\\lim_{q\\to 0}\\frac{\\sin q}{q}"
-rejected = "\\prod_{p\\leq 7}p"
-reason = "foundation.operators uses a different authored structure"
+family = "foundation.fractions"
+canonical = "\\frac{q}{x}"
+rejected = "\\frac{q+x}{q-x}"
+reason = "foundation.fractions uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.029"
-family = "foundation.delimiters"
-canonical = "\\left(\\frac{r}{y}\\right)"
-rejected = "\\left[r+y\\right]"
-reason = "foundation.delimiters uses a different authored structure"
+family = "foundation.fractions"
+canonical = "\\dfrac{1}{8}"
+rejected = "\\dfrac{8}{r^{2}+1}"
+reason = "foundation.fractions uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.030"
-family = "foundation.delimiters"
-canonical = "\\left\\lVert x\\right\\rVert"
-rejected = "\\left\\{x\\middle|x>z\\right\\}"
-reason = "foundation.delimiters uses a different authored structure"
+family = "foundation.fractions"
+canonical = "\\tfrac{x+1}{2}"
+rejected = "\\tfrac12(x+z)"
+reason = "foundation.fractions uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.031"
-family = "foundation.delimiters"
-canonical = "\\left\\lfloor y\\right\\rfloor"
-rejected = "\\left\\langle y\\middle|u\\right\\rangle"
-reason = "foundation.delimiters uses a different authored structure"
+family = "foundation.roots"
+canonical = "\\sqrt{y}"
+rejected = "\\sqrt{y^{2}+u^{2}}"
+reason = "foundation.roots uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.032"
-family = "foundation.relations"
-canonical = "z\\leq v"
-rejected = "z\\geq v"
-reason = "foundation.relations uses a different authored structure"
+family = "foundation.roots"
+canonical = "\\sqrt{z+v}"
+rejected = "\\sqrt[4]{z}"
+reason = "foundation.roots uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.033"
+family = "foundation.roots"
+canonical = "\\sqrt[3]{u}"
+rejected = "\\sqrt{5-u}"
+reason = "foundation.roots uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.034"
+family = "foundation.operators"
+canonical = "\\sum_{i=1}^{6} i"
+rejected = "\\inf_{v\\in S}f(v)"
+reason = "foundation.operators uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.035"
+family = "foundation.operators"
+canonical = "\\prod_{i=1}^{7} a_i"
+rejected = "\\sum_{i=0}^{\\infty}q_i"
+reason = "foundation.operators uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.036"
+family = "foundation.operators"
+canonical = "\\lim_{r\\to 0}\\frac{\\sin r}{r}"
+rejected = "\\prod_{p\\leq 8}p"
+reason = "foundation.operators uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.037"
+family = "foundation.delimiters"
+canonical = "\\left(\\frac{x}{z}\\right)"
+rejected = "\\left[x+z\\right]"
+reason = "foundation.delimiters uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.038"
+family = "foundation.delimiters"
+canonical = "\\left\\lVert y\\right\\rVert"
+rejected = "\\left\\{y\\middle|y>u\\right\\}"
+reason = "foundation.delimiters uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.039"
+family = "foundation.delimiters"
+canonical = "\\left\\lfloor z\\right\\rfloor"
+rejected = "\\left\\langle z\\middle|v\\right\\rangle"
+reason = "foundation.delimiters uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.040"
 family = "foundation.relations"
-canonical = "u\\neq q"
+canonical = "u\\leq q"
+rejected = "u\\geq q"
+reason = "foundation.relations uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.041"
+family = "foundation.relations"
+canonical = "v\\neq r"
 rejected = "A\\subseteq B\\Longrightarrow A\\cap B=A"
 reason = "foundation.relations uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.034"
+id = "negative.042"
 family = "foundation.relations"
-canonical = "f:v\\mapsto v^{2}"
-rejected = "v\\sim r"
+canonical = "f:q\\mapsto q^{2}"
+rejected = "q\\sim x"
 reason = "foundation.relations uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.035"
-family = "foundation.accents"
-canonical = "\\hat{q}"
-rejected = "\\widehat{q+x}"
-reason = "foundation.accents uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.036"
-family = "foundation.accents"
-canonical = "\\vec{r}"
-rejected = "\\widetilde{ry}"
-reason = "foundation.accents uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.037"
-family = "foundation.accents"
-canonical = "\\overline{xz}"
-rejected = "\\dot{x}+\\ddot{z}"
-reason = "foundation.accents uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.038"
-family = "intermediate.text-spacing"
-canonical = "y\\quad\\text{for }y>0"
-rejected = "\\displaystyle\\frac{y}{u}"
-reason = "intermediate.text-spacing uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.039"
-family = "intermediate.text-spacing"
-canonical = "z\\,v"
-rejected = "\\textstyle\\sum_{i=1}^{4}i"
-reason = "intermediate.text-spacing uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.040"
-family = "intermediate.text-spacing"
-canonical = "u\\;q"
-rejected = "u\\phantom{+q}=u"
-reason = "intermediate.text-spacing uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.041"
-family = "intermediate.matrices"
-canonical = "\\begin{matrix}v&r\\\\1&6\\end{matrix}"
-rejected = "\\begin{Bmatrix}v&r\\\\6&1\\end{Bmatrix}"
-reason = "intermediate.matrices uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.042"
-family = "intermediate.matrices"
-canonical = "\\begin{pmatrix}q&1\\\\0&x\\end{pmatrix}"
-rejected = "\\begin{Vmatrix}q&1\\\\0&x\\end{Vmatrix}"
-reason = "intermediate.matrices uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
 id = "negative.043"
-family = "intermediate.matrices"
-canonical = "\\begin{bmatrix}1&r\\\\y&8\\end{bmatrix}"
-rejected = "\\begin{pmatrix}1&0&r\\\\0&1&y\\\\0&0&8\\end{pmatrix}"
-reason = "intermediate.matrices uses a different authored structure"
+family = "foundation.accents"
+canonical = "\\hat{r}"
+rejected = "\\widehat{r+y}"
+reason = "foundation.accents uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.044"
-family = "intermediate.cases"
-canonical = "f(x)=\\begin{cases}x^{2},&x\\geq0\\\\-x,&x<0\\end{cases}"
-rejected = "g(x)=\\begin{cases}1,&x>0\\\\0,&x=0\\\\-1,&x<0\\end{cases}"
-reason = "intermediate.cases uses a different authored structure"
+family = "foundation.accents"
+canonical = "\\vec{x}"
+rejected = "\\widetilde{xz}"
+reason = "foundation.accents uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.045"
-family = "intermediate.cases"
-canonical = "\\begin{array}{cc}y&u\\\\1&3\\end{array}"
-rejected = "\\begin{array}{lr}y&u\\\\3&1\\end{array}"
-reason = "intermediate.cases uses a different authored structure"
+family = "foundation.accents"
+canonical = "\\overline{yu}"
+rejected = "\\dot{y}+\\ddot{u}"
+reason = "foundation.accents uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.046"
-family = "intermediate.cases"
-canonical = "\\left\\{\\begin{array}{ll}z+v&z>0\\\\0&z\\leq0\\end{array}\\right."
-rejected = "\\begin{array}{ccc}1&z&v\\\\0&1&4\\end{array}"
-reason = "intermediate.cases uses a different authored structure"
+family = "intermediate.text-spacing"
+canonical = "z\\quad\\text{for }z>0"
+rejected = "\\displaystyle\\frac{z}{v}"
+reason = "intermediate.text-spacing uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.047"
-family = "intermediate.aligned"
-canonical = "\\begin{aligned}u+q&=5\\\\u-q&=1\\end{aligned}"
-rejected = "\\begin{align}u+q&=5\\tag{1}\\\\u-q&=1\\notag\\end{align}"
-reason = "intermediate.aligned uses a different authored structure"
+family = "intermediate.text-spacing"
+canonical = "u\\,q"
+rejected = "\\textstyle\\sum_{i=1}^{5}i"
+reason = "intermediate.text-spacing uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.048"
-family = "intermediate.aligned"
-canonical = "\\begin{gathered}v=r+1\\\\r=6\\end{gathered}"
-rejected = "\\begin{alignat}{2}v&=r+1&\\qquad r&=6\\end{alignat}"
-reason = "intermediate.aligned uses a different authored structure"
+family = "intermediate.text-spacing"
+canonical = "v\\;r"
+rejected = "v\\phantom{+r}=v"
+reason = "intermediate.text-spacing uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.049"
-family = "intermediate.aligned"
-canonical = "\\begin{aligned}f(q)&=q^{2}\\\\f'(q)&=2q\\end{aligned}"
-rejected = "\\begin{equation}\\begin{split}f(q)&=q^{2}+1\\\\&=(q+i)(q-i)\\end{split}\\tag{E}\\end{equation}"
-reason = "intermediate.aligned uses a different authored structure"
+family = "intermediate.matrices"
+canonical = "\\begin{matrix}q&x\\\\1&7\\end{matrix}"
+rejected = "\\begin{Bmatrix}q&x\\\\7&1\\end{Bmatrix}"
+reason = "intermediate.matrices uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.050"
-family = "intermediate.derivatives"
-canonical = "\\frac{dr}{dy}"
-rejected = "\\frac{d^{2}r}{dy^{2}}"
-reason = "intermediate.derivatives uses a different authored structure"
+family = "intermediate.matrices"
+canonical = "\\begin{pmatrix}r&1\\\\0&y\\end{pmatrix}"
+rejected = "\\begin{Vmatrix}r&1\\\\0&y\\end{Vmatrix}"
+reason = "intermediate.matrices uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.051"
-family = "intermediate.derivatives"
-canonical = "\\frac{\\partial f}{\\partial x}"
-rejected = "\\frac{\\partial^{2}f}{\\partial x\\partial z}"
-reason = "intermediate.derivatives uses a different authored structure"
+family = "intermediate.matrices"
+canonical = "\\begin{bmatrix}1&x\\\\z&2\\end{bmatrix}"
+rejected = "\\begin{pmatrix}1&0&x\\\\0&1&z\\\\0&0&2\\end{pmatrix}"
+reason = "intermediate.matrices uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.052"
-family = "intermediate.derivatives"
-canonical = "\\frac{D y}{D t}"
-rejected = "\\nabla f=\\left(\\frac{\\partial f}{\\partial y},\\frac{\\partial f}{\\partial u}\\right)"
-reason = "intermediate.derivatives uses a different authored structure"
+family = "intermediate.cases"
+canonical = "f(y)=\\begin{cases}y^{2},&y\\geq0\\\\-y,&y<0\\end{cases}"
+rejected = "g(y)=\\begin{cases}1,&y>0\\\\0,&y=0\\\\-1,&y<0\\end{cases}"
+reason = "intermediate.cases uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
 id = "negative.053"
+family = "intermediate.cases"
+canonical = "\\begin{array}{cc}z&v\\\\1&4\\end{array}"
+rejected = "\\begin{array}{lr}z&v\\\\4&1\\end{array}"
+reason = "intermediate.cases uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.054"
+family = "intermediate.cases"
+canonical = "\\left\\{\\begin{array}{ll}u+q&u>0\\\\0&u\\leq0\\end{array}\\right."
+rejected = "\\begin{array}{ccc}1&u&q\\\\0&1&5\\end{array}"
+reason = "intermediate.cases uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.055"
+family = "intermediate.aligned"
+canonical = "\\begin{aligned}v+r&=6\\\\v-r&=1\\end{aligned}"
+rejected = "\\begin{align}v+r&=6\\tag{1}\\\\v-r&=1\\notag\\end{align}"
+reason = "intermediate.aligned uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.056"
+family = "intermediate.aligned"
+canonical = "\\begin{gathered}q=x+1\\\\x=7\\end{gathered}"
+rejected = "\\begin{alignat}{2}q&=x+1&\\qquad x&=7\\end{alignat}"
+reason = "intermediate.aligned uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.057"
+family = "intermediate.aligned"
+canonical = "\\begin{aligned}f(r)&=r^{2}\\\\f'(r)&=2r\\end{aligned}"
+rejected = "\\begin{equation}\\begin{split}f(r)&=r^{2}+1\\\\&=(r+i)(r-i)\\end{split}\\tag{E}\\end{equation}"
+reason = "intermediate.aligned uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.058"
+family = "intermediate.derivatives"
+canonical = "\\frac{dx}{dz}"
+rejected = "\\frac{d^{2}x}{dz^{2}}"
+reason = "intermediate.derivatives uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.059"
+family = "intermediate.derivatives"
+canonical = "\\frac{\\partial f}{\\partial y}"
+rejected = "\\frac{\\partial^{2}f}{\\partial y\\partial u}"
+reason = "intermediate.derivatives uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.060"
+family = "intermediate.derivatives"
+canonical = "\\frac{D z}{D t}"
+rejected = "\\nabla f=\\left(\\frac{\\partial f}{\\partial z},\\frac{\\partial f}{\\partial v}\\right)"
+reason = "intermediate.derivatives uses a different authored structure"
+strictness = "learning"
+
+[[controls]]
+id = "negative.061"
 family = "intermediate.integrals"
-canonical = "\\int_{0}^{1}z^{4}\\,dz"
+canonical = "\\int_{0}^{1}u^{5}\\,du"
 rejected = "\\int_C \\mathbf{F}\\cdot d\\mathbf{r}"
 reason = "intermediate.integrals uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.054"
+id = "negative.062"
 family = "intermediate.integrals"
-canonical = "\\iint_{D} f(u,q)\\,dA"
+canonical = "\\iint_{D} f(v,r)\\,dA"
 rejected = "\\int_S \\mathbf{F}\\cdot d\\mathbf{S}"
 reason = "intermediate.integrals uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.055"
+id = "negative.063"
 family = "intermediate.integrals"
 canonical = "\\iiint_{V}\\rho\\,dV"
 rejected = "\\int_V f\\,dV"
@@ -441,39 +513,39 @@ reason = "intermediate.integrals uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.056"
+id = "negative.064"
 family = "intermediate.series"
-canonical = "\\sum_{k=0}^{\\infty}q^{k}"
+canonical = "\\sum_{k=0}^{\\infty}r^{k}"
 rejected = "\\sum_{n=1}^{\\infty}\\frac1{n^{2}}"
 reason = "intermediate.series uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.057"
+id = "negative.065"
 family = "intermediate.series"
-canonical = "\\prod_{k=1}^{8}(1+a_k)"
-rejected = "\\sum_{n=0}^{\\infty}\\frac{r^{n}}{n!}"
+canonical = "\\prod_{k=1}^{2}(1+a_k)"
+rejected = "\\sum_{n=0}^{\\infty}\\frac{x^{n}}{n!}"
 reason = "intermediate.series uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.058"
+id = "negative.066"
 family = "intermediate.series"
-canonical = "x_n\\to x"
-rejected = "\\prod_{n=1}^{\\infty}(1-x^{n})"
+canonical = "y_n\\to y"
+rejected = "\\prod_{n=1}^{\\infty}(1-y^{n})"
 reason = "intermediate.series uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.059"
+id = "negative.067"
 family = "intermediate.probability"
-canonical = "\\mathbb{P}(X\\leq y)"
+canonical = "\\mathbb{P}(X\\leq z)"
 rejected = "\\mathbb{P}(A\\cap B)=\\mathbb{P}(A\\mid B)\\mathbb{P}(B)"
 reason = "intermediate.probability uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.060"
+id = "negative.068"
 family = "intermediate.probability"
 canonical = "\\mathbb{E}[X]=\\mu"
 rejected = "\\mathbb{E}[X\\mid Y]"
@@ -481,7 +553,7 @@ reason = "intermediate.probability uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.061"
+id = "negative.069"
 family = "intermediate.probability"
 canonical = "\\operatorname{Var}(X)=\\sigma^{2}"
 rejected = "\\operatorname{Var}(X)=\\mathbb{E}[X^{2}]-\\mathbb{E}[X]^{2}"
@@ -489,55 +561,55 @@ reason = "intermediate.probability uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.062"
+id = "negative.070"
 family = "intermediate.optimization"
-canonical = "v^{*}=\\arg\\min_{v} f(v)"
-rejected = "v^{*}=\\arg\\max_{v\\in S}f(v)"
+canonical = "q^{*}=\\arg\\min_{q} f(q)"
+rejected = "q^{*}=\\arg\\max_{q\\in S}f(q)"
 reason = "intermediate.optimization uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.063"
+id = "negative.071"
 family = "intermediate.optimization"
-canonical = "\\max_{q\\in S} g(q)"
-rejected = "\\min_{q}f(q)\\quad\\text{subject to }g(q)=0"
+canonical = "\\max_{r\\in S} g(r)"
+rejected = "\\min_{r}f(r)\\quad\\text{subject to }g(r)=0"
 reason = "intermediate.optimization uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.064"
+id = "negative.072"
 family = "intermediate.optimization"
-canonical = "\\dot{r}=f(r,t)"
-rejected = "\\nabla f(r^{*})=0"
+canonical = "\\dot{x}=f(x,t)"
+rejected = "\\nabla f(x^{*})=0"
 reason = "intermediate.optimization uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.065"
+id = "negative.073"
 family = "advanced-math.sets-logic"
-canonical = "x\\in A\\cap B"
+canonical = "y\\in A\\cap B"
 rejected = "A\\cup(B\\cap C)=(A\\cup B)\\cap(A\\cup C)"
 reason = "advanced-math.sets-logic uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.066"
+id = "negative.074"
 family = "advanced-math.sets-logic"
 canonical = "A\\subseteq B"
-rejected = "y\\notin A\\setminus B"
+rejected = "z\\notin A\\setminus B"
 reason = "advanced-math.sets-logic uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.067"
+id = "negative.075"
 family = "advanced-math.sets-logic"
-canonical = "\\forall z\\in A\\;\\exists v\\in B"
-rejected = "\\forall z\\;P(z)\\Longrightarrow\\exists v\\;Q(z,v)"
+canonical = "\\forall u\\in A\\;\\exists q\\in B"
+rejected = "\\forall u\\;P(u)\\Longrightarrow\\exists q\\;Q(u,q)"
 reason = "advanced-math.sets-logic uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.068"
+id = "negative.076"
 family = "advanced-math.algebra"
 canonical = "G/H"
 rejected = "G\\times H"
@@ -545,23 +617,23 @@ reason = "advanced-math.algebra uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.069"
+id = "negative.077"
 family = "advanced-math.algebra"
 canonical = "\\ker f\\cong N"
-rejected = "[G:H]=6"
+rejected = "[G:H]=7"
 reason = "advanced-math.algebra uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.070"
+id = "negative.078"
 family = "advanced-math.algebra"
-canonical = "R[q]/(q^{7})"
+canonical = "R[r]/(r^{8})"
 rejected = "R/I\\cong S"
 reason = "advanced-math.algebra uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.071"
+id = "negative.079"
 family = "advanced-math.categories"
 canonical = "F:\\mathcal{C}\\to\\mathcal{D}"
 rejected = "F(f\\circ g)=F(f)\\circ F(g)"
@@ -569,7 +641,7 @@ reason = "advanced-math.categories uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.072"
+id = "negative.080"
 family = "advanced-math.categories"
 canonical = "\\eta:F\\Longrightarrow G"
 rejected = "\\eta_X:F(X)\\to G(X)"
@@ -577,7 +649,7 @@ reason = "advanced-math.categories uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.073"
+id = "negative.081"
 family = "advanced-math.categories"
 canonical = "0\\to A\\to B\\to C\\to0"
 rejected = "G(\\eta_X)\\circ\\mu_X=\\operatorname{id}_{G(X)}"
@@ -585,39 +657,39 @@ reason = "advanced-math.categories uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.074"
+id = "negative.082"
 family = "advanced-math.number-theory"
-canonical = "a\\equiv b\\pmod{4}"
-rejected = "z\\equiv v\\pmod{4}"
+canonical = "a\\equiv b\\pmod{5}"
+rejected = "u\\equiv q\\pmod{5}"
 reason = "advanced-math.number-theory uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.075"
+id = "negative.083"
 family = "advanced-math.number-theory"
 canonical = "a\\mid b"
-rejected = "p\\mid(u^{p}-u)"
+rejected = "p\\mid(v^{p}-v)"
 reason = "advanced-math.number-theory uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.076"
+id = "negative.084"
 family = "advanced-math.number-theory"
 canonical = "\\gcd(a,b)=1"
-rejected = "\\gcd(v,r)=\\gcd(r,v\\bmod r)"
+rejected = "\\gcd(q,x)=\\gcd(x,q\\bmod x)"
 reason = "advanced-math.number-theory uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.077"
+id = "negative.085"
 family = "advanced-math.manifolds"
 canonical = "(U,\\varphi)\\subset M"
-rejected = "\\varphi:U\\to\\mathbb{R}^{7}"
+rejected = "\\varphi:U\\to\\mathbb{R}^{8}"
 reason = "advanced-math.manifolds uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.078"
+id = "negative.086"
 family = "advanced-math.manifolds"
 canonical = "T_pM"
 rejected = "d\\varphi_p:T_pM\\to T_{\\varphi(p)}N"
@@ -625,7 +697,7 @@ reason = "advanced-math.manifolds uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.079"
+id = "negative.087"
 family = "advanced-math.manifolds"
 canonical = "T_p^{*}M"
 rejected = "TM=\\coprod_{p\\in M}T_pM"
@@ -633,15 +705,15 @@ reason = "advanced-math.manifolds uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.080"
+id = "negative.088"
 family = "advanced-math.forms"
-canonical = "\\omega\\in\\Omega^{3}(M)"
-rejected = "d(\\alpha\\wedge\\beta)=d\\alpha\\wedge\\beta+(-1)^{3}\\alpha\\wedge d\\beta"
+canonical = "\\omega\\in\\Omega^{4}(M)"
+rejected = "d(\\alpha\\wedge\\beta)=d\\alpha\\wedge\\beta+(-1)^{4}\\alpha\\wedge d\\beta"
 reason = "advanced-math.forms uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.081"
+id = "negative.089"
 family = "advanced-math.forms"
 canonical = "d\\omega=0"
 rejected = "f^{*}(\\alpha\\wedge\\beta)=f^{*}\\alpha\\wedge f^{*}\\beta"
@@ -649,7 +721,7 @@ reason = "advanced-math.forms uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.082"
+id = "negative.090"
 family = "advanced-math.forms"
 canonical = "\\alpha\\wedge\\beta"
 rejected = "\\iota_X\\omega"
@@ -657,63 +729,63 @@ reason = "advanced-math.forms uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.083"
+id = "negative.091"
 family = "advanced-math.topology"
-canonical = "\\pi_1(X,v_0)"
+canonical = "\\pi_1(X,q_0)"
 rejected = "\\pi_1(S^{1})\\cong\\mathbb{Z}"
 reason = "advanced-math.topology uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.084"
+id = "negative.092"
 family = "advanced-math.topology"
-canonical = "H_{7}(X;R)"
-rejected = "H_0(X)\\cong\\mathbb{Z}^{7}"
+canonical = "H_{8}(X;R)"
+rejected = "H_0(X)\\cong\\mathbb{Z}^{8}"
 reason = "advanced-math.topology uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.085"
+id = "negative.093"
 family = "advanced-math.topology"
-canonical = "H^{8}(X;R)"
+canonical = "H^{2}(X;R)"
 rejected = "H^{k}(X;R)\\cong\\operatorname{Hom}(H_k(X),R)"
 reason = "advanced-math.topology uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.086"
+id = "negative.094"
 family = "advanced-math.functional"
-canonical = "\\lVert x\\rVert_{p}"
-rejected = "\\lVert x+z\\rVert\\leq\\lVert x\\rVert+\\lVert z\\rVert"
+canonical = "\\lVert y\\rVert_{p}"
+rejected = "\\lVert y+u\\rVert\\leq\\lVert y\\rVert+\\lVert u\\rVert"
 reason = "advanced-math.functional uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.087"
+id = "negative.095"
 family = "advanced-math.functional"
 canonical = "\\langle f,g\\rangle_{L^{2}}"
-rejected = "|\\langle y,u\\rangle|\\leq\\lVert y\\rVert\\lVert u\\rVert"
+rejected = "|\\langle z,v\\rangle|\\leq\\lVert z\\rVert\\lVert v\\rVert"
 reason = "advanced-math.functional uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.088"
+id = "negative.096"
 family = "advanced-math.functional"
-canonical = "z_n\\rightharpoonup z"
-rejected = "z_n\\to z\\quad\\text{in }L^{p}"
+canonical = "u_n\\rightharpoonup u"
+rejected = "u_n\\to u\\quad\\text{in }L^{p}"
 reason = "advanced-math.functional uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.089"
+id = "negative.097"
 family = "advanced-math.special"
 canonical = "\\mathcal{F}\\{f\\}(\\xi)"
-rejected = "\\widehat{f}(\\xi)=\\int_{-\\infty}^{\\infty}f(u)e^{-2\\pi iu\\xi}\\,du"
+rejected = "\\widehat{f}(\\xi)=\\int_{-\\infty}^{\\infty}f(v)e^{-2\\pi iv\\xi}\\,dv"
 reason = "advanced-math.special uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.090"
+id = "negative.098"
 family = "advanced-math.special"
 canonical = "\\mathcal{L}\\{f\\}(s)"
 rejected = "\\mathcal{L}\\{f'\\}(s)=s\\mathcal{L}\\{f\\}(s)-f(0)"
@@ -721,81 +793,17 @@ reason = "advanced-math.special uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.091"
+id = "negative.099"
 family = "advanced-math.special"
-canonical = "\\Gamma(q)=\\int_0^{\\infty}t^{q-1}e^{-t}\\,dt"
-rejected = "\\mathcal{M}\\{f\\}(s)=\\int_0^{\\infty}q^{s-1}f(q)\\,dq"
+canonical = "\\Gamma(r)=\\int_0^{\\infty}t^{r-1}e^{-t}\\,dt"
+rejected = "\\mathcal{M}\\{f\\}(s)=\\int_0^{\\infty}r^{s-1}f(r)\\,dr"
 reason = "advanced-math.special uses a different authored structure"
 strictness = "learning"
 
 [[controls]]
-id = "negative.092"
+id = "negative.100"
 family = "advanced-physics.tensors"
 canonical = "T^{\\mu}{}_{\\nu}"
 rejected = "T^{\\mu\\nu}{}_{\\rho\\sigma}"
 reason = "advanced-physics.tensors uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.093"
-family = "advanced-physics.tensors"
-canonical = "R^{\\rho}{}_{\\sigma\\mu\\nu}"
-rejected = "A^{\\mu}{}_{\\nu}B^{\\nu}{}_{\\rho}"
-reason = "advanced-physics.tensors uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.094"
-family = "advanced-physics.tensors"
-canonical = "A_{(\\mu\\nu)}"
-rejected = "T^{(\\mu\\nu)}=\\frac12(T^{\\mu\\nu}+T^{\\nu\\mu})"
-reason = "advanced-physics.tensors uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.095"
-family = "advanced-physics.relativity"
-canonical = "\\nabla_{\\mu}T^{\\mu\\nu}=0"
-rejected = "R^{\\rho}{}_{\\sigma\\mu\\nu}=\\partial_{\\mu}\\Gamma^{\\rho}_{\\nu\\sigma}-\\partial_{\\nu}\\Gamma^{\\rho}_{\\mu\\sigma}+\\cdots"
-reason = "advanced-physics.relativity uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.096"
-family = "advanced-physics.relativity"
-canonical = "G_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=8\\pi G T_{\\mu\\nu}"
-rejected = "R_{\\mu\\nu}=R^{\\rho}{}_{\\mu\\rho\\nu}"
-reason = "advanced-physics.relativity uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.097"
-family = "advanced-physics.relativity"
-canonical = "ds^{2}=g_{\\mu\\nu}dx^{\\mu}dx^{\\nu}"
-rejected = "G_{\\mu\\nu}=R_{\\mu\\nu}-\\frac12Rg_{\\mu\\nu}"
-reason = "advanced-physics.relativity uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.098"
-family = "advanced-physics.quantum-states"
-canonical = "\\bra{\\psi}"
-rejected = "\\bra{q}\\ket{x}"
-reason = "advanced-physics.quantum-states uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.099"
-family = "advanced-physics.quantum-states"
-canonical = "\\ket{\\phi}"
-rejected = "\\braket{r|y}"
-reason = "advanced-physics.quantum-states uses a different authored structure"
-strictness = "learning"
-
-[[controls]]
-id = "negative.100"
-family = "advanced-physics.quantum-states"
-canonical = "\\braket{\\phi|\\psi}"
-rejected = "\\ket{x}\\bra{z}"
-reason = "advanced-physics.quantum-states uses a different authored structure"
 strictness = "learning"

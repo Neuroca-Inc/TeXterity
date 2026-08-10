@@ -37,6 +37,7 @@ pub(super) fn builtin_commands() -> Vec<CommandCapability> {
             .map(|name| command(name, name, "excluded", CapabilityStatus::Unsupported)),
     );
     enrich_structured_commands(&mut commands);
+    enrich_learning_aliases(&mut commands);
     commands
 }
 
@@ -117,6 +118,26 @@ fn enrich_structured_commands(commands: &mut [CommandCapability]) {
             source: "\\bra{\\psi}".to_owned(),
             description: "bra state psi".to_owned(),
         });
+    }
+}
+
+fn enrich_learning_aliases(commands: &mut [CommandCapability]) {
+    for (canonical, aliases) in [
+        ("\\leq", &["\\le"][..]),
+        ("\\geq", &["\\ge"][..]),
+        ("\\neq", &["\\ne"][..]),
+        ("\\to", &["\\rightarrow"][..]),
+        ("\\land", &["\\wedge"][..]),
+        ("\\lor", &["\\vee"][..]),
+        ("\\Vert", &["\\lVert", "\\rVert"][..]),
+        ("\\notag", &["\\nonumber"][..]),
+    ] {
+        let command = commands
+            .iter_mut()
+            .find(|entry| entry.canonical == canonical)
+            .unwrap_or_else(|| panic!("missing canonical learning alias command {canonical}"));
+        command.equivalent_aliases_for_learning =
+            aliases.iter().map(|alias| (*alias).to_owned()).collect();
     }
 }
 

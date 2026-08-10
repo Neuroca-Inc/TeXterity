@@ -42,6 +42,23 @@ and SVG callers continue to use the color-preserving path.
 prerequisite graphs, commands, capabilities, formulas, pools, and challenges before
 anything reaches a session.
 
+Every exercise also declares an observability contract, independently of grading
+strictness:
+
+- `VisualReconstruction` asks for any accepted source that reproduces the visible
+  mathematical structure.
+- `SyntaxObjective` names source syntax that pixels cannot determine and attaches
+  one or more source requirements to exact canonical tutor nodes.
+- `ExactSource` is an explicit transcription drill; the workbench shows the
+  canonical source and exact spelling is intentional.
+
+Skills declare whether their evidence is visible structure or a source objective.
+Catalog validation rejects any visual-only prompt that credits a source-objective
+skill, any unresolved/mis-typed objective selector, any source requirement that the
+canonical answer does not itself satisfy, and any exact-source exercise exposed in
+Challenge or Endless. Challenges and pools are also checked against each exercise's
+mode eligibility.
+
 `tutor_storage` translates domain persistence DTOs to transactional SQLite rows. The
 database schema cannot leak into the reducer. JSON export/import is separately
 versioned and atomic.
@@ -77,6 +94,10 @@ value back under the same key. Valid unrelated custom chords are retained.
    a newline; a focus-scoped, consumed check shortcut dispatches `SubmitAnswer`.
 2. `tutor_latex` bounds and scans it, reports the earliest reliable syntax issue, or
    compares its normalized tree with the canonical tree and accepted alternatives.
+   Nonessential spacing and reviewed command aliases remain equivalent in Learning.
+   After a structural match, source-objective requirements verify the selected
+   construct at the corresponding tree position in the learner's original source;
+   moving a required command or group elsewhere does not satisfy the objective.
 3. `tutor_core` records correctness, strongest hint, response time, score, mastery, and
    review-stage changes in a deterministic state transition.
 4. The reducer emits an attempt-persistence effect. `tutor_app` passes the domain DTO to

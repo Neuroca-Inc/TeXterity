@@ -25,6 +25,7 @@ pub enum DiagnosticCode {
     ConstructMismatch,
     SymbolMismatch,
     ExactSourceMismatch,
+    SourceObjectiveMissing,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]

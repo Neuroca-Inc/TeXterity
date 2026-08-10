@@ -431,15 +431,21 @@ fn reference_detail(
         let result = app.prepare_reference(&example.source, command.macro_profile.as_deref());
         app.report(result);
         if let Some(preview) = &app.reference_preview {
+            let surface_id = ui
+                .id()
+                .with(("reference-formula", command.canonical.as_str()));
             let result = formula_viewport(
                 ui,
+                surface_id,
                 &mut app.runtime.renderer,
                 &preview.layout,
                 &mut app.reference_interaction,
                 app.tokens,
+                220.0,
                 app.runtime.settings.formula_scale * 0.8,
                 0,
                 true,
+                &[],
                 &app.runtime.settings.shortcuts.previous_region,
                 &app.runtime.settings.shortcuts.next_region,
                 &app.runtime.settings.shortcuts.reference,

@@ -40,6 +40,12 @@ font, under MIT AND ISC. It uses `egui_extras` `0.36.0` under MIT OR
 Apache-2.0 and `resvg` `0.45.1` under MIT OR Apache-2.0 to rasterize the
 embedded TeXterity SVG logo without runtime network access.
 
+The egui default fallback-font bundle includes fonts under the SIL Open Font
+License 1.1 and Ubuntu Font Licence 1.0. On Windows, egui's clipboard support
+also includes Boost Software License 1.0 components. The development-only fuzz
+harness uses `libfuzzer-sys` under MIT OR Apache-2.0 together with the NCSA
+license; it is not linked into release packages.
+
 ## SIL Open Font License 1.1
 
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

@@ -1,14 +1,15 @@
 use egui::{Align, Layout, Stroke, Ui};
+use tutor_content::{Exercise, ExerciseContract};
 use tutor_core::{AppRoute, EndlessVariant, Mode, SessionPhase};
 
 use crate::TutorApp;
 use crate::assets::{self, LucideIcon};
+use crate::formula::objective_overlay_rects;
 use crate::planner::mode_name;
 use crate::screens::page_title;
 use crate::settings::consume_shortcut;
 use crate::widgets::{
-    FormulaInspector, feedback_panel, formula_viewport, highlighted_source, latex_editor,
-    primary_button,
+    feedback_panel, formula_viewport, highlighted_source, latex_editor, primary_button,
 };
 
 pub(crate) fn session(app: &mut TutorApp, ui: &mut Ui) {
@@ -31,16 +32,16 @@ pub(crate) fn session(app: &mut TutorApp, ui: &mut Ui) {
         hint_drawer(app, ui.ctx(), &session);
     }
 
-    egui::ScrollArea::vertical()
-        .id_salt(("session-workbench", session.plan.session_id.as_str()))
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
-            if !app.runtime.tutorial_ready() {
+    if !app.runtime.tutorial_ready() {
+        egui::ScrollArea::vertical()
+            .id_salt(("tutorial-workbench", session.plan.session_id.as_str()))
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
                 super::tutorial_session::prelude(app, ui);
-            } else {
-                production_workbench(app, ui, &session);
-            }
-        });
+            });
+    } else {
+        production_workbench(app, ui, &session);
+    }
 }
 
 fn session_header(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionModel) {
@@ -64,22 +65,19 @@ fn session_header(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::Session
             });
         }
         ui.vertical(|ui| {
-            ui.label(
-                egui::RichText::new(mode_name(session.plan.mode).to_uppercase())
-                    .size(12.0)
-                    .strong()
-                    .color(app.tokens.muted_text),
-            );
-            ui.label(egui::RichText::new(title).size(20.0).strong());
+            ui.label(egui::RichText::new(title).size(19.0).strong());
+            let mut context = mode_name(session.plan.mode).to_owned();
             if app.runtime.tutorial_ready()
                 && let Some(phase) = app.runtime.tutorial_phase_label()
             {
-                ui.label(
-                    egui::RichText::new(phase)
-                        .size(12.0)
-                        .color(app.tokens.accent),
-                );
+                context.push_str("  ·  ");
+                context.push_str(phase);
             }
+            ui.label(
+                egui::RichText::new(context)
+                    .size(13.0)
+                    .color(app.tokens.muted_text),
+            );
         });
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if assets::icon_button(
@@ -93,8 +91,8 @@ fn session_header(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::Session
             {
                 app.session_overflow_open = !app.session_overflow_open;
             }
-            let hints_available =
-                hints_enabled(app, session) || session.plan.mode == Mode::Challenge;
+            let guide_available = guide_allowed(app, session);
+            let hints_available = guide_available || session.plan.mode == Mode::Challenge;
             let hint = ui.add_enabled(
                 hints_available,
                 egui::Button::new(
@@ -109,7 +107,7 @@ fn session_header(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::Session
             if hint.clicked() {
                 app.hint_panel_open = !app.hint_panel_open;
             }
-            ui.label(format!("{current} of {total}"));
+            ui.label(format!("{current} / {total}"));
             if session.plan.mode.is_scored() {
                 ui.label(format!("{} pts", session.score.total));
                 ui.label(format_duration(app.runtime.active_session_ms()));
@@ -153,10 +151,15 @@ fn session_header(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::Session
                 });
             });
     }
-    ui.add_space(10.0);
+    ui.add_space(6.0);
 }
 
 fn production_workbench(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionModel) {
+    const EDITOR_HEIGHT: f32 = 142.0;
+    const FEEDBACK_HEIGHT: f32 = 50.0;
+    const ACTION_HEIGHT: f32 = 46.0;
+    const SECTION_GAP: f32 = 8.0;
+
     let hints_enabled = hints_enabled(app, session) && app.runtime.tutorial_hover_allowed();
     let exercise_id = session
         .current_exercise()
@@ -166,32 +169,179 @@ fn production_workbench(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::S
         app.interaction_exercise = exercise_id;
     }
 
+    let exercise = app.runtime.current_exercise().cloned();
+
+    if let Some(exercise) = exercise.as_ref() {
+        objective_panel(app, ui, exercise);
+        if !matches!(exercise.prompt_contract, ExerciseContract::VisualReconstruction) {
+            ui.add_space(6.0);
+        }
+    }
+
+    let reserved = EDITOR_HEIGHT + FEEDBACK_HEIGHT + ACTION_HEIGHT + SECTION_GAP * 2.0;
+    let formula_height = (ui.available_height() - reserved).max(120.0);
+    let width = ui.available_width();
+
+    ui.allocate_ui_with_layout(
+        egui::vec2(width, formula_height),
+        Layout::top_down(Align::Min),
+        |ui| {
+            let _ = prompt_surface(app, ui, exercise.as_ref(), hints_enabled);
+        },
+    );
+
+    ui.add_space(SECTION_GAP);
+    let shortcut_action = ui
+        .allocate_ui_with_layout(
+            egui::vec2(width, EDITOR_HEIGHT),
+            Layout::top_down(Align::Min),
+            |ui| answer_region(app, ui, session),
+        )
+        .inner;
+
+    let feedback_width = ui.available_width();
+    ui.allocate_ui_with_layout(
+        egui::vec2(feedback_width, FEEDBACK_HEIGHT),
+        Layout::top_down(Align::Min),
+        |ui| feedback_region(app, ui),
+    );
+
+    ui.add_space(SECTION_GAP);
+    let action_width = ui.available_width();
+    let button_action = ui
+        .allocate_ui_with_layout(
+            egui::vec2(action_width, ACTION_HEIGHT),
+            Layout::top_down(Align::Min),
+            |ui| action_panel(app, ui, session),
+        )
+        .inner;
+
+    if let Some(action) = button_action.or(shortcut_action) {
+        run_editor_action(app, action);
+    }
+}
+
+fn action_panel(
+    app: &mut TutorApp,
+    ui: &mut Ui,
+    session: &tutor_core::SessionModel,
+) -> Option<EditorAction> {
+    let (label, enabled, requested, shortcut_help) = match session.phase {
+        SessionPhase::Submitted => ("Checking…", false, None, None),
+        SessionPhase::FeedbackShown => (
+            "Continue",
+            true,
+            Some(EditorAction::Advance),
+            Some(format!(
+                "{} continues",
+                app.runtime.settings().shortcuts.submit_and_advance
+            )),
+        ),
+        _ => (
+            "Check answer",
+            answer_enabled(session),
+            Some(EditorAction::Submit),
+            Some(format!(
+                "{} checks · {} checks and advances",
+                app.runtime.settings().shortcuts.submit,
+                app.runtime.settings().shortcuts.submit_and_advance
+            )),
+        ),
+    };
+
+    let mut action = None;
+    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        let response = primary_button(ui, label, 154.0, enabled, app.tokens);
+        let response = if let Some(help) = shortcut_help {
+            response.on_hover_text(help)
+        } else {
+            response
+        };
+        if response.clicked() {
+            action = requested;
+        }
+    });
+    action
+}
+
+fn feedback_region(app: &TutorApp, ui: &mut Ui) {
+    egui::Frame::new()
+        .inner_margin(egui::Margin::symmetric(0, 2))
+        .show(ui, |ui| {
+            feedback_panel(ui, app.runtime.feedback(), app.tokens);
+        });
+}
+
+fn answer_region(
+    app: &mut TutorApp,
+    ui: &mut Ui,
+    session: &tutor_core::SessionModel,
+) -> Option<EditorAction> {
+    let mut action = None;
+    egui::Frame::new()
+        .inner_margin(egui::Margin::symmetric(0, 4))
+        .show(ui, |ui| {
+            action = answer_editor(app, ui, session);
+        });
+    action
+}
+
+fn prompt_surface(
+    app: &mut TutorApp,
+    ui: &mut Ui,
+    exercise: Option<&Exercise>,
+    hints_enabled: bool,
+) -> Option<()> {
     let output = {
         let runtime = &mut app.runtime;
         match runtime.formula.as_ref() {
-            Some(formula) => formula_viewport(
-                ui,
-                &mut runtime.renderer,
-                &formula.layout,
-                &mut app.formula_interaction,
-                app.tokens,
-                runtime.settings.formula_scale,
-                runtime.settings.tooltip_delay_ms,
-                hints_enabled,
-                &runtime.settings.shortcuts.previous_region,
-                &runtime.settings.shortcuts.next_region,
-                &runtime.settings.shortcuts.reference,
-            ),
+            Some(formula) => {
+                let objective_nodes = exercise
+                    .as_ref()
+                    .and_then(|exercise| match &exercise.prompt_contract {
+                        ExerciseContract::SyntaxObjective { requirements, .. } => Some(
+                            requirements
+                                .iter()
+                                .filter_map(|requirement| {
+                                    requirement.selector().resolve(&formula.tree).ok()
+                                })
+                                .collect::<Vec<_>>(),
+                        ),
+                        _ => None,
+                    })
+                    .unwrap_or_default();
+                let objective_overlays =
+                    objective_overlay_rects(&formula.tree, &formula.layout, &objective_nodes);
+                let surface_id = ui
+                    .id()
+                    .with(("session-formula", session_formula_key(exercise)));
+                formula_viewport(
+                    ui,
+                    surface_id,
+                    &mut runtime.renderer,
+                    &formula.layout,
+                    &mut app.formula_interaction,
+                    app.tokens,
+                    ui.available_height(),
+                    runtime.settings.formula_scale,
+                    runtime.settings.tooltip_delay_ms,
+                    hints_enabled,
+                    &objective_overlays,
+                    &runtime.settings.shortcuts.previous_region,
+                    &runtime.settings.shortcuts.next_region,
+                    &runtime.settings.shortcuts.reference,
+                )
+            }
             None => {
                 ui.colored_label(
                     app.tokens.error,
                     "The native renderer did not produce this exercise. No fallback was substituted.",
                 );
-                return;
+                return None;
             }
         }
     };
-    let inspector = match output {
+    match output {
         Ok(output) => {
             if let Some(node) = output.hint_node {
                 let result = app.runtime.record_region_hint(node);
@@ -203,94 +353,79 @@ fn production_workbench(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::S
                     .as_ref()
                     .map(|item| item.original_fragment.clone());
                 app.open_reference(fragment);
-                return;
+                return None;
             }
-            output.inspector
         }
         Err(error) => {
             app.runtime.user_error = Some(error.to_string());
-            return;
+            return None;
         }
-    };
+    }
 
-    inspector_panel(app, ui, inspector.as_ref(), hints_enabled);
-    ui.add_space(8.0);
-
-    let feedback_rect = ui.allocate_space(egui::vec2(ui.available_width(), 86.0)).1;
-    ui.scope_builder(egui::UiBuilder::new().max_rect(feedback_rect), |ui| {
-        feedback_panel(ui, app.runtime.feedback(), app.tokens);
-    });
-    ui.add_space(8.0);
-    answer_editor(app, ui, session);
+    Some(())
 }
 
-pub(super) fn inspector_panel(
-    app: &TutorApp,
-    ui: &mut Ui,
-    inspector: Option<&FormulaInspector>,
-    enabled: bool,
-) {
-    let rect = ui.allocate_space(egui::vec2(ui.available_width(), 74.0)).1;
-    ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
-        egui::Frame::new()
-            .fill(app.tokens.panel)
-            .stroke(Stroke::new(1.0, app.tokens.border))
-            .corner_radius(5.0)
-            .inner_margin(egui::Margin::symmetric(14, 10))
-            .show(ui, |ui| {
-                ui.set_min_width(ui.available_width());
-                match inspector {
-                    Some(item) => {
-                    ui.horizontal_wrapped(|ui| {
-                        ui.strong(&item.display_name);
-                        ui.monospace(&item.original_fragment);
-                    });
-                    ui.label(
-                        egui::RichText::new(&item.explanation)
-                            .size(14.0)
-                            .color(app.tokens.muted_text),
-                    );
-                    if let Some(expanded) = &item.expanded_fragment {
-                        ui.label(
-                            egui::RichText::new(format!("Primitive form: {expanded}"))
-                                .monospace()
-                                .size(13.0)
-                                .color(app.tokens.muted_text),
-                        );
-                    }
-                    }
-                    None if enabled => {
-                    ui.strong("Inspect the formula");
-                    ui.label(
-                        egui::RichText::new(
-                            "Hover a region, or focus the formula and use Alt+Left or Alt+Right. F1 opens its reference.",
-                        )
-                        .size(14.0)
-                        .color(app.tokens.muted_text),
-                    );
-                    }
-                    None => {
-                    ui.strong("Independent production");
-                    ui.label(
-                        egui::RichText::new(
-                            "Region inspection is unavailable for this prompt. The rendered formula remains keyboard focusable.",
-                        )
-                        .size(14.0)
-                        .color(app.tokens.muted_text),
-                    );
-                    }
-                }
+fn session_formula_key(exercise: Option<&Exercise>) -> &str {
+    exercise.map_or("missing", |exercise| exercise.id.as_str())
+}
+
+pub(super) fn objective_panel(app: &TutorApp, ui: &mut Ui, exercise: &Exercise) {
+    match &exercise.prompt_contract {
+        ExerciseContract::VisualReconstruction => {}
+        ExerciseContract::SyntaxObjective {
+            instruction,
+            requirements,
+        } => {
+            let requirement_names = requirements
+                .iter()
+                .map(|requirement| requirement.label())
+                .collect::<Vec<_>>()
+                .join("; ");
+            ui.horizontal_wrapped(|ui| {
+                let label = ui.label(
+                    egui::RichText::new("Objective")
+                        .size(13.0)
+                        .strong()
+                        .color(app.tokens.accent_warm),
+                );
+                label.on_hover_text(format!(
+                    "The amber outline marks where this source construct applies. Required syntax: {requirement_names}"
+                ));
+                ui.label(egui::RichText::new(instruction).size(15.0));
             });
-    });
+        }
+        ExerciseContract::ExactSource { instruction } => {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(
+                    egui::RichText::new("Exact source")
+                        .size(13.0)
+                        .strong()
+                        .color(app.tokens.accent_warm),
+                );
+                ui.label(egui::RichText::new(instruction).size(15.0));
+            });
+            egui::ScrollArea::horizontal()
+                .id_salt(("exact-source", exercise.id.as_str()))
+                .max_height(28.0)
+                .show(ui, |ui| {
+                    ui.label(
+                        egui::RichText::new(&exercise.canonical_latex)
+                            .monospace()
+                            .size(15.0),
+                    );
+                });
+        }
+    }
 }
 
-fn answer_editor(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionModel) {
+fn answer_editor(
+    app: &mut TutorApp,
+    ui: &mut Ui,
+    session: &tutor_core::SessionModel,
+) -> Option<EditorAction> {
     ui.label(egui::RichText::new("LaTeX source").size(14.0).strong());
     let mut answer = session.answer.clone();
-    let enabled = matches!(
-        session.phase,
-        SessionPhase::PromptShown | SessionPhase::AnswerEditing | SessionPhase::Incorrect
-    );
+    let enabled = answer_enabled(session);
     let diagnostic_span = match app.runtime.feedback() {
         Some(crate::Feedback::Incorrect { learner_span, .. }) => *learner_span,
         _ => None,
@@ -322,11 +457,11 @@ fn answer_editor(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionM
     }
 
     let shortcut_action = if session.phase == SessionPhase::FeedbackShown {
-        let advance = consume_shortcut(
+        consume_shortcut(
             ui.ctx(),
             &app.runtime.settings().shortcuts.submit_and_advance,
-        ) || consume_shortcut(ui.ctx(), &app.runtime.settings().shortcuts.submit);
-        advance.then_some(EditorAction::Advance)
+        )
+        .then_some(EditorAction::Advance)
     } else if response.has_focus() && enabled {
         if consume_shortcut(
             ui.ctx(),
@@ -341,41 +476,14 @@ fn answer_editor(app: &mut TutorApp, ui: &mut Ui, session: &tutor_core::SessionM
     } else {
         None
     };
-    if let Some(action) = shortcut_action {
-        run_editor_action(app, action);
-        return;
-    }
+    shortcut_action
+}
 
-    ui.add_space(6.0);
-    ui.horizontal(|ui| {
-        ui.label(
-            egui::RichText::new(match session.phase {
-                SessionPhase::FeedbackShown => format!(
-                    "{} or {} to continue",
-                    app.runtime.settings().shortcuts.submit,
-                    app.runtime.settings().shortcuts.submit_and_advance
-                ),
-                _ => format!(
-                    "Enter adds a line. {} checks your answer.",
-                    app.runtime.settings().shortcuts.submit
-                ),
-            })
-            .size(13.0)
-            .color(app.tokens.muted_text),
-        );
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            let (label, enabled, action) = match session.phase {
-                SessionPhase::Submitted => ("Checking structure", false, None),
-                SessionPhase::FeedbackShown => ("Continue", true, Some(EditorAction::Advance)),
-                _ => ("Check answer", enabled, Some(EditorAction::Submit)),
-            };
-            if primary_button(ui, label, 154.0, enabled, app.tokens).clicked()
-                && let Some(action) = action
-            {
-                run_editor_action(app, action);
-            }
-        });
-    });
+fn answer_enabled(session: &tutor_core::SessionModel) -> bool {
+    matches!(
+        session.phase,
+        SessionPhase::PromptShown | SessionPhase::AnswerEditing | SessionPhase::Incorrect
+    )
 }
 
 #[derive(Clone, Copy)]

@@ -1,4 +1,5 @@
 use egui::{Color32, Context, Pos2, RawInput};
+use std::collections::BTreeSet;
 use tutor_latex::{CapabilityReport, MathNodeKind, NodeId, SourceSpan, TooltipMetadata};
 use tutor_renderer_ratex::{
     MathStyle, PedagogicalRegion, RasterExportOptions, RatexEguiRenderer, RatexSvgTestRenderer,
@@ -313,6 +314,62 @@ fn advanced_renderer_fixtures_parse_layout_and_classify_every_item() {
 }
 
 #[test]
+fn quantum_macro_expansion_keeps_original_source_and_display_item_mapping() {
+    let source = r"\bra{\psi}\hat{H}\ket{\phi}";
+    let profiles = tutor_latex::MacroProfiles::builtin();
+    let tree = tutor_latex::parse_with_profile(
+        source,
+        profiles.get("physics.quantum").expect("quantum profile"),
+    )
+    .expect("quantum tutor tree");
+    assert_ne!(tree.original_source, tree.expanded_source);
+
+    let mut renderer = RatexEguiRenderer::new();
+    let layout = renderer
+        .layout(&tree, MathStyle::Display)
+        .expect("quantum layout");
+    let mapped_macros = layout
+        .hit_regions
+        .iter()
+        .flat_map(|region| &region.metadata.tooltip.provenance)
+        .map(|provenance| provenance.macro_name.as_str())
+        .collect::<BTreeSet<_>>();
+    assert!(mapped_macros.contains(r"\bra"), "missing bra provenance");
+    assert!(mapped_macros.contains(r"\ket"), "missing ket provenance");
+
+    for region in &layout.hit_regions {
+        assert_eq!(
+            region.source_span.checked_slice(source),
+            Ok(region.metadata.tooltip.original_fragment.as_str()),
+            "region {:?} lost its exact original-source spelling",
+            region.node_id
+        );
+        if let Some(expanded_span) = region.expanded_span {
+            assert!(
+                expanded_span.checked_slice(&tree.expanded_source).is_ok(),
+                "region {:?} has an invalid expanded span",
+                region.node_id
+            );
+        }
+    }
+    for mapping in &layout.item_mappings {
+        if let Some(node_id) = mapping.node_id {
+            assert!(
+                layout.region(node_id).is_some_and(|region| {
+                    region
+                        .display_item_indices
+                        .contains(&mapping.display_item_index)
+                }),
+                "display item {} is not owned by its declared hit region",
+                mapping.display_item_index
+            );
+        } else {
+            assert!(mapping.decorative, "unowned quantum ink is not decorative");
+        }
+    }
+}
+
+#[test]
 fn chemistry_and_units_have_exact_domain_hit_regions() {
     let mut renderer = RatexEguiRenderer::new();
     for (source, fragments) in [
@@ -340,6 +397,31 @@ fn chemistry_and_units_have_exact_domain_hit_regions() {
                     .collect::<Vec<_>>()
             );
         }
+    }
+}
+
+#[test]
+fn physical_constant_units_map_powers_after_scientific_notation() {
+    let source = r"G=\pu{6.674e-11 m3 kg-1 s-2}";
+    let tree = tutor_latex::parse(source).expect("physical constant");
+    let mut renderer = RatexEguiRenderer::new();
+    let layout = renderer
+        .layout(&tree, MathStyle::Display)
+        .expect("physical constant layout");
+
+    for fragment in ["m", "3", "kg", "-1", "s", "-2"] {
+        assert!(
+            layout.hit_regions.iter().any(|region| {
+                region.metadata.tooltip.original_fragment == fragment
+                    && !region.display_item_indices.is_empty()
+            }),
+            "missing exact mapped region for `{fragment}`; got {:?}",
+            layout
+                .hit_regions
+                .iter()
+                .map(|region| region.metadata.tooltip.original_fragment.as_str())
+                .collect::<Vec<_>>()
+        );
     }
 }
 

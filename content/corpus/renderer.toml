@@ -3977,7 +3977,7 @@ mapping_required = true
 [[formulas]]
 id = "corpus.494"
 family = "advanced-physics.units"
-source = "F=\\frac{GMm}{r^{2}}"
+source = "G=\\pu{6.674e-11 m3//kg s2}"
 reviewed = true
 expected_capability = "units.physical"
 mapping_required = true
@@ -3985,7 +3985,7 @@ mapping_required = true
 [[formulas]]
 id = "corpus.495"
 family = "advanced-physics.units"
-source = "L=4\\pi R^{2}\\sigma T^{4}"
+source = "c=\\pu{2.998e8 m//s}"
 reviewed = true
 expected_capability = "units.physical"
 mapping_required = true

@@ -2,7 +2,7 @@ use egui::{Align, Layout, Stroke, Ui};
 use tutor_content::TutorialStep;
 
 use crate::settings::consume_shortcut;
-use crate::widgets::{FormulaInspector, formula_viewport, latex_editor, primary_button};
+use crate::widgets::{formula_viewport, latex_editor, primary_button};
 use crate::{TutorApp, TutorialStage};
 
 pub(super) fn prelude(app: &mut TutorApp, ui: &mut Ui) {
@@ -32,42 +32,43 @@ fn lesson_brief(app: &mut TutorApp, ui: &mut Ui) {
             _ => None,
         });
 
-    egui::Frame::new()
-        .fill(app.tokens.panel)
-        .stroke(Stroke::new(1.0, app.tokens.border))
-        .corner_radius(5.0)
-        .inner_margin(egui::Margin::symmetric(16, 12))
-        .show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
-            ui.label(
-                egui::RichText::new("LESSON BRIEF")
-                    .size(12.0)
-                    .strong()
-                    .color(app.tokens.accent),
-            );
-            if let Some((command, text)) = &explanation {
-                ui.horizontal_wrapped(|ui| {
-                    ui.monospace(command);
-                    ui.label(text);
-                });
-            }
-            if let Some((_, text)) = &demonstration {
-                ui.label(
-                    egui::RichText::new(text)
-                        .size(14.0)
-                        .color(app.tokens.muted_text),
-                );
-            }
+    ui.label(
+        egui::RichText::new("Lesson brief")
+            .size(13.0)
+            .strong()
+            .color(app.tokens.accent),
+    );
+    if let Some((command, text)) = &explanation {
+        ui.horizontal_wrapped(|ui| {
+            ui.monospace(command);
+            ui.label(text);
         });
+    }
+    if let Some((_, text)) = &demonstration {
+        ui.label(
+            egui::RichText::new(text)
+                .size(14.0)
+                .color(app.tokens.muted_text),
+        );
+    }
     ui.add_space(8.0);
 
-    let inspector = demonstration
+    if let Some(exercise) = app.runtime.current_exercise() {
+        super::session::objective_panel(app, ui, exercise);
+        if !matches!(
+            exercise.prompt_contract,
+            tutor_content::ExerciseContract::VisualReconstruction
+        ) {
+            ui.add_space(8.0);
+        }
+    }
+
+    let rendered = demonstration
         .as_ref()
-        .and_then(|(latex, _)| tutorial_formula(app, ui, latex));
-    if demonstration.is_none() {
+        .is_some_and(|(latex, _)| tutorial_formula(app, ui, latex, 220.0));
+    if !rendered {
         empty_formula_surface(app, ui, "This lesson begins with a source explanation.");
     }
-    super::session::inspector_panel(app, ui, inspector.as_ref(), true);
     ui.add_space(10.0);
     ui.horizontal(|ui| {
         ui.label(
@@ -107,10 +108,9 @@ fn complete_fragment(app: &mut TutorApp, ui: &mut Ui, mut answer: String) {
     ui.label("Type the fragment that recreates the highlighted structure.");
     ui.add_space(6.0);
 
-    let inspector = fragment
+    let _ = fragment
         .as_ref()
-        .and_then(|(latex, _)| tutorial_formula(app, ui, latex));
-    super::session::inspector_panel(app, ui, inspector.as_ref(), true);
+        .is_some_and(|(latex, _)| tutorial_formula(app, ui, latex, 190.0));
     ui.add_space(8.0);
 
     if let Some((latex, selector)) = &fragment
@@ -215,23 +215,29 @@ fn advance_to_fragment(app: &mut TutorApp) {
     }
 }
 
-fn tutorial_formula(app: &mut TutorApp, ui: &mut Ui, source: &str) -> Option<FormulaInspector> {
+fn tutorial_formula(app: &mut TutorApp, ui: &mut Ui, source: &str, height: f32) -> bool {
     let profile = app
         .runtime
         .current_exercise()
         .map(|exercise| exercise.notation_profile.clone());
     let result = app.prepare_reference(source, profile.as_deref());
     app.report(result);
-    let preview = app.reference_preview.as_ref()?;
+    let Some(preview) = app.reference_preview.as_ref() else {
+        return false;
+    };
+    let surface_id = ui.id().with(("tutorial-formula", source));
     let output = formula_viewport(
         ui,
+        surface_id,
         &mut app.runtime.renderer,
         &preview.layout,
         &mut app.reference_interaction,
         app.tokens,
+        height,
         app.runtime.settings.formula_scale,
         0,
         true,
+        &[],
         &app.runtime.settings.shortcuts.previous_region,
         &app.runtime.settings.shortcuts.next_region,
         &app.runtime.settings.shortcuts.reference,
@@ -246,11 +252,11 @@ fn tutorial_formula(app: &mut TutorApp, ui: &mut Ui, source: &str) -> Option<For
                         .map(|item| item.original_fragment.clone()),
                 );
             }
-            output.inspector
+            true
         }
         Err(error) => {
             app.runtime.user_error = Some(error.to_string());
-            None
+            false
         }
     }
 }

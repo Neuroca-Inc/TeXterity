@@ -9,6 +9,12 @@ use anyhow::{Context, Result, ensure};
 pub fn validated_version(workspace_root: &Path) -> Result<&'static str> {
     let version = env!("CARGO_PKG_VERSION");
     validate_platform_version(version)?;
+    if let Some(asserted_version) = std::env::var_os("TEXTERITY_VERSION") {
+        let asserted_version = asserted_version.into_string().map_err(|_| {
+            anyhow::anyhow!("TEXTERITY_VERSION must be valid UTF-8 when it is supplied")
+        })?;
+        validate_version_assertion(version, &asserted_version)?;
+    }
 
     let appstream = read(
         workspace_root,
@@ -39,7 +45,9 @@ pub fn validated_version(workspace_root: &Path) -> Result<&'static str> {
 
     let debian_control = read(workspace_root, "packaging/linux/control.in")?;
     ensure!(
-        debian_control.lines().any(|line| line == "Version: @VERSION@"),
+        debian_control
+            .lines()
+            .any(|line| line == "Version: @VERSION@"),
         "Debian control template must derive Version from @VERSION@"
     );
 
@@ -50,6 +58,14 @@ pub fn validated_version(workspace_root: &Path) -> Result<&'static str> {
     );
 
     Ok(version)
+}
+
+fn validate_version_assertion(version: &str, asserted_version: &str) -> Result<()> {
+    ensure!(
+        asserted_version == version,
+        "TEXTERITY_VERSION asserted {asserted_version}, but Cargo workspace metadata declares {version}"
+    );
+    Ok(())
 }
 
 fn validate_platform_version(version: &str) -> Result<()> {
@@ -63,12 +79,16 @@ fn validate_platform_version(version: &str) -> Result<()> {
     );
     ensure!(major <= 255, "release major version exceeds MSI limit 255");
     ensure!(minor <= 255, "release minor version exceeds MSI limit 255");
-    ensure!(patch <= 65_535, "release patch version exceeds MSI limit 65535");
+    ensure!(
+        patch <= 65_535,
+        "release patch version exceeds MSI limit 65535"
+    );
     Ok(())
 }
 
 fn numeric_component(value: Option<&str>, name: &str) -> Result<u64> {
-    let value = value.with_context(|| format!("release version is missing its {name} component"))?;
+    let value =
+        value.with_context(|| format!("release version is missing its {name} component"))?;
     ensure!(
         !value.is_empty() && value.bytes().all(|byte| byte.is_ascii_digit()),
         "release {name} component `{value}` is not numeric"
@@ -125,5 +145,32 @@ mod tests {
         assert!(validate_platform_version("256.0.0").is_err());
         assert!(validate_platform_version("1.256.0").is_err());
         assert!(validate_platform_version("1.1.65536").is_err());
+    }
+
+    #[test]
+    fn optional_release_version_is_an_equality_assertion_only() {
+        assert!(validate_version_assertion("1.1.0", "1.1.0").is_ok());
+        let error = validate_version_assertion("1.1.0", "1.0.0")
+            .expect_err("a stale asserted version must be rejected");
+        assert!(
+            error
+                .to_string()
+                .contains("Cargo workspace metadata declares 1.1.0")
+        );
+        assert!(validate_version_assertion("1.1.0", "").is_err());
+    }
+
+    #[test]
+    fn package_scripts_delegate_version_selection_to_xtask() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .expect("xtask is directly below the workspace root");
+        let shell = read(root, "scripts/package-release.sh").unwrap();
+        assert!(shell.contains("version=$(cargo xtask release-version)"));
+        assert!(!shell.contains("TEXTERITY_VERSION:-"));
+
+        let powershell = read(root, "scripts/package-release.ps1").unwrap();
+        assert!(powershell.contains("@(& cargo xtask release-version)"));
+        assert!(!powershell.contains("else { \"1.0.0\" }"));
     }
 }

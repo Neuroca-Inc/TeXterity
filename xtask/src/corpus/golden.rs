@@ -19,6 +19,7 @@ pub(super) fn render(workspace_root: &Path, check_only: bool, release: bool) -> 
         metadata::verify_release(&cases)?;
     }
     let negative_controls = negative::verify(&workspace_root.join("content/tests"))?;
+    negative_controls.enforce_source_objective_coverage()?;
     let raster_families = cases
         .iter()
         .filter_map(|case| case.family.as_ref())
@@ -26,7 +27,7 @@ pub(super) fn render(workspace_root: &Path, check_only: bool, release: bool) -> 
         .len();
     let quantity_report = CorpusReport {
         renderer_formulas: cases.len(),
-        negative_controls,
+        negative_controls: negative_controls.count,
         raster_families,
         ..CorpusReport::default()
     };
@@ -147,12 +148,149 @@ fn compare_or_write(path: &Path, expected: &[u8], check_only: bool) -> Result<()
         let actual =
             fs::read(path).with_context(|| format!("golden is missing: {}", path.display()))?;
         if actual != expected {
-            anyhow::bail!("golden differs: {}", path.display());
+            anyhow::bail!(golden_difference(path, expected, &actual));
         }
     } else {
         fs::write(path, expected).with_context(|| format!("write {}", path.display()))?;
     }
     Ok(())
+}
+
+fn golden_difference(path: &Path, expected: &[u8], actual: &[u8]) -> String {
+    let first_difference = expected
+        .iter()
+        .zip(actual)
+        .position(|(expected, actual)| expected != actual)
+        .unwrap_or_else(|| expected.len().min(actual.len()));
+    let mut message = format!(
+        "golden differs: {}\n  generated: {} bytes, sha256 {}\n  reviewed:  {} bytes, sha256 {}\n  first differing byte: {first_difference}",
+        path.display(),
+        expected.len(),
+        hex_digest(expected),
+        actual.len(),
+        hex_digest(actual),
+    );
+
+    if path.extension().and_then(|extension| extension.to_str()) == Some("json") {
+        message.push('\n');
+        message.push_str(&json_difference(expected, actual));
+    }
+    message
+}
+
+fn json_difference(expected: &[u8], actual: &[u8]) -> String {
+    let expected: serde_json::Value = match serde_json::from_slice(expected) {
+        Ok(value) => value,
+        Err(error) => return format!("  generated JSON could not be parsed: {error}"),
+    };
+    let actual: serde_json::Value = match serde_json::from_slice(actual) {
+        Ok(value) => value,
+        Err(error) => return format!("  reviewed JSON could not be parsed: {error}"),
+    };
+    let mut differences = Vec::new();
+    collect_json_differences("$", &expected, &actual, &mut differences);
+    if differences.is_empty() {
+        return "  JSON values match; only byte formatting differs".to_owned();
+    }
+
+    const DISPLAY_LIMIT: usize = 8;
+    let mut detail = "  JSON fields differ:".to_owned();
+    for difference in differences.iter().take(DISPLAY_LIMIT) {
+        detail.push_str("\n    ");
+        detail.push_str(difference);
+    }
+    if differences.len() > DISPLAY_LIMIT {
+        detail.push_str(&format!(
+            "\n    ... and {} more field difference(s)",
+            differences.len() - DISPLAY_LIMIT
+        ));
+    }
+    detail
+}
+
+fn collect_json_differences(
+    path: &str,
+    expected: &serde_json::Value,
+    actual: &serde_json::Value,
+    differences: &mut Vec<String>,
+) {
+    use serde_json::Value;
+
+    match (expected, actual) {
+        (Value::Object(expected), Value::Object(actual)) => {
+            let keys = expected
+                .keys()
+                .chain(actual.keys())
+                .collect::<BTreeSet<_>>();
+            for key in keys {
+                let child_path = json_child_path(path, key);
+                match (expected.get(key), actual.get(key)) {
+                    (Some(expected), Some(actual)) => {
+                        collect_json_differences(&child_path, expected, actual, differences);
+                    }
+                    (Some(expected), None) => differences.push(format!(
+                        "{child_path}: generated {}, reviewed <missing>",
+                        short_json(expected)
+                    )),
+                    (None, Some(actual)) => differences.push(format!(
+                        "{child_path}: generated <missing>, reviewed {}",
+                        short_json(actual)
+                    )),
+                    (None, None) => unreachable!("key came from one of the objects"),
+                }
+            }
+        }
+        (Value::Array(expected), Value::Array(actual)) => {
+            if expected.len() != actual.len() {
+                differences.push(format!(
+                    "{path}.length: generated {}, reviewed {}",
+                    expected.len(),
+                    actual.len()
+                ));
+            }
+            for (index, (expected, actual)) in expected.iter().zip(actual).enumerate() {
+                collect_json_differences(
+                    &format!("{path}[{index}]"),
+                    expected,
+                    actual,
+                    differences,
+                );
+            }
+        }
+        _ if expected != actual => differences.push(format!(
+            "{path}: generated {}, reviewed {}",
+            short_json(expected),
+            short_json(actual)
+        )),
+        _ => {}
+    }
+}
+
+fn json_child_path(parent: &str, key: &str) -> String {
+    if !key.is_empty()
+        && key.chars().enumerate().all(|(index, character)| {
+            character == '_'
+                || character.is_ascii_alphanumeric() && (index > 0 || !character.is_ascii_digit())
+        })
+    {
+        format!("{parent}.{key}")
+    } else {
+        format!(
+            "{parent}[{}]",
+            serde_json::to_string(key).expect("JSON key")
+        )
+    }
+}
+
+fn short_json(value: &serde_json::Value) -> String {
+    const LIMIT: usize = 96;
+    let serialized = serde_json::to_string(value).expect("serialize in-memory JSON value");
+    if serialized.chars().count() <= LIMIT {
+        serialized
+    } else {
+        let prefix = serialized.chars().take(LIMIT - 3).collect::<String>();
+        format!("{prefix}...")
+    }
 }
 
 fn golden_file_name(case: &CorpusCase) -> String {
@@ -198,6 +336,7 @@ fn hex_digest(bytes: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tempfile::tempdir;
 
     #[test]
     fn names_are_local_and_content_addressed() {
@@ -218,5 +357,26 @@ mod tests {
         let png = representative_file_name(&case, "png");
         assert!(png.starts_with("family-family-family_case_one-"));
         assert!(png.ends_with(".png"));
+    }
+
+    #[test]
+    fn json_mismatch_names_the_exact_manifest_field() {
+        let directory = tempdir().expect("temporary directory");
+        let path = directory.path().join("manifest.json");
+        fs::write(&path, br#"{"renderer":{"adapter":"1.0.0"},"format":4}"#)
+            .expect("write reviewed manifest");
+        let expected = br#"{"renderer":{"adapter":"1.1.0"},"format":4}"#;
+
+        let error = compare_or_write(&path, expected, true).expect_err("manifest must differ");
+        let message = error.to_string();
+        assert!(message.contains("$.renderer.adapter"));
+        assert!(message.contains("generated \"1.1.0\", reviewed \"1.0.0\""));
+        assert!(message.contains("sha256"));
+    }
+
+    #[test]
+    fn byte_only_json_mismatch_is_distinguished_from_field_drift() {
+        let detail = json_difference(br#"{"format":4}"#, b"{\n  \"format\": 4\n}");
+        assert_eq!(detail, "  JSON values match; only byte formatting differs");
     }
 }

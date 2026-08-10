@@ -271,14 +271,9 @@ impl TutorApp {
             }
             if expanded {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let icon = if narrow {
-                        LucideIcon::PanelLeftClose
-                    } else {
-                        LucideIcon::PanelLeftClose
-                    };
                     if assets::icon_button(
                         ui,
-                        icon,
+                        LucideIcon::PanelLeftClose,
                         "Collapse navigation",
                         18.0,
                         self.tokens.muted_text,
@@ -471,11 +466,53 @@ impl TutorApp {
         })
     }
 
-    fn notices(&mut self, root: &mut egui::Ui) {
+    fn notices(&mut self, root: &mut egui::Ui, workbench: bool) {
         let recovery = self.runtime.recovery_notice.clone();
         let error = self.runtime.user_error.clone();
         let notification = self.runtime.notification.clone();
         if recovery.is_none() && error.is_none() && notification.is_none() {
+            return;
+        }
+        if workbench {
+            if recovery.is_none() && error.is_none() {
+                return;
+            }
+            let screen = root.ctx().content_rect();
+            let width = 480.0_f32.min(screen.width() - 24.0);
+            egui::Area::new("application-notice-overlay".into())
+                .order(egui::Order::Foreground)
+                .fixed_pos(egui::pos2(
+                    screen.center().x - width * 0.5,
+                    screen.top() + 12.0,
+                ))
+                .show(root.ctx(), |ui| {
+                    egui::Frame::new()
+                        .fill(self.tokens.surface)
+                        .stroke(egui::Stroke::new(1.0, self.tokens.border))
+                        .corner_radius(5.0)
+                        .inner_margin(egui::Margin::symmetric(14, 8))
+                        .show(ui, |ui| {
+                            ui.set_width(width - 28.0);
+                            if let Some(message) = recovery {
+                                notice_row(
+                                    ui,
+                                    "Recovery",
+                                    &message,
+                                    self.tokens.accent_warm,
+                                    || self.runtime.recovery_notice = None,
+                                );
+                            }
+                            if let Some(message) = error {
+                                notice_row(
+                                    ui,
+                                    "Action needed",
+                                    &message,
+                                    self.tokens.error,
+                                    || self.runtime.user_error = None,
+                                );
+                            }
+                        });
+                });
             return;
         }
         egui::Panel::top("application-notices")
@@ -553,10 +590,12 @@ impl eframe::App for TutorApp {
         let context = ui.ctx().clone();
         self.tokens = theme::apply(&context, self.runtime.settings());
         self.sync_route_state();
-        self.rail(ui);
-        self.notices(ui);
         let route = self.runtime.model().route.clone();
         let workbench = matches!(route, AppRoute::Session(_));
+        if !workbench {
+            self.rail(ui);
+        }
+        self.notices(ui, workbench);
         let owns_scroll = matches!(
             route,
             AppRoute::Progress | AppRoute::CommandReference(_) | AppRoute::Settings
@@ -668,11 +707,14 @@ fn _command_route(command: CommandId) -> AppRoute {
 mod ui_snapshots {
     use egui_kittest::kittest::Queryable;
     use egui_kittest::{Harness, SnapshotResults};
-    use tutor_core::{ChallengeId, Mode, ProfileId, SessionResult, TimestampMillis};
+    use tutor_core::{
+        ChallengeId, Mode, ProfileId, SessionPhase, SessionResult, SkillId, SkillProgress,
+        TimestampMillis,
+    };
 
     use super::*;
     use crate::TutorialStage;
-    use crate::settings::ThemeChoice;
+    use crate::settings::{AppSettings, ThemeChoice};
 
     #[derive(Clone, Copy)]
     enum Scene {
@@ -717,23 +759,45 @@ mod ui_snapshots {
     #[test]
     fn workbench_matches_each_supported_theme_and_scale() {
         let mut results = SnapshotResults::new();
-        for (name, theme, high_contrast, scale) in [
-            ("session_dark_1024x700", ThemeChoice::Dark, false, 1.0),
-            ("session_light_1024x700", ThemeChoice::Light, false, 1.0),
+        for (name, size, theme, high_contrast, scale) in [
+            (
+                "session_dark_1536x1024",
+                [1_536.0, 1_024.0],
+                ThemeChoice::Dark,
+                false,
+                1.0,
+            ),
+            (
+                "session_dark_1024x700",
+                [1_024.0, 700.0],
+                ThemeChoice::Dark,
+                false,
+                1.0,
+            ),
+            (
+                "session_light_1024x700",
+                [1_024.0, 700.0],
+                ThemeChoice::Light,
+                false,
+                1.0,
+            ),
             (
                 "session_dark_high_contrast_1024x700",
+                [1_024.0, 700.0],
                 ThemeChoice::Dark,
                 true,
                 1.0,
             ),
             (
                 "session_light_high_contrast_1024x700",
+                [1_024.0, 700.0],
                 ThemeChoice::Light,
                 true,
                 1.0,
             ),
             (
                 "session_dark_200_percent_1024x700",
+                [1_024.0, 700.0],
                 ThemeChoice::Dark,
                 false,
                 2.0,
@@ -742,7 +806,7 @@ mod ui_snapshots {
             results.extend(snapshot(
                 Scene::Session,
                 name,
-                [1_024.0, 700.0],
+                size,
                 theme,
                 high_contrast,
                 scale,
@@ -878,6 +942,20 @@ mod ui_snapshots {
             0,
             "advancing to a fresh prompt must reset its submission count"
         );
+        harness.key_down_modifiers(egui::Modifiers::CTRL, egui::Key::Enter);
+        harness.run();
+        assert_eq!(
+            harness
+                .state()
+                .runtime
+                .model()
+                .session
+                .as_ref()
+                .expect("active session after initial key-down")
+                .submissions_for_prompt,
+            1,
+            "the initial non-repeat check chord submits once"
+        );
         harness.event_modifiers(
             egui::Event::Key {
                 key: egui::Key::Enter,
@@ -898,9 +976,544 @@ mod ui_snapshots {
                 .as_ref()
                 .expect("active session")
                 .submissions_for_prompt,
-            0,
-            "key-repeat events must not submit"
+            1,
+            "key-repeat events must not submit a second time"
         );
+        harness.key_up(egui::Key::Enter);
+    }
+
+    #[test]
+    fn fresh_profile_completes_grouping_tutorial_through_the_real_ui() {
+        let mut harness = app_harness(TutorRuntime::ephemeral().expect("ephemeral runtime"));
+        harness.run();
+
+        click_label(&mut harness, "Choose a lesson");
+        assert!(harness.query_by_label("Group with Braces").is_some());
+        click_label(&mut harness, "Start Tutorial");
+
+        assert!(harness.query_by_label("LESSON BRIEF").is_some());
+        click_label(&mut harness, "Try it");
+        assert_eq!(
+            harness
+                .state()
+                .runtime
+                .tutorial_state()
+                .map(|state| state.stage),
+            Some(TutorialStage::CompleteFragment)
+        );
+
+        replace_multiline_editor(&mut harness, "{x+z}");
+        click_label(&mut harness, "Check fragment");
+        assert_eq!(
+            harness
+                .state()
+                .runtime
+                .tutorial_state()
+                .map(|state| state.stage),
+            Some(TutorialStage::Production)
+        );
+        assert!(harness.query_by_label("SOURCE OBJECTIVE").is_some());
+        assert!(
+            harness
+                .query_all_by_label_contains("group the highlighted expression")
+                .next()
+                .is_some()
+        );
+
+        let hovered = hover_formula_fragment(&mut harness, |fragment| fragment == "+");
+        assert_eq!(hovered, "+");
+        assert!(harness.query_by_label("+").is_some());
+
+        replace_multiline_editor(&mut harness, "{x+z}");
+        click_label(&mut harness, "Check answer");
+        assert!(harness.query_by_label("Correct").is_some());
+
+        let runtime = &harness.state().runtime;
+        assert_eq!(runtime.summary().attempts, 1);
+        let braces = runtime
+            .skills()
+            .get(&SkillId::from("syntax.braces"))
+            .expect("braces evidence");
+        assert_eq!(braces.independent_correct_attempts, 1);
+        let persisted = runtime
+            .database
+            .export_profile(&runtime.profile_id)
+            .expect("persisted profile");
+        assert_eq!(persisted.attempts.len(), 1);
+        assert_eq!(
+            persisted.attempts[0].exercise_id.as_str(),
+            "foundation.grouping.001"
+        );
+
+        click_label(&mut harness, "Continue");
+        assert_eq!(
+            harness
+                .state()
+                .runtime
+                .model()
+                .session
+                .as_ref()
+                .expect("continued session")
+                .current_index,
+            1
+        );
+    }
+
+    #[test]
+    fn brace_free_counterfactual_is_rejected_without_independent_mastery() {
+        let mut harness = app_harness(TutorRuntime::ephemeral().expect("ephemeral runtime"));
+        harness.run();
+        click_label(&mut harness, "Choose a lesson");
+        click_action_near_label(&mut harness, "Group with Braces", "Practice");
+        assert!(harness.query_by_label("SOURCE OBJECTIVE").is_some());
+
+        replace_multiline_editor(&mut harness, "x+z");
+        click_label(&mut harness, "Check answer");
+
+        assert!(harness.query_by_label("Needs revision").is_some());
+        assert!(matches!(
+            harness.state().runtime.feedback(),
+            Some(crate::Feedback::Incorrect { .. })
+        ));
+        assert_eq!(harness.state().runtime.summary().attempts, 1);
+        let braces = harness
+            .state()
+            .runtime
+            .skills()
+            .get(&SkillId::from("syntax.braces"))
+            .expect("incorrect attempt is persisted as evidence");
+        assert_eq!(braces.independent_correct_attempts, 0);
+        assert_eq!(braces.mastery, 0.0);
+        assert_eq!(braces.incorrect_attempts, 1);
+    }
+
+    #[test]
+    fn visual_reconstruction_accepts_equivalent_superscript_source_through_ui() {
+        let mut runtime = TutorRuntime::ephemeral().expect("ephemeral runtime");
+        seed_stable_skill(&mut runtime, "syntax.braces");
+        seed_stable_skill(&mut runtime, "math.symbols");
+        let mut harness = app_harness(runtime);
+        harness.run();
+
+        click_label(&mut harness, "Choose a lesson");
+        assert!(harness.query_by_label("Raise the Power").is_some());
+        click_action_near_label(&mut harness, "Raise the Power", "Practice");
+        assert_eq!(
+            harness
+                .state()
+                .runtime
+                .current_exercise_id()
+                .map(tutor_core::ExerciseId::as_str),
+            Some("foundation.superscript.001")
+        );
+        assert!(harness.query_by_label("SOURCE OBJECTIVE").is_none());
+        assert!(harness.query_by_label("EXACT-SOURCE DRILL").is_none());
+
+        replace_multiline_editor(&mut harness, "x^2");
+        click_label(&mut harness, "Check answer");
+        assert!(harness.query_by_label("Correct").is_some());
+        assert_eq!(
+            harness
+                .state()
+                .runtime
+                .skills()
+                .get(&SkillId::from("math.superscript"))
+                .map(|progress| progress.independent_correct_attempts),
+            Some(1)
+        );
+    }
+
+    #[test]
+    fn exact_source_drill_rejects_equivalent_source_then_accepts_exact_text() {
+        let mut harness = app_harness(TutorRuntime::ephemeral().expect("ephemeral runtime"));
+        harness.run();
+        click_label(&mut harness, "Choose a lesson");
+        click_action_near_label(&mut harness, "Group with Braces", "Practice");
+
+        {
+            let app = harness.state_mut();
+            let session = app
+                .runtime
+                .model
+                .session
+                .as_mut()
+                .expect("grouping session");
+            session.current_index = 13;
+            session.phase = SessionPhase::PromptShown;
+            session.answer.clear();
+            session.submissions_for_prompt = 0;
+            session.pending_submission = None;
+            app.runtime.reset_prompt_ui();
+            app.runtime.refresh_formula().expect("exact-source formula");
+            app.answer_focus_key = None;
+            app.interaction_exercise = None;
+            app.formula_interaction.reset();
+        }
+        harness.run();
+
+        let canonical = harness
+            .state()
+            .runtime
+            .current_exercise()
+            .expect("exact-source exercise")
+            .canonical_latex
+            .clone();
+        assert_eq!(
+            harness
+                .state()
+                .runtime
+                .current_exercise_id()
+                .map(tutor_core::ExerciseId::as_str),
+            Some("foundation.grouping.014")
+        );
+        assert!(harness.query_by_label("EXACT-SOURCE DRILL").is_some());
+        assert!(harness.query_by_label(&canonical).is_some());
+
+        replace_multiline_editor(&mut harness, "(r+1)(y-1)");
+        click_label(&mut harness, "Check answer");
+        assert!(harness.query_by_label("Needs revision").is_some());
+        assert!(matches!(
+            harness.state().runtime.feedback(),
+            Some(crate::Feedback::Incorrect { .. })
+        ));
+
+        replace_multiline_editor(&mut harness, &canonical);
+        click_label(&mut harness, "Check answer");
+        assert!(
+            harness.query_by_label("Correct").is_some(),
+            "exact source feedback: {:?}; answer: {:?}",
+            harness.state().runtime.feedback(),
+            harness
+                .state()
+                .runtime
+                .model()
+                .session
+                .as_ref()
+                .map(|session| (session.answer.as_str(), session.submissions_for_prompt))
+        );
+        assert_eq!(harness.state().runtime.summary().attempts, 2);
+    }
+
+    #[test]
+    fn representative_curriculum_contracts_submit_through_real_workbench_ui() {
+        struct Case {
+            lesson_id: &'static str,
+            exercise_id: &'static str,
+            objective: Option<&'static str>,
+        }
+
+        let cases = [
+            Case {
+                lesson_id: "intermediate.text-spacing",
+                exercise_id: "intermediate.text-spacing.001",
+                objective: Some("SOURCE OBJECTIVE"),
+            },
+            Case {
+                lesson_id: "intermediate.matrices",
+                exercise_id: "intermediate.matrices.001",
+                objective: Some("SOURCE OBJECTIVE"),
+            },
+            Case {
+                lesson_id: "intermediate.aligned",
+                exercise_id: "intermediate.aligned.001",
+                objective: Some("SOURCE OBJECTIVE"),
+            },
+            Case {
+                lesson_id: "advanced-math.sets-logic",
+                exercise_id: "advanced-math.sets-logic.001",
+                objective: None,
+            },
+            Case {
+                lesson_id: "advanced-physics.chemistry",
+                exercise_id: "advanced-physics.chemistry.001",
+                objective: Some("SOURCE OBJECTIVE"),
+            },
+            Case {
+                lesson_id: "advanced-physics.units",
+                exercise_id: "advanced-physics.units.001",
+                objective: Some("SOURCE OBJECTIVE"),
+            },
+            Case {
+                lesson_id: "advanced-physics.quantum-states",
+                exercise_id: "advanced-physics.quantum-states.001",
+                objective: None,
+            },
+        ];
+
+        for case in cases {
+            let mut runtime = TutorRuntime::ephemeral().expect("ephemeral runtime");
+            runtime.settings.tooltip_delay_ms = 0;
+            runtime
+                .start_lesson(case.lesson_id.into(), Mode::Learning)
+                .unwrap_or_else(|error| panic!("{}: {error}", case.lesson_id));
+            let canonical = runtime
+                .current_exercise()
+                .expect("representative exercise")
+                .canonical_latex
+                .clone();
+            assert_eq!(
+                runtime
+                    .current_exercise_id()
+                    .map(tutor_core::ExerciseId::as_str),
+                Some(case.exercise_id)
+            );
+            let mut harness = app_harness(runtime);
+            harness.run();
+
+            if let Some(objective) = case.objective {
+                assert!(
+                    harness.query_by_label(objective).is_some(),
+                    "{} must expose its source contract",
+                    case.lesson_id
+                );
+            } else {
+                assert!(
+                    harness.query_by_label("SOURCE OBJECTIVE").is_none(),
+                    "{} is visual reconstruction",
+                    case.lesson_id
+                );
+            }
+
+            if case.lesson_id == "advanced-physics.quantum-states" {
+                let layout = &harness
+                    .state()
+                    .runtime
+                    .formula()
+                    .expect("quantum formula")
+                    .layout;
+                assert!(layout.source.contains(r"\bra"));
+                assert!(layout.expanded_source.contains(r"\left\langle"));
+                let original =
+                    hover_formula_fragment(&mut harness, |fragment| fragment.contains(r"\bra"));
+                assert!(original.contains(r"\bra"));
+                assert!(harness.query_by_label(&original).is_some());
+                assert!(
+                    harness.query_by_label_contains("Primitive form:").is_some(),
+                    "the inspector must show the expanded primitive without replacing authored source"
+                );
+            }
+
+            replace_multiline_editor(&mut harness, &canonical);
+            click_label(&mut harness, "Check answer");
+            assert!(
+                harness.query_by_label("Correct").is_some(),
+                "{} should accept its canonical source through the workbench",
+                case.lesson_id
+            );
+            assert_eq!(harness.state().runtime.summary().attempts, 1);
+        }
+    }
+
+    #[test]
+    fn manual_rail_preference_persists_and_narrow_auto_collapse_does_not_overwrite_it() {
+        let mut harness = app_harness(TutorRuntime::ephemeral().expect("ephemeral runtime"));
+        harness.run();
+
+        click_label(&mut harness, "Collapse navigation");
+        assert!(harness.state().runtime.settings().sidebar_collapsed);
+        assert!(persisted_settings(&harness).sidebar_collapsed);
+
+        click_label(&mut harness, "Open navigation");
+        assert!(!harness.state().runtime.settings().sidebar_collapsed);
+        assert!(!persisted_settings(&harness).sidebar_collapsed);
+
+        harness.set_size(egui::vec2(900.0, 700.0));
+        harness.run();
+        assert!(
+            harness.query_by_label("Open navigation").is_some(),
+            "narrow layouts auto-collapse the rail"
+        );
+        assert!(
+            !harness.state().runtime.settings().sidebar_collapsed,
+            "responsive auto-collapse must preserve the manual preference"
+        );
+        assert!(!persisted_settings(&harness).sidebar_collapsed);
+
+        click_label(&mut harness, "Open navigation");
+        assert!(harness.state().rail_overlay_open);
+        assert!(!harness.state().runtime.settings().sidebar_collapsed);
+        assert!(!persisted_settings(&harness).sidebar_collapsed);
+    }
+
+    fn app_harness(mut runtime: TutorRuntime) -> Harness<'static, TutorApp> {
+        runtime.settings.tooltip_delay_ms = 0;
+        Harness::builder()
+            .with_size([1_536.0, 1_024.0])
+            .build_eframe(move |context| {
+                assets::install(&context.egui_ctx);
+                TutorApp::from_runtime(runtime)
+            })
+    }
+
+    fn click_label(harness: &mut Harness<'_, TutorApp>, label: &str) {
+        harness.get_by_label(label).click_accesskit();
+        harness.run();
+    }
+
+    fn click_action_near_label(
+        harness: &mut Harness<'_, TutorApp>,
+        row_label: &str,
+        action_label: &str,
+    ) {
+        let row_y = harness.get_by_label(row_label).rect().center().y;
+        let action = harness
+            .get_all_by_role_and_label(egui::accesskit::Role::Button, action_label)
+            .min_by(|left, right| {
+                (left.rect().center().y - row_y)
+                    .abs()
+                    .total_cmp(&(right.rect().center().y - row_y).abs())
+            })
+            .expect("lesson action");
+        action.click();
+        harness.remove_cursor();
+        harness.run();
+    }
+
+    fn replace_multiline_editor(harness: &mut Harness<'_, TutorApp>, source: &str) {
+        harness
+            .get_by_role(egui::accesskit::Role::MultilineTextInput)
+            .focus();
+        harness.run();
+        harness.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
+        harness.run();
+        harness
+            .get_by_role(egui::accesskit::Role::MultilineTextInput)
+            .type_text(source);
+        harness.run();
+        let runtime = &harness.state().runtime;
+        let actual = if matches!(
+            runtime.tutorial_state().map(|state| state.stage),
+            Some(TutorialStage::CompleteFragment)
+        ) {
+            runtime
+                .tutorial_state()
+                .map(|state| state.fragment_answer.as_str())
+        } else {
+            runtime
+                .model()
+                .session
+                .as_ref()
+                .map(|session| session.answer.as_str())
+        };
+        assert_eq!(actual, Some(source));
+    }
+
+    fn hover_formula_fragment(
+        harness: &mut Harness<'_, TutorApp>,
+        predicate: impl Fn(&str) -> bool,
+    ) -> String {
+        let viewport = harness
+            .get_by_label("Rendered formula. Focus to navigate syntax regions.")
+            .rect();
+        let (point, fragment, shift) = {
+            let runtime = &harness.state().runtime;
+            let formula = runtime.formula().expect("prepared formula");
+            let regions = formula
+                .layout
+                .hit_regions
+                .iter()
+                .filter(|region| predicate(&region.metadata.tooltip.original_fragment))
+                .collect::<Vec<_>>();
+            assert!(!regions.is_empty(), "matching formula region");
+            let font_size = crate::widgets::formula_font_size(
+                &formula.layout,
+                viewport.width(),
+                runtime.settings.formula_scale,
+            );
+            let formula_width = formula.layout.metrics.width_em * font_size;
+            let formula_height = formula.layout.metrics.total_height_em() * font_size;
+            let origin = egui::pos2(
+                viewport.center().x - formula_width / 2.0,
+                viewport.center().y - formula_height / 2.0,
+            );
+            let mut selected = None;
+            let mut fallback = None;
+            'regions: for region in &regions {
+                for target in region
+                    .rectangles
+                    .iter()
+                    .chain(std::iter::once(&region.bounds))
+                {
+                    for (x, y) in [(0.5, 0.5), (0.25, 0.5), (0.75, 0.5)] {
+                        let local = egui::pos2(
+                            target.min_x + target.width() * x,
+                            target.min_y + target.height() * y,
+                        );
+                        let point = egui::pos2(
+                            origin.x + local.x * font_size,
+                            origin.y + local.y * font_size,
+                        );
+                        fallback.get_or_insert((
+                            point,
+                            region.metadata.tooltip.original_fragment.clone(),
+                            false,
+                        ));
+                        for shift in [false, true] {
+                            if formula
+                                .layout
+                                .hit_test_points(point, origin, font_size, shift)
+                                .is_some_and(|hit| {
+                                    predicate(&hit.metadata.tooltip.original_fragment)
+                                })
+                            {
+                                selected = Some((
+                                    point,
+                                    region.metadata.tooltip.original_fragment.clone(),
+                                    shift,
+                                ));
+                                break 'regions;
+                            }
+                        }
+                    }
+                }
+            }
+            selected.or(fallback).expect("region hover point")
+        };
+        if shift {
+            harness.event(egui::Event::ModifiersChanged(egui::Modifiers::SHIFT));
+        }
+        harness.hover_at(point);
+        harness.run();
+        if shift {
+            harness.event(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
+        }
+        let selected = harness
+            .state()
+            .formula_interaction
+            .selected(
+                &harness
+                    .state()
+                    .runtime
+                    .formula()
+                    .expect("prepared formula after hover")
+                    .layout,
+            )
+            .map(|region| region.metadata.tooltip.original_fragment.clone())
+            .unwrap_or_else(|| {
+                panic!("formula hover did not select requested region {fragment:?}")
+            });
+        harness.remove_cursor();
+        selected
+    }
+
+    fn seed_stable_skill(runtime: &mut TutorRuntime, skill: &str) {
+        let skill_id = SkillId::from(skill);
+        let mut progress = SkillProgress::new(runtime.profile_id.clone(), skill_id.clone());
+        progress.attempts = 8;
+        progress.independent_correct_attempts = 8;
+        progress.mastery = 0.90;
+        progress.recent_independent_results = vec![true, true, true];
+        assert!(progress.is_stable(&Default::default()));
+        runtime.skills.insert(skill_id, progress);
+    }
+
+    fn persisted_settings(harness: &Harness<'_, TutorApp>) -> AppSettings {
+        let runtime = &harness.state().runtime;
+        runtime
+            .database
+            .load_setting(&runtime.profile_id, crate::runtime::SETTINGS_KEY)
+            .expect("read persisted settings")
+            .expect("persisted app_settings_v1")
     }
 
     fn snapshot(

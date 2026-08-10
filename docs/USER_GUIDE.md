@@ -52,6 +52,14 @@ large centered formula, source inspector, fixed-height feedback, and multiline
 editor beneath the formula. Feedback changes in place and does not push the
 editor or primary action down the page.
 
+Most prompts are **Visual reconstruction**: write any accepted LaTeX that expresses
+the visible structure. When a lesson teaches syntax that the rendering cannot reveal,
+the workbench instead shows a **Source objective** with the required construct and
+its location. Amber outlines or gap markers are teaching overlays, not characters in
+the rendered mathematics. An **Exact-source drill** is always labeled explicitly and
+shows the canonical source specimen above the editor; exact spelling is never hidden
+behind an ordinary visual prompt.
+
 Click or keyboard-focus the formula to inspect it. Hovering a region, or moving
 between focused regions with the keyboard, fills the inspector with its exact
 canonical source and explanation. Hold `Shift` while pointing to select the

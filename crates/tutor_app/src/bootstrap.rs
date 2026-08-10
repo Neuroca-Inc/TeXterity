@@ -206,11 +206,16 @@ mod tests {
             .database
             .ensure_profile(&profile_id, "Learner")
             .expect("profile");
-        let mut legacy = AppSettings::default();
-        legacy.theme = crate::settings::ThemeChoice::System;
-        legacy.shortcuts.submit = "Enter".to_owned();
-        legacy.shortcuts.submit_and_advance = "Ctrl+Enter".to_owned();
-        legacy.shortcuts.guide = " alt + g ".to_owned();
+        let legacy = AppSettings {
+            theme: crate::settings::ThemeChoice::System,
+            shortcuts: crate::settings::ShortcutSettings {
+                submit: "Enter".to_owned(),
+                submit_and_advance: "Ctrl+Enter".to_owned(),
+                guide: " alt + g ".to_owned(),
+                ..crate::settings::ShortcutSettings::default()
+            },
+            ..AppSettings::default()
+        };
         outcome
             .database
             .save_setting(&profile_id, SETTINGS_KEY, &legacy)

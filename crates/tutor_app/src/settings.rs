@@ -100,18 +100,22 @@ pub(crate) fn consume_shortcut(ctx: &egui::Context, chord: &str) -> bool {
     ctx.input_mut(|input| {
         let mut consumed = false;
         input.events.retain(|event| {
-            let matches = matches!(
+            let same_chord = matches!(
                 event,
                 egui::Event::Key {
                     key,
                     modifiers,
                     pressed: true,
-                    repeat: false,
                     ..
                 } if *key == expected.logical_key
                     && modifiers.matches_exact(expected.modifiers)
             );
-            if matches && !consumed {
+            let repeated = matches!(event, egui::Event::Key { repeat: true, .. });
+            if same_chord && repeated {
+                // Remove repeat events as well so focused widgets cannot
+                // reinterpret a held check chord as another activation.
+                false
+            } else if same_chord && !consumed {
                 consumed = true;
                 false
             } else {
@@ -527,8 +531,10 @@ mod tests {
 
     #[test]
     fn duplicate_validation_is_actionable() {
-        let mut shortcuts = ShortcutSettings::default();
-        shortcuts.guide = "F1".to_owned();
+        let shortcuts = ShortcutSettings {
+            guide: "F1".to_owned(),
+            ..ShortcutSettings::default()
+        };
         let error = validate_shortcuts(&shortcuts).expect_err("duplicate");
         assert!(error.contains("Command reference duplicates Whole guide"));
     }

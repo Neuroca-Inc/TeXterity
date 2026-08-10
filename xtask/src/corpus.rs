@@ -89,11 +89,12 @@ pub fn verify(workspace_root: &Path, release: bool) -> Result<CorpusReport> {
         metadata::verify_release(&cases)?;
     }
     let negative_controls = negative::verify(&workspace_root.join("content/tests"))?;
+    negative_controls.enforce_source_objective_coverage()?;
     let native = NativeFormulaValidator::default();
     let mut raster_families = BTreeSet::new();
     let mut report = CorpusReport {
         renderer_formulas: cases.len(),
-        negative_controls,
+        negative_controls: negative_controls.count,
         ..CorpusReport::default()
     };
     for case in cases {
